@@ -1,4 +1,14 @@
 <x-guest-layout>
+    <!-- Back Button -->
+    <div class="mb-4">
+        <a href="{{ url('/') }}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-700 transition duration-150 ease-in-out">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            {{ __('Back to home') }}
+        </a>
+    </div>
+
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
@@ -20,8 +30,7 @@
         <div class="mt-4">
             <x-input-label for="password" :value="__('Password')" />
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
+            <x-password-input id="password" class="block mt-1 w-full"
                             name="password"
                             required autocomplete="new-password" />
 
@@ -32,8 +41,7 @@
         <div class="mt-4">
             <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
 
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
+            <x-password-input id="password_confirmation" class="block mt-1 w-full"
                             name="password_confirmation" required autocomplete="new-password" />
 
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />

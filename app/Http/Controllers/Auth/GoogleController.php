@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -24,18 +25,121 @@ class GoogleController extends Controller
     {
         $googleUser = Socialite::driver('google')->user();
 
-        $user = User::updateOrCreate(
-            ['google_id' => $googleUser->getId()],
-            [
-                'name' => $googleUser->getName(),
-                'email' => $googleUser->getEmail(),
+        // 1. Check if user already linked with this google_id
+        $userWithGoogle = User::where('google_id', $googleUser->getId())->first();
+
+        if ($userWithGoogle) {
+            // User already has this Google account linked, log them in directly
+            $userWithGoogle->update([
                 'google_token' => $googleUser->token,
-                'email_verified_at' => now(),
-            ]
-        );
+                'email_verified_at' => $userWithGoogle->email_verified_at ?? now(),
+            ]);
+
+            if (! $userWithGoogle->hasVerifiedEmail()) {
+                $userWithGoogle->markEmailAsVerified();
+            }
+
+            Auth::login($userWithGoogle);
+
+            return redirect()->intended('/dashboard');
+        }
+
+        // 2. Check if user exists with the same email (registered via password)
+        $existingUser = User::where('email', $googleUser->getEmail())->first();
+
+        if ($existingUser) {
+            // Store pending link data in session and prompt user for confirmation
+            session([
+                'pending_google_link' => [
+                    'user_id' => $existingUser->id,
+                    'name' => $existingUser->name,
+                    'email' => $existingUser->email,
+                    'google_id' => $googleUser->getId(),
+                    'google_token' => $googleUser->token,
+                    'google_avatar' => $googleUser->getAvatar(),
+                ]
+            ]);
+
+            return redirect()->route('google.confirm-link');
+        }
+
+        // 3. Brand new user, create account and log in
+        $newUser = User::create([
+            'name' => $googleUser->getName(),
+            'email' => $googleUser->getEmail(),
+            'google_id' => $googleUser->getId(),
+            'google_token' => $googleUser->token,
+            'email_verified_at' => now(),
+        ]);
+
+        if (! $newUser->hasVerifiedEmail()) {
+            $newUser->markEmailAsVerified();
+        }
+
+        Auth::login($newUser);
+
+        return redirect()->intended('/dashboard');
+    }
+
+    /**
+     * Show the account linking confirmation screen.
+     */
+    public function showConfirmLink()
+    {
+        $pending = session('pending_google_link');
+
+        if (! $pending) {
+            return redirect()->route('login');
+        }
+
+        return view('auth.confirm-google-link', [
+            'pending' => $pending,
+        ]);
+    }
+
+    /**
+     * Confirm linking the Google account to the existing user.
+     */
+    public function confirmLink(Request $request)
+    {
+        $pending = session('pending_google_link');
+
+        if (! $pending) {
+            return redirect()->route('login');
+        }
+
+        $user = User::find($pending['user_id']);
+
+        if (! $user) {
+            session()->forget('pending_google_link');
+            return redirect()->route('login')->withErrors(['email' => 'User not found.']);
+        }
+
+        // Link Google ID, update token, and ensure email is verified
+        $user->update([
+            'google_id' => $pending['google_id'],
+            'google_token' => $pending['google_token'],
+            'email_verified_at' => $user->email_verified_at ?? now(),
+        ]);
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+        }
+
+        session()->forget('pending_google_link');
 
         Auth::login($user);
 
         return redirect()->intended('/dashboard');
+    }
+
+    /**
+     * Cancel the account linking request.
+     */
+    public function cancelLink()
+    {
+        session()->forget('pending_google_link');
+
+        return redirect()->route('login')->with('status', 'Google account linking was cancelled.');
     }
 }

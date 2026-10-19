@@ -11,6 +11,9 @@ Route::get('/', function () {
 // Google OAuth Routes
 Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])->name('google.redirect');
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
+Route::get('/auth/google/confirm-link', [GoogleController::class, 'showConfirmLink'])->name('google.confirm-link');
+Route::post('/auth/google/confirm-link', [GoogleController::class, 'confirmLink'])->name('google.confirm-link.submit');
+Route::post('/auth/google/cancel-link', [GoogleController::class, 'cancelLink'])->name('google.cancel-link');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
