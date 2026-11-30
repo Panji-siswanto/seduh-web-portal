@@ -165,4 +165,52 @@ class GoogleAuthenticationTest extends TestCase
         $response->assertRedirect(route('login'));
         $this->assertNull(session('pending_google_link'));
     }
+    public function test_google_callback_recovers_from_invalid_state_via_stateless(): void
+    {
+        $googleUser = Mockery::mock(SocialiteUserContract::class);
+        $googleUser->shouldReceive('getId')->andReturn('google-id-stateless');
+        $googleUser->shouldReceive('getName')->andReturn('Stateless User');
+        $googleUser->shouldReceive('getEmail')->andReturn('stateless@example.com');
+        $googleUser->shouldReceive('getAvatar')->andReturn(null);
+        $googleUser->token = 'stateless-token';
+
+        $provider = Mockery::mock(SocialiteProvider::class);
+        $called = false;
+        $provider->shouldReceive('user')
+            ->twice()
+            ->andReturnUsing(function () use ($googleUser, &$called) {
+                if (! $called) {
+                    $called = true;
+                    throw new \Laravel\Socialite\Two\InvalidStateException();
+                }
+                return $googleUser;
+            });
+
+        $provider->shouldReceive('stateless')
+            ->once()
+            ->andReturnSelf();
+
+        Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
+
+        $response = $this->get(route('google.callback'));
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_google_callback_redirects_to_login_on_oauth_failure(): void
+    {
+        $provider = Mockery::mock(SocialiteProvider::class);
+        $provider->shouldReceive('user')
+            ->once()
+            ->andThrow(new \Exception('OAuth authorization failed'));
+
+        Socialite::shouldReceive('driver')->with('google')->once()->andReturn($provider);
+
+        $response = $this->get(route('google.callback'));
+
+        $this->assertGuest();
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHasErrors('email');
+    }
 }

@@ -23,7 +23,17 @@ class GoogleController extends Controller
      */
     public function callback()
     {
-        $googleUser = Socialite::driver('google')->user();
+        try {
+            $googleUser = Socialite::driver('google')->user();
+        } catch (\Laravel\Socialite\Two\InvalidStateException $e) {
+            try {
+                $googleUser = Socialite::driver('google')->stateless()->user();
+            } catch (\Throwable $subException) {
+                return redirect()->route('login')->withErrors(['email' => 'Google sign-in session expired. Please try signing in again.']);
+            }
+        } catch (\Throwable $e) {
+            return redirect()->route('login')->withErrors(['email' => 'Unable to sign in with Google. Please try again.']);
+        }
 
         // 1. Check if user already linked with this google_id
         $userWithGoogle = User::where('google_id', $googleUser->getId())->first();
