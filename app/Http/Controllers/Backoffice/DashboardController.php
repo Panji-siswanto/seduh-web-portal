@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Backoffice;
 
 use App\Enums\ContactStatus;
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\City;
@@ -13,7 +14,9 @@ use App\Models\PickupPoint;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Province;
+use App\Models\Restock;
 use App\Models\Review;
+use App\Models\Supplier;
 use App\Models\User;
 use App\Models\Voucher;
 use Illuminate\View\View;
@@ -21,29 +24,11 @@ use Illuminate\View\View;
 class DashboardController extends Controller
 {
     private const SECTIONS = [
-        'cms' => [
-            'title' => 'Website CMS',
-            'group' => 'Administration',
-            'milestone' => 'M2',
-            'description' => 'Manage homepage banners, FAQ categories, FAQs, BINUS campus pickup points, and site settings.',
-        ],
-        'users' => [
-            'title' => 'Users & Roles',
-            'group' => 'Administration',
-            'milestone' => 'M2',
-            'description' => 'Manage account active status (is_active) and assign Spatie RBAC roles.',
-        ],
         'inventory' => [
             'title' => 'Inventory & Stock',
             'group' => 'Operations',
             'milestone' => 'M3',
             'description' => 'Monitor on-hand, 30-minute reserved, available stock, low-stock alerts, and stock ledger movements.',
-        ],
-        'restocks' => [
-            'title' => 'Suppliers & Restocks',
-            'group' => 'Operations',
-            'milestone' => 'M3',
-            'description' => 'Manage raw-material suppliers and record incoming restock batches transactionally.',
         ],
         'orders' => [
             'title' => 'Order Queue',
@@ -95,6 +80,18 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $actionableStatuses = [
+            OrderStatus::Paid->value,
+            OrderStatus::Processing->value,
+            OrderStatus::ReadyForPickup->value,
+            OrderStatus::Shipped->value,
+        ];
+
+        $recognizedRevenueStatuses = [
+            ...$actionableStatuses,
+            OrderStatus::Finished->value,
+        ];
+
         return view('backoffice.dashboard', [
             'stats' => [
                 'categories' => Category::count(),
@@ -103,6 +100,10 @@ class DashboardController extends Controller
                 'variants' => ProductVariant::count(),
                 'low_stock' => (clone $poolInventoryQuery)->whereRaw('quantity_on_hand <= quantity_reserved + low_stock_threshold')->count(),
                 'orders' => Order::count(),
+                'orders_actionable' => Order::whereIn('status', $actionableStatuses)->count(),
+                'gross_revenue' => (int) Order::whereIn('status', $recognizedRevenueStatuses)->sum('grand_total'),
+                'suppliers_active' => Supplier::active()->count(),
+                'restocks_count' => Restock::count(),
                 'active_vouchers' => Voucher::valid()->count(),
                 'users' => User::count(),
                 'pickup_points' => PickupPoint::where('is_active', true)->count(),

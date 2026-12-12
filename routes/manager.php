@@ -12,8 +12,7 @@ Route::prefix('manage/ops')
             ->middleware('permission:manage-inventory')
             ->name('inventory');
 
-        Route::get('/restocks', [DashboardController::class, 'section'])
-            ->defaults('section', 'restocks')
+        Route::view('/restocks', 'backoffice.ops.restocks')
             ->middleware('permission:manage-suppliers-restocks')
             ->name('restocks');
 

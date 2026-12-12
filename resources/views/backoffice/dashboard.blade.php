@@ -15,9 +15,15 @@
             </div>
 
             <div class="flex flex-wrap gap-3 shrink-0">
+                @can('manage-suppliers-restocks')
+                    <a href="{{ route('manage.ops.restocks') }}"
+                       class="px-5 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
+                        Record Restock
+                    </a>
+                @endcan
                 @can('manage-inventory')
                     <a href="{{ route('manage.ops.inventory') }}"
-                       class="px-5 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
+                       class="px-5 py-2.5 rounded-xl border border-coffee-600 bg-coffee-800 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-700 transition">
                         Open Inventory
                     </a>
                 @endcan
@@ -61,6 +67,47 @@
                 <p class="text-xs text-coffee-600 mt-1">{{ $stats['provinces'] }} provinces / {{ $stats['cities'] }} cities seeded</p>
             </div>
         </section>
+
+        {{-- Operations Snapshot Cards (Visible to Manager & Admin) --}}
+        @canany(['manage-suppliers-restocks', 'manage-orders', 'view-sales-reports'])
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                @can('manage-suppliers-restocks')
+                    <a href="{{ route('manage.ops.restocks') }}"
+                       class="rounded-3xl bg-cream-50 border border-coffee-200 p-5 shadow-sm hover:border-seaweed-500 transition flex items-center justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-seaweed-700">Supply &amp; Restocks</p>
+                            <p class="font-serif text-2xl font-bold text-coffee-950 mt-1">{{ $stats['suppliers_active'] }} Active Suppliers</p>
+                            <p class="text-xs text-coffee-600 mt-0.5">{{ $stats['restocks_count'] }} restock batches logged</p>
+                        </div>
+                        <span class="text-sm font-bold text-seaweed-700">&rarr;</span>
+                    </a>
+                @endcan
+
+                @can('manage-orders')
+                    <a href="{{ route('manage.ops.orders') }}"
+                       class="rounded-3xl bg-cream-50 border border-coffee-200 p-5 shadow-sm hover:border-seaweed-500 transition flex items-center justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-coffee-500">Active Fulfillment</p>
+                            <p class="font-serif text-2xl font-bold text-coffee-950 mt-1">{{ $stats['orders_actionable'] }} In Progress</p>
+                            <p class="text-xs text-coffee-600 mt-0.5">Paid, processing, ready &amp; shipped</p>
+                        </div>
+                        <span class="text-sm font-bold text-seaweed-700">&rarr;</span>
+                    </a>
+                @endcan
+
+                @can('view-sales-reports')
+                    <a href="{{ route('manage.ops.reports') }}"
+                       class="rounded-3xl bg-cream-50 border border-coffee-200 p-5 shadow-sm hover:border-seaweed-500 transition flex items-center justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-coffee-500">Recognized Revenue</p>
+                            <p class="font-serif text-2xl font-bold text-coffee-950 mt-1">Rp {{ number_format($stats['gross_revenue'], 0, ',', '.') }}</p>
+                            <p class="text-xs text-coffee-600 mt-0.5">Paid &amp; finished order totals</p>
+                        </div>
+                        <span class="text-sm font-bold text-seaweed-700">&rarr;</span>
+                    </a>
+                @endcan
+            </section>
+        @endcanany
 
         {{-- Operations Customer & Promo Cards (Visible to Manager & Admin) --}}
         @canany(['manage-vouchers', 'manage-contact-inbox', 'moderate-reviews'])
