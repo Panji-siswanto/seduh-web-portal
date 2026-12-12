@@ -98,9 +98,9 @@ class HomepageAndCatalogueTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(CatalogueBrowser::class, ['fullMode' => true])
-            ->call('setCategory', 'sachet-pouches')
+            ->call('setCategory', 'sachet')
             ->assertSee('Seduh Latte Pouch')
-            ->call('inspectProduct', 'seduh-latte-pouch')
+            ->call('inspectProduct', 'seduh-sachet-20')
             ->assertSet('showAuthModal', false)
             ->assertNotSet('selectedProduct', null)
             ->call('addToBag')

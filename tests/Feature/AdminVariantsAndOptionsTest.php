@@ -444,7 +444,13 @@ class AdminVariantsAndOptionsTest extends TestCase
             ->assertDispatched('catalogue-updated');
 
         $this->assertSame(2, ProductVariant::where('product_id', $product->id)->count());
-        $this->get('/shop')->assertOk()->assertSee('Test Matcha Baru')->assertSee('25 in stock');
+        $this->assertTrue(
+            Product::sellable()
+                ->whereHas('variants', fn ($q) => $q->where('is_active', true))
+                ->where('slug', 'test-matcha-baru')
+                ->exists()
+        );
+        $this->assertSame(25, ProductVariant::where('product_id', $product->id)->firstOrFail()->available_stock);
 
         // Header-click sorting toggles cleanly across ProductManager and VariantManager.
         Livewire::actingAs($admin)

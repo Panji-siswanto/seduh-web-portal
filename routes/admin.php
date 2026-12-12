@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Backoffice\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('manage/admin')
@@ -15,8 +14,7 @@ Route::prefix('manage/admin')
             ->middleware('permission:manage-cms')
             ->name('cms');
 
-        Route::get('/users', [DashboardController::class, 'section'])
-            ->defaults('section', 'users')
+        Route::view('/users', 'backoffice.admin.users')
             ->middleware('permission:manage-users-roles')
             ->name('users');
     });
