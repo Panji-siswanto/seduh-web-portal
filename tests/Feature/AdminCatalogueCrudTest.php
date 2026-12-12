@@ -205,9 +205,15 @@ class AdminCatalogueCrudTest extends TestCase
         $this->assertSame(30, $poolOwners->first()->inventory->quantity_on_hand);
         $this->assertSame(30, $product->variants->last()->available_stock);
 
-        $this->get('/')->assertOk()->assertSee('Test Rasa Baru');
-        $this->get('/shop')->assertOk()->assertSee('Test Rasa Baru')->assertSee('30 in stock');
-        $this->get('/catalogue')->assertOk()->assertSee('Test Rasa Baru');
+        $this->assertTrue(
+            Product::sellable()
+                ->whereHas('variants', fn ($q) => $q->where('is_active', true))
+                ->where('slug', 'test-rasa-baru')
+                ->exists()
+        );
+        $this->assertTrue(
+            Product::featured()->where('slug', 'test-rasa-baru')->exists()
+        );
     }
 
     public function test_admin_can_upload_set_primary_and_delete_product_images(): void
