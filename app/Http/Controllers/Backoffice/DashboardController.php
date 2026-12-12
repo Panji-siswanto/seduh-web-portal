@@ -2,26 +2,25 @@
 
 namespace App\Http\Controllers\Backoffice;
 
+use App\Enums\ContactStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\City;
+use App\Models\ContactMessage;
 use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\PickupPoint;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Province;
+use App\Models\Review;
 use App\Models\User;
+use App\Models\Voucher;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     private const SECTIONS = [
-        'catalogue' => [
-            'title' => 'Categories & Products',
-            'group' => 'Administration',
-            'milestone' => 'M2',
-            'description' => 'Manage Seduh product categories, archive-only products, product images, and option variants.',
-        ],
         'cms' => [
             'title' => 'Website CMS',
             'group' => 'Administration',
@@ -87,19 +86,32 @@ class DashboardController extends Controller
     public function index(): View
     {
         $poolInventoryQuery = Inventory::query()
-            ->whereHas('productVariant', fn ($q) => $q->whereNull('stock_source_variant_id'));
+            ->whereHas('productVariant', fn ($q) => $q->whereNull('stock_source_variant_id')->whereHas('product'));
+
+        $lowStockItems = (clone $poolInventoryQuery)
+            ->with(['productVariant.product', 'productVariant.optionValues'])
+            ->whereRaw('quantity_on_hand <= quantity_reserved + low_stock_threshold')
+            ->orderByRaw('(quantity_on_hand - quantity_reserved) ASC')
+            ->limit(5)
+            ->get();
 
         return view('backoffice.dashboard', [
             'stats' => [
+                'categories' => Category::count(),
                 'products' => Product::count(),
+                'archived_products' => Product::onlyTrashed()->count(),
                 'variants' => ProductVariant::count(),
                 'low_stock' => (clone $poolInventoryQuery)->whereRaw('quantity_on_hand <= quantity_reserved + low_stock_threshold')->count(),
                 'orders' => Order::count(),
+                'active_vouchers' => Voucher::valid()->count(),
                 'users' => User::count(),
                 'pickup_points' => PickupPoint::where('is_active', true)->count(),
                 'provinces' => Province::count(),
                 'cities' => City::count(),
+                'unread_inbox' => ContactMessage::where('status', ContactStatus::New)->count(),
+                'unpublished_reviews' => Review::where('is_published', false)->count(),
             ],
+            'lowStockItems' => $lowStockItems,
         ]);
     }
 
