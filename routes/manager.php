@@ -15,18 +15,15 @@ Route::prefix('manage/ops')
             ->middleware('permission:manage-suppliers-restocks')
             ->name('restocks');
 
-        Route::get('/orders', [DashboardController::class, 'section'])
-            ->defaults('section', 'orders')
+        Route::view('/orders', 'backoffice.ops.orders')
             ->middleware('permission:manage-orders')
             ->name('orders');
 
-        Route::get('/shipments', [DashboardController::class, 'section'])
-            ->defaults('section', 'shipments')
+        Route::view('/shipments', 'backoffice.ops.shipments')
             ->middleware('permission:manage-shipments')
             ->name('shipments');
 
-        Route::get('/reports', [DashboardController::class, 'section'])
-            ->defaults('section', 'reports')
+        Route::view('/reports', 'backoffice.ops.reports')
             ->middleware('permission:view-sales-reports')
             ->name('reports');
 
