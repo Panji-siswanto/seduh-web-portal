@@ -63,6 +63,9 @@
                             <a href="{{ route('cart') }}" class="block px-4 py-2 text-sm text-coffee-800 hover:bg-cream-200/70 hover:text-seaweed-700 transition">
                                 Shopping Cart (<span x-text="cartCount">{{ $cartItemCount }}</span>)
                             </a>
+                            <a href="{{ route('orders.index') }}" class="block px-4 py-2 text-sm text-coffee-800 hover:bg-cream-200/70 hover:text-seaweed-700 transition">
+                                My Orders
+                            </a>
                             <a href="{{ route('addresses') }}" class="block px-4 py-2 text-sm text-coffee-800 hover:bg-cream-200/70 hover:text-seaweed-700 transition">
                                 Saved Addresses
                             </a>
@@ -128,6 +131,7 @@
                 </div>
                 <a href="{{ route('catalogue') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold bg-seaweed-100 text-seaweed-800">Catalogue &amp; Shop</a>
                 <a href="{{ route('cart') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">Shopping Cart (<span x-text="cartCount">{{ $cartItemCount }}</span>)</a>
+                <a href="{{ route('orders.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">My Orders</a>
                 <a href="{{ route('addresses') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">Saved Addresses</a>
                 @if (Auth::user()->isStaff())
                     <a href="{{ route('manage.dashboard') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold text-seaweed-700 hover:bg-cream-200">Back-Office</a>
