@@ -2,6 +2,10 @@
 
 namespace App\Livewire;
 
+use App\Enums\ContactStatus;
+use App\Enums\ContactTopic;
+use App\Models\ContactMessage;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -21,18 +25,58 @@ class ContactForm extends Component
 
     public bool $submitted = false;
 
+    public function mount(): void
+    {
+        $this->prefillFromAuth();
+    }
+
     public function submit(): void
     {
         $this->validate();
 
+        $mappedTopic = match (strtolower(trim($this->topic))) {
+            'product', 'product & seaweed sachet' => ContactTopic::Product,
+            'pickup', 'campus pick-up / bifest booth' => ContactTopic::Pickup,
+            'partnership', 'partnership & bulk orders' => ContactTopic::Partnership,
+            default => ContactTopic::Other,
+        };
+
+        ContactMessage::create([
+            'user_id' => Auth::id(),
+            'name' => trim($this->name),
+            'email' => trim($this->email),
+            'topic' => $mappedTopic,
+            'message' => trim($this->message),
+            'status' => ContactStatus::New,
+        ]);
+
         $this->submitted = true;
         $this->reset(['name', 'email', 'message']);
         $this->topic = 'Product & Seaweed Sachet';
+        $this->prefillFromAuth();
     }
 
     public function resetForm(): void
     {
         $this->submitted = false;
+        $this->prefillFromAuth();
+    }
+
+    private function prefillFromAuth(): void
+    {
+        $user = Auth::user();
+
+        if (! $user) {
+            return;
+        }
+
+        if ($this->name === '') {
+            $this->name = (string) $user->name;
+        }
+
+        if ($this->email === '') {
+            $this->email = (string) $user->email;
+        }
     }
 
     public function render()
