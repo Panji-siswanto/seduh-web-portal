@@ -7,8 +7,7 @@ Route::prefix('manage/ops')
     ->name('manage.ops.')
     ->middleware(['auth', 'verified', 'role:admin|manager'])
     ->group(function () {
-        Route::get('/inventory', [DashboardController::class, 'section'])
-            ->defaults('section', 'inventory')
+        Route::view('/inventory', 'backoffice.ops.inventory')
             ->middleware('permission:manage-inventory')
             ->name('inventory');
 
