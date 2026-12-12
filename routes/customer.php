@@ -13,6 +13,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         return view('customer.product-show', ['product' => $product]);
     })->name('catalogue.show');
+
+    Route::view('/cart', 'customer.cart')->name('cart');
+    Route::view('/addresses', 'customer.addresses')->name('addresses');
 });
 
 Route::middleware('auth')->group(function () {
