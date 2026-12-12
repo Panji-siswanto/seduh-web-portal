@@ -48,7 +48,7 @@ class GoogleAuthenticationTest extends TestCase
         $response = $this->get(route('google.callback'));
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('catalogue', absolute: false));
 
         $user = User::where('email', 'testgoogle@example.com')->first();
         $this->assertNotNull($user);
@@ -56,6 +56,7 @@ class GoogleAuthenticationTest extends TestCase
         $this->assertEquals('mock-google-token-xyz', $user->google_token);
         $this->assertNotNull($user->email_verified_at);
         $this->assertTrue($user->hasVerifiedEmail());
+        $this->assertTrue($user->hasRole('customer'));
     }
 
     public function test_existing_google_user_logs_in_directly(): void
@@ -80,7 +81,7 @@ class GoogleAuthenticationTest extends TestCase
         $response = $this->get(route('google.callback'));
 
         $this->assertAuthenticatedAs($existing);
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('catalogue', absolute: false));
 
         $existing->refresh();
         $this->assertEquals('new-token-456', $existing->google_token);
@@ -138,7 +139,7 @@ class GoogleAuthenticationTest extends TestCase
         ])->post(route('google.confirm-link.submit'));
 
         $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('catalogue', absolute: false));
         $this->assertNull(session('pending_google_link'));
 
         $user->refresh();
@@ -165,6 +166,7 @@ class GoogleAuthenticationTest extends TestCase
         $response->assertRedirect(route('login'));
         $this->assertNull(session('pending_google_link'));
     }
+
     public function test_google_callback_recovers_from_invalid_state_via_stateless(): void
     {
         $googleUser = Mockery::mock(SocialiteUserContract::class);
@@ -183,6 +185,7 @@ class GoogleAuthenticationTest extends TestCase
                     $called = true;
                     throw new \Laravel\Socialite\Two\InvalidStateException();
                 }
+
                 return $googleUser;
             });
 
@@ -195,7 +198,7 @@ class GoogleAuthenticationTest extends TestCase
         $response = $this->get(route('google.callback'));
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('catalogue', absolute: false));
     }
 
     public function test_google_callback_redirects_to_login_on_oauth_failure(): void

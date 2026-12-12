@@ -21,7 +21,7 @@
 
         <div>
             <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1.5 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="you@binus.ac.id" />
+            <x-text-input id="email" class="block mt-1.5 w-full" type="email" name="email" :value="old('email', session('verified_email'))" required autofocus autocomplete="username" placeholder="you@binus.ac.id" />
             <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
         </div>
 

@@ -30,12 +30,14 @@ Route::middleware('guest')->group(function () {
     Route::post('reset-password', [PasswordController::class, 'resetPassword'])->name('password.store');
 });
 
+// Signed Email Verification Link (works across devices & browsers without requiring an active session)
+Route::get('verify-email/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('verification.verify');
+
 // Authenticated Session, Verification & Password Security Routes
 Route::middleware('auth')->group(function () {
     Route::get('verify-email', [EmailVerificationController::class, 'notice'])->name('verification.notice');
-    Route::get('verify-email/{id}/{hash}', [EmailVerificationController::class, 'verify'])
-        ->middleware(['signed', 'throttle:6,1'])
-        ->name('verification.verify');
     Route::post('email/verification-notification', [EmailVerificationController::class, 'resend'])
         ->middleware('throttle:6,1')
         ->name('verification.send');

@@ -99,8 +99,11 @@ class PasswordController extends Controller
      */
     public function confirmPassword(Request $request): RedirectResponse
     {
+        /** @var User $user */
+        $user = $request->user();
+
         if (! Auth::guard('web')->validate([
-            'email' => $request->user()->email,
+            'email' => $user->email,
             'password' => $request->password,
         ])) {
             throw ValidationException::withMessages([
@@ -110,7 +113,7 @@ class PasswordController extends Controller
 
         $request->session()->put('auth.password_confirmed_at', time());
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return redirect()->intended($user->homeRoute());
     }
 
     /**

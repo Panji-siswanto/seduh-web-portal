@@ -20,6 +20,10 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles;
 
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -32,6 +36,18 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function isStaff(): bool
+    {
+        return $this->hasAnyRole(['admin', 'manager']);
+    }
+
+    public function homeRoute(): string
+    {
+        return $this->isStaff()
+            ? route('dashboard', absolute: false)
+            : route('catalogue', absolute: false);
     }
 
     public function addresses(): HasMany
