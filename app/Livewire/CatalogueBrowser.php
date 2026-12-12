@@ -2,7 +2,14 @@
 
 namespace App\Livewire;
 
+use App\Models\Cart;
+use App\Models\CartItem;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Component;
 
 class CatalogueBrowser extends Component
@@ -17,84 +24,140 @@ class CatalogueBrowser extends Component
 
     public ?array $selectedProduct = null;
 
+    public ?int $selectedVariantId = null;
+
     public int $selectedQuantity = 1;
 
-    public string $selectedPrep = 'Iced Latte Style';
+    public ?string $bagError = null;
 
-    public array $bag = [];
+    public ?string $stockWarning = null;
+
+    private function hasDatabaseTables(): bool
+    {
+        return Schema::hasTable('products') && Schema::hasTable('product_variants');
+    }
+
+    public function getCategoriesProperty(): array
+    {
+        if (! $this->hasDatabaseTables()) {
+            return [];
+        }
+
+        $categories = Category::active()
+            ->whereHas('products', fn ($q) => $q->sellable()->whereHas('variants', fn ($vq) => $vq->where('is_active', true)))
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->pluck('name', 'slug')
+            ->all();
+
+        if (count($categories) === 0) {
+            return [];
+        }
+
+        return ['all' => 'All Menu', ...$categories];
+    }
 
     public function getProductsProperty(): array
     {
-        $catalog = [
-            [
-                'slug' => 'seduh-sachet-20',
-                'name' => 'Seduh Latte Pouch',
-                'subtitle' => '20 Edible Coffee Bags • Robusta Beans',
-                'category' => 'sachet',
-                'category_label' => 'Sachet Pouch',
-                'price' => 27000,
-                'price_display' => 'Rp 27.000',
-                'unit' => 'per 20-bag pouch',
-                'image' => 'seduh-assets/seduh-pouch.jpg',
-                'badge' => 'Best Value',
-                'notes' => 'Indonesian Robusta, creamy milk blend, zero-waste edible seaweed pouch.',
-                'details' => 'Contains 20 dissolvable coffee milk bags wrapped in a natural seaweed membrane. Simply drop into hot water — dissolves cleanly without leaving residue or plastic sachet trash.',
-                'specs' => ['20 Dissolvable Bags', 'Selected Robusta Beans', '100% Edible Seaweed Film', 'Dissolves in ~20 Seconds'],
-            ],
-            [
-                'slug' => 'seduh-signature-cup',
-                'name' => 'Seduh Signature Cup',
-                'subtitle' => 'Freshly Brewed • Ready-to-Drink',
-                'category' => 'ready',
-                'category_label' => 'Ready-to-Drink',
-                'price' => 20000,
-                'price_display' => 'Rp 20.000',
-                'unit' => 'per cup',
-                'image' => 'seduh-assets/seduh-cup-balcony.jpg',
-                'badge' => 'Signature',
-                'notes' => 'Silky coffee milk dissolved fresh to order — balanced sweetness and roasted aroma.',
-                'details' => 'Our signature café-grade cup prepared fresh from our dissolvable Robusta-milk matrix. Available steaming hot or shaken over crystal ice at BINUS campus booths.',
-                'specs' => ['350 ml Signature Cup', 'Hot or Iced Serve', 'Zero Plastic Bag Waste', 'Fresh Campus Pick-Up'],
-            ],
-            [
-                'slug' => 'seduh-duo-bundling',
-                'name' => 'Seduh Bundling (Duo Pack)',
-                'subtitle' => '2 Signature Cups • Campus Share Deal',
-                'category' => 'bundling',
-                'category_label' => 'Bundling',
-                'price' => 34000,
-                'price_display' => 'Rp 34.000',
-                'unit' => 'per cup (Rp 40K bundle)',
-                'image' => 'seduh-assets/seduh-cup-swirl.jpg',
-                'badge' => 'Save Rp 10K',
-                'notes' => 'Two freshly brewed Seduh cups made for study sessions and group sprints.',
-                'details' => 'Built for BINUS study partners and busy studio sessions. Get two freshly brewed Seduh Latte cups at Rp 25.000 each — crisp crema meets smooth milk.',
-                'specs' => ['2 x 350 ml Cups', 'Hot or Iced Mix', 'Campus Pick-Up Priority', 'Rp 10.000 Bundle Savings'],
-            ],
-            [
-                'slug' => 'seduh-trio-flight',
-                'name' => 'Seduh Trio Tasting Flight',
-                'subtitle' => 'Coffee Milk • Matcha • Chcolate',
-                'category' => 'bundling',
-                'category_label' => 'Bundling',
-                'price' => 55000,
-                'price_display' => 'Rp 55.000',
-                'unit' => '3-cup flight',
-                'image' => 'seduh-assets/seduh-trio.jpg',
-                'badge' => 'BiFest Favorite',
-                'notes' => 'Explore all three signature moods in one tray — crafted for true flavor explorers.',
-                'details' => 'Only one? Perhaps two? Alright, make it three. Enjoy Creamy Milk Coffee, Botanical Green Matcha Latte, and Bold Iced Americano in our signature campus tasting flight.',
-                'specs' => ['3 Distinct Profiles', 'Perfect for Group Sharing', 'Edible Pouch Base', 'Limited BiFest Menu'],
-            ],
-        ];
+        if (! $this->hasDatabaseTables()) {
+            return [];
+        }
 
-        return array_values(array_filter($catalog, function (array $item): bool {
-            $matchesCategory = $this->activeCategory === 'all' || $item['category'] === $this->activeCategory;
-            $matchesSearch = $this->search === ''
-                || str_contains(strtolower($item['name'].' '.$item['subtitle'].' '.$item['notes']), strtolower($this->search));
+        $cartMap = Cache::remember('seduh.catalogue.cart_membership', 60, function (): array {
+            if (! Schema::hasTable('cart_items')) {
+                return [];
+            }
 
-            return $matchesCategory && $matchesSearch;
-        }));
+            $rows = CartItem::query()
+                ->join('product_variants', 'product_variants.id', '=', 'cart_items.product_variant_id')
+                ->select('product_variants.product_id', 'cart_items.cart_id')
+                ->distinct()
+                ->get();
+
+            $map = [];
+            foreach ($rows as $row) {
+                $map[(int) $row->product_id][] = (int) $row->cart_id;
+            }
+
+            return $map;
+        });
+
+        $myCartId = (Auth::check() && Schema::hasTable('carts'))
+            ? Cart::where('user_id', Auth::id())->value('id')
+            : null;
+
+        $products = Product::sellable()
+            ->with([
+                'category',
+                'primaryImage',
+                'images',
+                'variants' => fn ($q) => $q->where('is_active', true)
+                    ->with(['optionValues', 'inventory', 'stockSource.inventory'])
+                    ->orderBy('price')
+                    ->orderBy('id'),
+            ])
+            ->whereHas('variants', fn ($q) => $q->where('is_active', true))
+            ->when($this->activeCategory !== 'all', function ($query) {
+                $query->whereHas('category', fn ($cq) => $cq->where('slug', $this->activeCategory));
+            })
+            ->when($this->search !== '', function ($query) {
+                $term = '%'.$this->search.'%';
+                $query->where(function ($sub) use ($term) {
+                    $sub->where('name', 'like', $term)
+                        ->orWhere('short_description', 'like', $term)
+                        ->orWhere('description', 'like', $term);
+                });
+            })
+            ->orderByDesc('is_featured')
+            ->orderBy('name')
+            ->get();
+
+        return $products->map(function (Product $product) use ($cartMap, $myCartId): array {
+            $variants = $product->variants->map(function (ProductVariant $variant): array {
+                $available = $variant->available_stock;
+
+                return [
+                    'id' => $variant->id,
+                    'sku' => $variant->sku,
+                    'label' => $variant->label,
+                    'price' => $variant->price,
+                    'price_display' => 'Rp '.number_format($variant->price, 0, ',', '.'),
+                    'available' => $available,
+                    'stock_pool_id' => $variant->effectiveStockVariantId(),
+                    'stock_multiplier' => $variant->effectiveMultiplier(),
+                    'weight_grams' => $variant->weight_grams,
+                ];
+            })->values()->all();
+
+            $minPrice = collect($variants)->min('price') ?? 0;
+            $totalAvailable = (int) collect($variants)
+                ->groupBy('stock_pool_id')
+                ->sum(fn ($group) => (int) $group->max('available'));
+            $image = $product->primaryImage ?? $product->images->first();
+            $imageUrl = $image ? $image->url : asset('seduh-assets/seduh-pouch.jpg');
+
+            $cartIds = $cartMap[$product->id] ?? [];
+            $otherCarts = count(array_diff($cartIds, $myCartId ? [(int) $myCartId] : []));
+
+            return [
+                'id' => $product->id,
+                'slug' => $product->slug,
+                'name' => $product->name,
+                'subtitle' => $product->category?->name ?? 'Seduh Menu',
+                'category' => $product->category?->slug ?? 'all',
+                'category_label' => $product->category?->name ?? 'Menu',
+                'price' => $minPrice,
+                'price_display' => 'Rp '.number_format($minPrice, 0, ',', '.'),
+                'unit' => count($variants) > 1 ? count($variants).' variants' : ($variants[0]['label'] ?? 'per item'),
+                'image_url' => $imageUrl,
+                'badge' => $product->is_featured ? 'Featured' : ($totalAvailable <= 0 ? 'Sold Out' : 'Available'),
+                'notes' => $product->short_description ?? '',
+                'details' => $product->description ?? $product->short_description ?? '',
+                'total_available' => $totalAvailable,
+                'other_carts_count' => $otherCarts,
+                'variants' => $variants,
+            ];
+        })->values()->all();
     }
 
     public function setCategory(string $category): void
@@ -111,6 +174,12 @@ class CatalogueBrowser extends Component
             return;
         }
 
+        if (! Auth::user()?->hasVerifiedEmail()) {
+            $this->redirectRoute('verification.notice');
+
+            return;
+        }
+
         $match = collect($this->products)->firstWhere('slug', $slug);
         if (! $match) {
             return;
@@ -118,23 +187,79 @@ class CatalogueBrowser extends Component
 
         $this->selectedProduct = $match;
         $this->selectedQuantity = 1;
-        $this->selectedPrep = $match['category'] === 'sachet' ? '20-Bag Box (Sealed)' : 'Iced Latte Style';
+        $this->bagError = null;
+        $this->stockWarning = null;
+
+        $firstInStock = collect($match['variants'])->first(fn (array $v) => $v['available'] > 0);
+        $this->selectedVariantId = $firstInStock['id'] ?? ($match['variants'][0]['id'] ?? null);
+    }
+
+    public function updatedSelectedVariantId(): void
+    {
+        $this->selectedQuantity = 1;
+        $this->stockWarning = null;
+        $this->bagError = null;
     }
 
     public function closeModals(): void
     {
         $this->showAuthModal = false;
         $this->selectedProduct = null;
+        $this->selectedVariantId = null;
+        $this->bagError = null;
+        $this->stockWarning = null;
     }
 
     public function incrementQty(): void
     {
-        $this->selectedQuantity = min(20, $this->selectedQuantity + 1);
+        if (! $this->selectedVariantId) {
+            return;
+        }
+
+        $variant = ProductVariant::sellable()
+            ->with(['inventory', 'stockSource.inventory'])
+            ->find($this->selectedVariantId);
+
+        if (! $variant) {
+            return;
+        }
+
+        $ctx = $this->computeVariantStockContext($variant);
+
+        if ($ctx['available'] <= 0) {
+            $this->stockWarning = 'This item is currently out of stock.';
+
+            return;
+        }
+
+        if ($ctx['max_addable'] <= 0) {
+            $this->stockWarning = $ctx['in_cart'] > 0
+                ? "All {$ctx['available']} available unit(s) are already in your cart."
+                : "Maximum shared stock already reserved in your cart ({$ctx['pool_available']} base cup(s) total).";
+
+            return;
+        }
+
+        $cap = min(20, $ctx['max_addable']);
+
+        if ($this->selectedQuantity >= $cap) {
+            $this->stockWarning = $ctx['max_addable'] < 20
+                ? ($ctx['base_used_in_cart'] > 0
+                    ? "Maximum stock reached — you can add at most {$ctx['max_addable']} more ({$ctx['available']} available in stock, some already in your cart)."
+                    : "Maximum available stock reached ({$ctx['available']} left in stock).")
+                : 'Maximum 20 units per add.';
+
+            return;
+        }
+
+        $this->selectedQuantity++;
+        $this->stockWarning = null;
     }
 
     public function decrementQty(): void
     {
         $this->selectedQuantity = max(1, $this->selectedQuantity - 1);
+        $this->stockWarning = null;
     }
 
     public function addToBag(): void
@@ -145,31 +270,151 @@ class CatalogueBrowser extends Component
             return;
         }
 
-        $key = $this->selectedProduct['slug'].'|'.$this->selectedPrep;
+        if (! Auth::user()?->hasVerifiedEmail()) {
+            $this->redirectRoute('verification.notice');
 
-        if (isset($this->bag[$key])) {
-            $this->bag[$key]['qty'] += $this->selectedQuantity;
-        } else {
-            $this->bag[$key] = [
-                'name' => $this->selectedProduct['name'],
-                'prep' => $this->selectedPrep,
-                'price' => $this->selectedProduct['price'],
-                'qty' => $this->selectedQuantity,
-            ];
+            return;
         }
 
+        $variant = ProductVariant::sellable()
+            ->with(['product', 'optionValues', 'inventory', 'stockSource.inventory'])
+            ->find($this->selectedVariantId);
+
+        if (! $variant) {
+            $this->bagError = 'Selected variant is no longer available.';
+
+            return;
+        }
+
+        $ctx = $this->computeVariantStockContext($variant);
+
+        if ($ctx['available'] <= 0 || $this->selectedQuantity > $ctx['max_addable']) {
+            $message = $ctx['available'] <= 0
+                ? "Sorry, {$variant->product->name} ({$variant->label}) is currently out of stock."
+                : ($ctx['base_used_in_cart'] > 0
+                    ? "Only {$ctx['max_addable']} more unit(s) can be added for {$variant->product->name} ({$variant->label}) — {$ctx['available']} available in stock and you already have items in your cart."
+                    : "Only {$ctx['available']} unit(s) currently available for {$variant->product->name} ({$variant->label}).");
+
+            $this->bagError = $message;
+            $this->stockWarning = $message;
+
+            return;
+        }
+
+        $cart = Cart::firstOrCreate(['user_id' => Auth::id()]);
+        $existingItem = CartItem::where('cart_id', $cart->id)
+            ->where('product_variant_id', $variant->id)
+            ->first();
+
+        $newQty = ($existingItem?->quantity ?? 0) + $this->selectedQuantity;
+
+        if ($existingItem) {
+            $existingItem->update(['quantity' => $newQty]);
+        } else {
+            CartItem::create([
+                'cart_id' => $cart->id,
+                'product_variant_id' => $variant->id,
+                'quantity' => $this->selectedQuantity,
+            ]);
+        }
+
+        Cache::forget('seduh.catalogue.cart_membership');
+        $this->dispatch('cart-updated');
         $this->selectedProduct = null;
-        session()->flash('bag_notice', 'Added to your Seduh order preview! Full online checkout launches after database & Midtrans setup.');
+        $this->selectedVariantId = null;
+        $this->bagError = null;
+        $this->stockWarning = null;
+        session()->flash('bag_notice', 'Added to your Seduh cart! Proceed to Cart when ready to check out.');
+    }
+
+    /**
+     * @return array{available: int, in_cart: int, base_used_in_cart: int, max_addable: int, multiplier: int, pool_available: int}
+     */
+    private function computeVariantStockContext(ProductVariant $variant): array
+    {
+        $poolId = $variant->effectiveStockVariantId();
+        $multiplier = $variant->effectiveMultiplier();
+        $poolAvailable = $variant->effectiveInventory()?->available ?? 0;
+        $available = intdiv(max(0, $poolAvailable), $multiplier);
+
+        $baseUsedInCart = 0;
+        $sameVariantInCart = 0;
+
+        if (Auth::check() && Schema::hasTable('carts')) {
+            $myCart = Cart::where('user_id', Auth::id())
+                ->with('items.productVariant')
+                ->first();
+
+            if ($myCart) {
+                foreach ($myCart->items as $ci) {
+                    $ciPoolId = $ci->productVariant?->effectiveStockVariantId() ?? $ci->product_variant_id;
+                    if ($ciPoolId === $poolId) {
+                        $baseUsedInCart += $ci->quantity * ($ci->productVariant?->effectiveMultiplier() ?? 1);
+                    }
+                    if ($ci->product_variant_id === $variant->id) {
+                        $sameVariantInCart += $ci->quantity;
+                    }
+                }
+            }
+        }
+
+        $remainingBase = max(0, $poolAvailable - $baseUsedInCart);
+        $maxAddable = intdiv($remainingBase, $multiplier);
+
+        return [
+            'available' => $available,
+            'in_cart' => $sameVariantInCart,
+            'base_used_in_cart' => $baseUsedInCart,
+            'max_addable' => $maxAddable,
+            'multiplier' => $multiplier,
+            'pool_available' => $poolAvailable,
+        ];
     }
 
     public function removeFromBag(string $key): void
     {
-        unset($this->bag[$key]);
+        if (! $this->hasDatabaseTables() || ! Auth::check() || ! ctype_digit($key)) {
+            return;
+        }
+
+        $cart = Cart::where('user_id', Auth::id())->first();
+        if ($cart) {
+            $cart->items()->whereKey((int) $key)->delete();
+            Cache::forget('seduh.catalogue.cart_membership');
+            $this->dispatch('cart-updated');
+        }
+    }
+
+    public function getBagItemsProperty(): array
+    {
+        if (! $this->hasDatabaseTables() || ! Auth::check() || ! Schema::hasTable('carts')) {
+            return [];
+        }
+
+        $cart = Cart::where('user_id', Auth::id())
+            ->with(['items.productVariant.product', 'items.productVariant.optionValues'])
+            ->first();
+
+        if (! $cart) {
+            return [];
+        }
+
+        $rows = [];
+        foreach ($cart->items as $item) {
+            $rows[(string) $item->id] = [
+                'name' => $item->productVariant?->product?->name ?? 'Archived Product',
+                'prep' => $item->productVariant?->label ?? $item->productVariant?->sku ?? 'Variant',
+                'price' => $item->productVariant?->price ?? 0,
+                'qty' => $item->quantity,
+            ];
+        }
+
+        return $rows;
     }
 
     public function getBagTotalProperty(): int
     {
-        return collect($this->bag)->sum(fn ($item) => $item['price'] * $item['qty']);
+        return (int) collect($this->bagItems)->sum(fn (array $item) => $item['price'] * $item['qty']);
     }
 
     public function render()
