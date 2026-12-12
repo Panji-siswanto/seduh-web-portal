@@ -10,7 +10,7 @@
         </div>
     @endif
 
-    <div class="mt-5 flex items-center justify-between gap-3">
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf
             <x-button>
@@ -18,11 +18,17 @@
             </x-button>
         </form>
 
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="underline text-xs font-semibold text-coffee-600 hover:text-coffee-950">
-                {{ __('Log Out') }}
-            </button>
-        </form>
+        <div class="flex items-center gap-4">
+            <a href="{{ route('verification.notice') }}" class="text-xs font-semibold text-seaweed-700 hover:text-coffee-950 underline">
+                {{ __("I've verified") }}
+            </a>
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="underline text-xs font-semibold text-coffee-600 hover:text-coffee-950">
+                    {{ __('Log Out') }}
+                </button>
+            </form>
+        </div>
     </div>
 </x-layouts.guest>

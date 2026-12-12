@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
+use Spatie\Permission\Models\Role;
 
 class GoogleController extends Controller
 {
@@ -27,7 +28,9 @@ class GoogleController extends Controller
             $googleUser = Socialite::driver('google')->user();
         } catch (\Laravel\Socialite\Two\InvalidStateException $e) {
             try {
-                $googleUser = Socialite::driver('google')->stateless()->user();
+                /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
+                $driver = Socialite::driver('google');
+                $googleUser = $driver->stateless()->user();
             } catch (\Throwable $subException) {
                 return redirect()->route('login')->withErrors(['email' => 'Google sign-in session expired. Please try signing in again.']);
             }
@@ -39,6 +42,12 @@ class GoogleController extends Controller
         $userWithGoogle = User::where('google_id', $googleUser->getId())->first();
 
         if ($userWithGoogle) {
+            if (! $userWithGoogle->is_active) {
+                return redirect()->route('login')->withErrors([
+                    'email' => 'Your account has been deactivated. Please contact Seduh support.',
+                ]);
+            }
+
             // User already has this Google account linked, log them in directly
             $userWithGoogle->update([
                 'google_token' => $googleUser->token,
@@ -51,13 +60,19 @@ class GoogleController extends Controller
 
             Auth::login($userWithGoogle);
 
-            return redirect()->intended('/dashboard');
+            return redirect()->intended($userWithGoogle->homeRoute());
         }
 
         // 2. Check if user exists with the same email (registered via password)
         $existingUser = User::where('email', $googleUser->getEmail())->first();
 
         if ($existingUser) {
+            if (! $existingUser->is_active) {
+                return redirect()->route('login')->withErrors([
+                    'email' => 'Your account has been deactivated. Please contact Seduh support.',
+                ]);
+            }
+
             // Store pending link data in session and prompt user for confirmation
             session([
                 'pending_google_link' => [
@@ -67,28 +82,35 @@ class GoogleController extends Controller
                     'google_id' => $googleUser->getId(),
                     'google_token' => $googleUser->token,
                     'google_avatar' => $googleUser->getAvatar(),
-                ]
+                ],
             ]);
 
             return redirect()->route('google.confirm-link');
         }
 
-        // 3. Brand new user, create account and log in
+        // 3. Brand new user, create account, assign customer role, and log in
         $newUser = User::create([
             'name' => $googleUser->getName(),
             'email' => $googleUser->getEmail(),
             'google_id' => $googleUser->getId(),
             'google_token' => $googleUser->token,
             'email_verified_at' => now(),
+            'is_active' => true,
         ]);
 
         if (! $newUser->hasVerifiedEmail()) {
             $newUser->markEmailAsVerified();
         }
 
+        $customerRole = Role::firstOrCreate([
+            'name' => 'customer',
+            'guard_name' => 'web',
+        ]);
+        $newUser->assignRole($customerRole);
+
         Auth::login($newUser);
 
-        return redirect()->intended('/dashboard');
+        return redirect()->intended($newUser->homeRoute());
     }
 
     /**
@@ -122,7 +144,16 @@ class GoogleController extends Controller
 
         if (! $user) {
             session()->forget('pending_google_link');
+
             return redirect()->route('login')->withErrors(['email' => 'User not found.']);
+        }
+
+        if (! $user->is_active) {
+            session()->forget('pending_google_link');
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Your account has been deactivated. Please contact Seduh support.',
+            ]);
         }
 
         // Link Google ID, update token, and ensure email is verified
@@ -140,7 +171,7 @@ class GoogleController extends Controller
 
         Auth::login($user);
 
-        return redirect()->intended('/dashboard');
+        return redirect()->intended($user->homeRoute());
     }
 
     /**
