@@ -6,8 +6,8 @@
 <header x-data="{ mobileOpen: false, accountOpen: false }"
         class="sticky top-0 z-50 bg-cream-100/90 backdrop-blur-md border-b border-coffee-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-20">
-            <!-- Brand Logo -->
+        <div class="flex items-center justify-between gap-4 h-20">
+            {{-- Brand Logo --}}
             <a href="{{ route('home') }}#home" class="flex items-center gap-3 group shrink-0">
                 <x-application-logo class="h-11 w-11 transition-transform duration-300 group-hover:scale-105" />
                 <div class="leading-tight">
@@ -16,8 +16,8 @@
                 </div>
             </a>
 
-            <!-- Desktop Navigation -->
-            <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-coffee-800">
+            {{-- Desktop Navigation --}}
+            <nav class="hidden lg:flex items-center gap-6 xl:gap-7 text-sm font-semibold text-coffee-800 whitespace-nowrap">
                 <a href="{{ $anchorPrefix }}#home" class="hover:text-seaweed-600 transition-colors">Home</a>
                 <a href="{{ $anchorPrefix }}#about" class="hover:text-seaweed-600 transition-colors">About</a>
                 <a href="{{ $anchorPrefix }}#catalogue" class="hover:text-seaweed-600 transition-colors">Catalogue</a>
@@ -27,14 +27,9 @@
                 <a href="{{ $anchorPrefix }}#contact-faq" class="hover:text-seaweed-600 transition-colors">Contact &amp; FAQ</a>
             </nav>
 
-            <!-- Desktop Auth / User Controls -->
+            {{-- Desktop Auth / User Controls --}}
             <div class="hidden lg:flex items-center gap-3 shrink-0">
                 @auth
-                    <a href="{{ route('catalogue') }}"
-                       class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-seaweed-700 bg-seaweed-100 hover:bg-seaweed-200/80 transition">
-                        Full Catalogue
-                    </a>
-
                     <div class="relative" @click.outside="accountOpen = false">
                         <button @click="accountOpen = !accountOpen"
                                 type="button"
@@ -60,9 +55,11 @@
                             <a href="{{ route('catalogue') }}" class="block px-4 py-2 text-sm text-coffee-800 hover:bg-cream-200/70 hover:text-seaweed-700 transition">
                                 Catalogue &amp; Shop
                             </a>
-                            <a href="{{ route('dashboard') }}" class="block px-4 py-2 text-sm text-coffee-800 hover:bg-cream-200/70 hover:text-seaweed-700 transition">
-                                Dashboard
-                            </a>
+                            @if (Auth::user()->isStaff())
+                                <a href="{{ route('manage.dashboard') }}" class="block px-4 py-2 text-sm font-semibold text-seaweed-700 hover:bg-cream-200/70 transition">
+                                    Back-Office
+                                </a>
+                            @endif
                             <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm text-coffee-800 hover:bg-cream-200/70 hover:text-seaweed-700 transition">
                                 Profile Settings
                             </a>
@@ -87,7 +84,7 @@
                 @endauth
             </div>
 
-            <!-- Mobile Hamburger -->
+            {{-- Mobile Hamburger --}}
             <button @click="mobileOpen = !mobileOpen"
                     type="button"
                     class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-coffee-900 border border-coffee-200 bg-cream-50 hover:bg-cream-200 focus:outline-none transition"
@@ -100,7 +97,7 @@
         </div>
     </div>
 
-    <!-- Mobile Navigation Panel -->
+    {{-- Mobile Navigation Panel --}}
     <div x-show="mobileOpen" x-cloak x-transition class="lg:hidden border-t border-coffee-200 bg-cream-50">
         <div class="px-4 py-4 space-y-2 text-sm font-semibold text-coffee-900">
             <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#home" class="block px-3 py-2 rounded-lg hover:bg-cream-200">Home</a>
@@ -118,8 +115,10 @@
                     <div class="font-bold text-sm text-coffee-950">{{ Auth::user()->name }}</div>
                     <div class="text-xs text-coffee-500">{{ Auth::user()->email }}</div>
                 </div>
-                <a href="{{ route('catalogue') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold bg-seaweed-100 text-seaweed-800">Full Catalogue &amp; Shop</a>
-                <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">Dashboard</a>
+                <a href="{{ route('catalogue') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold bg-seaweed-100 text-seaweed-800">Catalogue &amp; Shop</a>
+                @if (Auth::user()->isStaff())
+                    <a href="{{ route('manage.dashboard') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold text-seaweed-700 hover:bg-cream-200">Back-Office</a>
+                @endif
                 <a href="{{ route('profile.edit') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">Profile</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
