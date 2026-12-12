@@ -1,11 +1,18 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('/catalogue', 'catalogue')->name('catalogue');
     Route::view('/shop', 'catalogue')->name('shop');
+
+    Route::get('/catalogue/{product:slug}', function (Product $product) {
+        abort_unless($product->is_active, 404);
+
+        return view('customer.product-show', ['product' => $product]);
+    })->name('catalogue.show');
 });
 
 Route::middleware('auth')->group(function () {
