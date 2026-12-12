@@ -11,8 +11,7 @@ Route::prefix('manage/admin')
             ->middleware('permission:manage-catalogue')
             ->name('catalogue');
 
-        Route::get('/cms', [DashboardController::class, 'section'])
-            ->defaults('section', 'cms')
+        Route::view('/cms', 'backoffice.admin.cms')
             ->middleware('permission:manage-cms')
             ->name('cms');
 
