@@ -7,13 +7,11 @@ Route::prefix('manage/admin')
     ->name('manage.admin.')
     ->middleware(['auth', 'verified', 'role:admin'])
     ->group(function () {
-        Route::get('/catalogue', [DashboardController::class, 'section'])
-            ->defaults('section', 'catalogue')
+        Route::view('/catalogue', 'backoffice.admin.catalogue')
             ->middleware('permission:manage-catalogue')
             ->name('catalogue');
 
-        Route::get('/cms', [DashboardController::class, 'section'])
-            ->defaults('section', 'cms')
+        Route::view('/cms', 'backoffice.admin.cms')
             ->middleware('permission:manage-cms')
             ->name('cms');
 
