@@ -369,3 +369,225 @@
         </div>
     @endif
 
+    {{-- Create / Edit Single Variant Modal --}}
+    @if ($showModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60 backdrop-blur-sm">
+            <div class="w-full max-w-2xl rounded-3xl bg-cream-50 border border-coffee-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+                <div class="px-6 py-5 bg-coffee-900 text-cream-50 flex items-center justify-between shrink-0">
+                    <h3 class="font-serif text-2xl font-bold">
+                        {{ $editingId ? 'Edit Variant' : 'New Product Variant' }}
+                    </h3>
+                    <button type="button" wire:click="closeModal" class="text-cream-200 hover:text-cream-50 text-sm font-bold">
+                        Close
+                    </button>
+                </div>
+
+                <form wire:submit="save" class="p-6 space-y-4 overflow-y-auto">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Product</label>
+                            <select wire:model.live="product_id"
+                                    class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                                <option value="">Select product...</option>
+                                @foreach ($products as $product)
+                                    <option value="{{ $product->id }}">{{ $product->name }}{{ $product->trashed() ? ' (Archived)' : '' }}</option>
+                                @endforeach
+                            </select>
+                            @error('product_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5"
+                                   title="SKU (Stock Keeping Unit): Unique internal item code used to identify each variant in stock and orders.">
+                                SKU (Unique Item Code)
+                            </label>
+                            <input type="text"
+                                   wire:model="sku"
+                                   placeholder="e.g. SDH-MATCHA-ICED"
+                                   class="w-full rounded-xl border-coffee-200 bg-cream-100 font-mono text-sm uppercase text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            <p class="text-[11px] text-coffee-500 mt-1">Internal Stock Keeping Unit for inventory &amp; order tracking (hidden from customers).</p>
+                            @error('sku') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Price (IDR)</label>
+                            <div wire:key="idr-single-price-{{ $editingId ?? 'new' }}"
+                                 x-data="{
+                                     raw: $wire.entangle('price'),
+                                     display: '',
+                                     fmt(v) { const d = String(v ?? '').replace(/\D/g, '').replace(/^0+(?=\d)/, ''); return d === '' ? '' : d.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); },
+                                     init() {
+                                         this.display = this.fmt(this.raw);
+                                         this.$watch('raw', (val) => {
+                                             const c = this.display.replace(/\D/g, '');
+                                             const cn = c === '' ? 0 : parseInt(c, 10);
+                                             const nn = Number(val ?? 0);
+                                             if (cn !== nn) this.display = this.fmt(val);
+                                         });
+                                     },
+                                     onInput(e) {
+                                         const d = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+                                         this.display = this.fmt(d);
+                                         this.raw = d === '' ? 0 : parseInt(d, 10);
+                                     }
+                                 }"
+                                 class="flex items-center rounded-xl border border-coffee-200 bg-cream-100 focus-within:border-seaweed-600 focus-within:ring-1 focus-within:ring-seaweed-600 overflow-hidden">
+                                <span class="pl-3 pr-1 text-xs font-bold text-coffee-500 select-none">Rp.</span>
+                                <input type="text"
+                                       inputmode="numeric"
+                                       x-model="display"
+                                       @input="onInput($event)"
+                                       placeholder="0"
+                                       class="w-full border-0 bg-transparent py-2 pr-3 pl-0.5 text-sm font-semibold tabular-nums text-right text-coffee-950 focus:ring-0">
+                            </div>
+                            @if ($editingId)
+                                <p class="text-[11px] text-coffee-500 mt-1">Applies to new orders only; pending &amp; past orders keep their locked total.</p>
+                            @endif
+                            @error('price') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Weight (grams)</label>
+                            <input type="number"
+                                   min="0"
+                                   wire:model="weight_grams"
+                                   class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            @error('weight_grams') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Low-Stock Alert</label>
+                            <input type="number"
+                                   min="0"
+                                   wire:model="low_stock_threshold"
+                                   class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            @error('low_stock_threshold') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    @if ($editingId && $editingPendingOrdersCount > 0)
+                        <div class="rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs font-medium text-amber-900">
+                            <strong>{{ $editingPendingOrdersCount }} pending payment {{ $editingPendingOrdersCount === 1 ? 'order' : 'orders' }}</strong> include this variant &mdash; their locked payment amount will stay at the pre-change price.
+                        </div>
+                    @endif
+
+                    <div class="rounded-2xl bg-cream-100 border border-coffee-200 p-4 space-y-3">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-coffee-700">Stock Pool &amp; Bundle Multiplier</p>
+                            <p class="text-[11px] text-coffee-500 mt-0.5">Leave on Own Independent Stock for pre-packed items, or link to a shared base pool (e.g., Hot Cup 1&times; or Duo Pack 2&times; of Signature Cup).</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-coffee-700 mb-1">Stock Source</label>
+                                <select wire:model.live="stock_source_variant_id"
+                                        class="w-full rounded-xl border-coffee-200 bg-cream-50 text-xs text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                                    <option value="">Own Independent Stock Pool</option>
+                                    @foreach ($stockPoolSources as $source)
+                                        <option value="{{ $source->id }}">{{ $source->product?->name }} &mdash; {{ $source->label }} ({{ $source->sku }})</option>
+                                    @endforeach
+                                </select>
+                                @error('stock_source_variant_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                @if (! $editingId && $stock_source_variant_id === '')
+                                    <label class="block text-xs font-semibold text-coffee-700 mb-1">Initial Stock</label>
+                                    <input type="number"
+                                           min="0"
+                                           wire:model="initial_stock"
+                                           class="w-full rounded-xl border-coffee-200 bg-cream-50 text-xs text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                                    @error('initial_stock') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                                @else
+                                    <label class="block text-xs font-semibold text-coffee-700 mb-1">Pool Units / Order</label>
+                                    <input type="number"
+                                           min="1"
+                                           max="20"
+                                           wire:model="stock_multiplier"
+                                           @disabled($stock_source_variant_id === '')
+                                           class="w-full rounded-xl border-coffee-200 bg-cream-50 text-xs text-coffee-950 disabled:opacity-50 focus:border-seaweed-600 focus:ring-seaweed-600">
+                                    @error('stock_multiplier') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    @if ($optionTypes->isNotEmpty())
+                        <div class="rounded-2xl bg-cream-100 border border-coffee-200 p-4 space-y-3">
+                            <p class="text-xs font-bold uppercase tracking-wider text-coffee-700">Option Values</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                @foreach ($optionTypes as $type)
+                                    <div wire:key="variant-opt-type-{{ $type->id }}">
+                                        <label class="block text-xs font-semibold text-coffee-700 mb-1">{{ $type->name }}</label>
+                                        <select wire:model="selectedOptions.{{ $type->id }}"
+                                                class="w-full rounded-xl border-coffee-200 bg-cream-50 text-xs text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                                            <option value="">&mdash; None &mdash;</option>
+                                            @foreach ($type->optionValues as $val)
+                                                <option value="{{ $val->id }}">{{ $val->value }}{{ $val->trashed() ? ' (Archived)' : '' }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    <label class="inline-flex items-center gap-2.5 text-sm font-semibold text-coffee-900 cursor-pointer">
+                        <input type="checkbox"
+                               wire:model="is_active"
+                               class="rounded border-coffee-300 text-seaweed-600 focus:ring-seaweed-600">
+                        <span>Active on storefront</span>
+                    </label>
+
+                    <div class="pt-4 border-t border-coffee-200 flex items-center justify-end gap-3">
+                        <button type="button"
+                                wire:click="closeModal"
+                                class="px-4 py-2.5 rounded-xl border border-coffee-200 bg-cream-100 text-xs font-bold uppercase tracking-wider text-coffee-800 hover:bg-cream-200 transition">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="px-5 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
+                            {{ $editingId ? 'Save Changes' : 'Create Variant' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    {{-- Archive Variant Confirmation Modal --}}
+    @if ($showArchiveModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60 backdrop-blur-sm">
+            <div class="w-full max-w-md rounded-3xl bg-cream-50 border border-coffee-200 shadow-2xl overflow-hidden">
+                <div class="px-6 py-5 bg-coffee-900 text-cream-50 flex items-center justify-between gap-4">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200">Confirm Archive</p>
+                        <h3 class="font-serif text-2xl font-bold">Archive Variant</h3>
+                    </div>
+                    <button type="button" wire:click="closeArchiveModal" class="text-cream-200 hover:text-cream-50 text-sm font-bold">
+                        Close
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-4">
+                    <p class="text-sm text-coffee-800 leading-relaxed">
+                        Archive <strong>{{ $archivingVariantLabel }}</strong> (<span class="font-mono text-xs">{{ $archivingVariantSku }}</span>)? It will be hidden from Shop &amp; Catalogue while keeping past orders and stock logs intact. Shared pool stock is handed off automatically if needed.
+                    </p>
+
+                    <div class="pt-3 border-t border-coffee-200 flex items-center justify-end gap-3">
+                        <button type="button"
+                                wire:click="closeArchiveModal"
+                                class="px-4 py-2.5 rounded-xl border border-coffee-300 bg-cream-100 text-xs font-bold uppercase tracking-wider text-coffee-900 hover:bg-cream-200 transition">
+                            Cancel
+                        </button>
+                        <button type="button"
+                                wire:click="confirmArchive"
+                                class="px-5 py-2.5 rounded-xl bg-amber-700 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-amber-800 transition">
+                            Confirm Archive
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+</div>
