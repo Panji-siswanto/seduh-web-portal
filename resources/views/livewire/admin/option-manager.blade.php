@@ -1,9 +1,3 @@
-<<<<<<< HEAD
-<div>
-    {{-- Life is available only in the present moment. - Thich Nhat Hanh --}}
-</div>
-=======
->>>>>>> 393b72e41e5bc37beb76a858b9db4a1d23006630
 <div class="space-y-6">
     @if ($statusMessage)
         <div class="rounded-2xl bg-seaweed-50 border border-seaweed-200 px-5 py-3.5 text-sm font-medium text-seaweed-800 flex items-center justify-between gap-4">
