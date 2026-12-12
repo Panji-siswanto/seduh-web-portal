@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Backoffice\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('manage/ops')
@@ -27,18 +26,15 @@ Route::prefix('manage/ops')
             ->middleware('permission:view-sales-reports')
             ->name('reports');
 
-        Route::get('/vouchers', [DashboardController::class, 'section'])
-            ->defaults('section', 'vouchers')
+        Route::view('/vouchers', 'backoffice.ops.vouchers')
             ->middleware('permission:manage-vouchers')
             ->name('vouchers');
 
-        Route::get('/inbox', [DashboardController::class, 'section'])
-            ->defaults('section', 'inbox')
+        Route::view('/inbox', 'backoffice.ops.inbox')
             ->middleware('permission:manage-contact-inbox')
             ->name('inbox');
 
-        Route::get('/reviews', [DashboardController::class, 'section'])
-            ->defaults('section', 'reviews')
+        Route::view('/reviews', 'backoffice.ops.reviews')
             ->middleware('permission:moderate-reviews')
             ->name('reviews');
     });
