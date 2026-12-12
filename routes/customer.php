@@ -14,8 +14,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return view('customer.product-show', ['product' => $product]);
     })->name('catalogue.show');
 
-    Route::view('/cart', 'customer.cart')->name('cart');
+    Route::get('/cart', fn () => view('customer.bag-and-orders', [
+        'initialStage' => (string) request()->query('stage', 'cart'),
+    ]))->name('cart');
     Route::view('/addresses', 'customer.addresses')->name('addresses');
+    Route::view('/checkout', 'customer.checkout')->name('checkout');
+    Route::get('/orders', fn () => view('customer.bag-and-orders', [
+        'initialStage' => (string) request()->query('stage', 'all'),
+    ]))->name('orders.index');
 });
 
 Route::middleware('auth')->group(function () {
