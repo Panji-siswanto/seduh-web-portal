@@ -1,4 +1,3 @@
-
 <x-layouts.app title="Checkout — Seduh">
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
