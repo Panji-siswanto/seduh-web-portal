@@ -97,7 +97,7 @@ class CustomerCheckoutOrdersAndReviewsTest extends TestCase
         CartItem::create([
             'cart_id' => $cart->id,
             'product_variant_id' => $variant->id,
-            'quantity' => 1, // 20,000 + 12,000 REG shipping = 32,000
+            'quantity' => 1, // 20,000 + 9,000 Zone 0 JNE REG (Kebon Jeruk, 350g -> 1 kg) = 29,000
         ]);
 
         Livewire::actingAs($customer)
@@ -111,10 +111,10 @@ class CustomerCheckoutOrdersAndReviewsTest extends TestCase
 
         $order = Order::where('user_id', $customer->id)->with('shipment')->latest('id')->firstOrFail();
         $this->assertSame(FulfillmentMethod::Delivery, $order->fulfillment_method);
-        $this->assertSame(32000, $order->grand_total);
+        $this->assertSame(29000, $order->grand_total);
         $this->assertNotNull($order->shipment);
         $this->assertSame('JNE', $order->shipment->courier);
-        $this->assertSame(12000, $order->shipment->shipping_cost);
+        $this->assertSame(9000, $order->shipment->shipping_cost);
         $this->assertStringContainsString('Kebon Jeruk', $order->shipment->full_address);
         $this->assertSame(1, $variant->inventory->fresh()->quantity_reserved);
     }

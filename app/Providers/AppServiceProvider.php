@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Contracts\ShippingRateProvider;
+use App\Services\ShippingRateCalculator;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(ShippingRateProvider::class, ShippingRateCalculator::class);
     }
 
     /**

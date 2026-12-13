@@ -75,6 +75,26 @@
                         </div>
                     @else
                         <div class="space-y-4 pt-2">
+                            <div class="rounded-2xl border border-coffee-200 bg-white px-4 py-3 text-xs space-y-1.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-bold uppercase tracking-wider text-seaweed-700">
+                                        {{ __('seduh.checkout.shipped_from') }}: {{ $shippingOrigin['name'] ?? 'BINUS Kampus Anggrek' }}
+                                    </span>
+                                    <span class="rounded-full bg-cream-100 border border-coffee-200 px-2.5 py-0.5 text-[11px] font-semibold text-coffee-800">
+                                        {{ __('seduh.checkout.package_weight', ['grams' => number_format($totalWeightGrams, 0, ',', '.'), 'kg' => $billableKg]) }}
+                                    </span>
+                                </div>
+                                <p class="text-coffee-600">
+                                    {{ $shippingOrigin['street'] ?? '' }}, {{ $shippingOrigin['city'] ?? '' }}, {{ $shippingOrigin['province'] ?? '' }} {{ $shippingOrigin['postal_code'] ?? '' }}
+                                </p>
+                                @if ($zoneInfo)
+                                    <p class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-coffee-800">
+                                        <span class="inline-block h-1.5 w-1.5 rounded-full bg-seaweed-600"></span>
+                                        {{ __('seduh.checkout.zones.' . $zoneInfo['code']) }}
+                                    </p>
+                                @endif
+                            </div>
+
                             <div class="flex items-center justify-between">
                                 <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700">{{ __('seduh.checkout.saved_address_label') }}</label>
                                 <a href="{{ route('addresses') }}" class="text-xs font-bold text-seaweed-700 hover:underline">{{ __('seduh.checkout.manage_addresses') }} &rarr;</a>
@@ -89,7 +109,7 @@
                                     @foreach ($addresses as $address)
                                         <label class="block rounded-2xl border p-3.5 cursor-pointer text-xs {{ (string) $address->id === $address_id ? 'border-seaweed-600 bg-seaweed-50' : 'border-coffee-200 bg-white' }}">
                                             <div class="flex items-center gap-2">
-                                                <input type="radio" wire:model="address_id" value="{{ $address->id }}" class="text-seaweed-600 focus:ring-seaweed-500" />
+                                                <input type="radio" wire:model.live="address_id" value="{{ $address->id }}" class="text-seaweed-600 focus:ring-seaweed-500" />
                                                 <span class="font-bold text-coffee-950">{{ $address->label }}</span>
                                                 <span class="text-coffee-600">({{ $address->recipient_name }} &middot; {{ $address->recipient_phone }})</span>
                                             </div>
@@ -100,15 +120,26 @@
                             @endif
                             @error('address_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
 
+                            @if ($shippingNotice)
+                                <div class="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-medium text-amber-900">
+                                    {{ $shippingNotice }}
+                                </div>
+                            @endif
+
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('seduh.checkout.courier_label') }}</label>
-                                    <select wire:model="courier"
+                                    <select wire:model.live="courier"
                                             class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500">
-                                        <option value="JNE">JNE</option>
-                                        <option value="J&T">J&amp;T Express</option>
-                                        <option value="GrabExpress">GrabExpress</option>
+                                        @foreach ($courierOptions as $option)
+                                            <option value="{{ $option['code'] }}" @disabled(! $option['available'])>
+                                                {{ $option['label'] }}@if (! $option['available']) ({{ __('seduh.checkout.jabodetabek_only') }})@endif
+                                            </option>
+                                        @endforeach
                                     </select>
+                                    @if ($zoneInfo && ! $zoneInfo['is_jabodetabek'])
+                                        <p class="text-[11px] text-coffee-600 mt-1">{{ __('seduh.checkout.outside_jabodetabek_hint') }}</p>
+                                    @endif
                                     @error('courier') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                                 </div>
 
@@ -116,8 +147,15 @@
                                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('seduh.checkout.service_label') }}</label>
                                     <select wire:model.live="service"
                                             class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500">
-                                        <option value="REG">{{ __('seduh.checkout.service_reg') }}</option>
-                                        <option value="Same Day">{{ __('seduh.checkout.service_sameday') }}</option>
+                                        @if ($serviceOptions === [])
+                                            <option value="">{{ __('seduh.checkout.select_address_for_rate') }}</option>
+                                        @else
+                                            @foreach ($serviceOptions as $svc)
+                                                <option value="{{ $svc['service'] }}">
+                                                    {{ $svc['service'] }} &mdash; Rp {{ number_format($svc['cost'], 0, ',', '.') }} ({{ $svc['eta'] }})
+                                                </option>
+                                            @endforeach
+                                        @endif
                                     </select>
                                     @error('service') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                                 </div>
@@ -200,9 +238,28 @@
                             <span>-Rp {{ number_format($discount, 0, ',', '.') }}</span>
                         </div>
                     @endif
-                    <div class="flex justify-between">
-                        <span class="text-cream-200/80">{{ __('seduh.checkout.shipping') }}</span>
-                        <span>{{ $shippingCost > 0 ? 'Rp '.number_format($shippingCost, 0, ',', '.') : __('seduh.checkout.free') }}</span>
+                    <div class="flex justify-between gap-3">
+                        <div>
+                            <span class="text-cream-200/80">{{ __('seduh.checkout.shipping') }}</span>
+                            @if ($shippingQuote)
+                                <span class="block text-[11px] text-cream-200/70">
+                                    {{ $shippingQuote['courier'] }} {{ $shippingQuote['service'] }} &middot; {{ $shippingQuote['billable_kg'] }} kg &middot; {{ $shippingQuote['eta'] }}
+                                </span>
+                            @elseif ($fulfillment_method === 'delivery')
+                                <span class="block text-[11px] text-amber-200/90">
+                                    {{ __('seduh.checkout.select_address_for_rate') }}
+                                </span>
+                            @endif
+                        </div>
+                        <span class="whitespace-nowrap">
+                            @if ($fulfillment_method === 'pickup')
+                                {{ __('seduh.checkout.free') }}
+                            @elseif ($shippingQuote)
+                                Rp {{ number_format($shippingCost, 0, ',', '.') }}
+                            @else
+                                &mdash;
+                            @endif
+                        </span>
                     </div>
                     <div class="flex justify-between text-lg font-bold pt-2 border-t border-coffee-800">
                         <span>{{ __('seduh.checkout.grand_total') }}</span>
