@@ -51,4 +51,40 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response->assertRedirect('/');
     }
+
+    public function test_google_only_user_receives_helpful_hint_on_password_login_and_register(): void
+    {
+        User::factory()->create([
+            'email' => 'googleonly@example.com',
+            'google_id' => 'google-only-123',
+            'password' => null,
+            'is_active' => true,
+        ]);
+
+        $loginResponse = $this->post('/login', [
+            'email' => 'googleonly@example.com',
+            'password' => 'some-password',
+        ]);
+
+        $this->assertGuest();
+        $loginResponse->assertSessionHasErrors('email');
+        $this->assertStringContainsString(
+            'Sign in with Google',
+            session('errors')->first('email')
+        );
+
+        $registerResponse = $this->post('/register', [
+            'name' => 'Google User',
+            'email' => 'googleonly@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+
+        $this->assertGuest();
+        $registerResponse->assertSessionHasErrors('email');
+        $this->assertStringContainsString(
+            'Google',
+            session('errors')->first('email')
+        );
+    }
 }

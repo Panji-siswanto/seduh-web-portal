@@ -32,6 +32,18 @@ class AuthController extends Controller
      */
     public function register(Request $request): RedirectResponse
     {
+        $normalizedEmail = strtolower(trim((string) $request->input('email')));
+
+        if ($normalizedEmail !== '') {
+            $existingGoogleUser = User::where('email', $normalizedEmail)->first();
+
+            if ($existingGoogleUser && filled($existingGoogleUser->google_id) && blank($existingGoogleUser->password)) {
+                throw ValidationException::withMessages([
+                    'email' => __("An account with this email already exists via Google Sign-In. Please click 'Sign up with Google' or 'Sign in with Google' instead."),
+                ]);
+            }
+        }
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],

@@ -46,6 +46,16 @@ class LoginRequest extends FormRequest
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
+            $existingUser = User::query()
+                ->where('email', Str::lower($this->string('email')->toString()))
+                ->first();
+
+            if ($existingUser && $existingUser->is_active && filled($existingUser->google_id) && blank($existingUser->password)) {
+                throw ValidationException::withMessages([
+                    'email' => __("This account uses Google Sign-In and does not have a password yet. Click 'Sign in with Google' below, or set a password in Profile after signing in."),
+                ]);
+            }
+
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
             ]);
