@@ -1,4 +1,10 @@
-@props(['title' => 'Seduh — Dissolvable Seaweed Coffee Milk'])
+@props([
+    'title' => 'Seduh — Dissolvable Seaweed Coffee Milk',
+    'metaDescription' => null,
+    'metaImage' => null,
+    'ogType' => 'website',
+    'noindex' => false,
+])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -7,7 +13,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        <x-theme-init />
+
         <title>{{ $title ?? config('app.name', 'Seduh') }}</title>
+        <x-seo-meta :title="$title ?? config('app.name', 'Seduh')" :description="$metaDescription" :image="$metaImage" :type="$ogType" :noindex="$noindex" />
 
         <!-- Typography -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +27,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="min-h-screen flex flex-col bg-cream-100 text-coffee-950 antialiased">
+    <body class="min-h-screen flex flex-col bg-cream-100 dark:bg-espresso-950 text-coffee-950 dark:text-cream-50 antialiased">
         <x-navbar />
 
         @isset($header)

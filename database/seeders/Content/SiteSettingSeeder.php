@@ -22,6 +22,7 @@ class SiteSettingSeeder extends Seeder
             ...$this->aboutSettings(),
             ...$this->howItWorksSettings(),
             ...$this->shopSettings(),
+            ...$this->seoSettings(),
         ];
 
         foreach ($settings as $setting) {
@@ -293,6 +294,28 @@ class SiteSettingSeeder extends Seeder
                 'value_id' => 'Ambil gelas panas atau dingin segar langsung di booth BINUS BiFest kami, atau stok pouch Sachet Seduh isi 20 kantung untuk kos, meja kerja, dan perjalanan.',
                 'type' => SettingType::Text,
                 'group' => 'shop',
+            ],
+        ];
+    }
+
+    /**
+     * @return list<array{key: string, value: string, value_id?: ?string, type: SettingType, group: string}>
+     */
+    private function seoSettings(): array
+    {
+        return [
+            [
+                'key' => 'seo.meta_description',
+                'value' => 'Handcrafted Indonesian Robusta & creamy milk inside a 100% edible, plastic-free seaweed sachet that dissolves cleanly in seconds at BINUS University.',
+                'value_id' => 'Racikan kopi Robusta Indonesia & susu lembut dalam sachet rumput laut edibel 100% bebas plastik yang larut bersih dalam hitungan detik di Universitas BINUS.',
+                'type' => SettingType::Text,
+                'group' => 'seo',
+            ],
+            [
+                'key' => 'seo.og_image',
+                'value' => 'seduh-assets/seduh-cup-balcony.jpg',
+                'type' => SettingType::Image,
+                'group' => 'seo',
             ],
         ];
     }

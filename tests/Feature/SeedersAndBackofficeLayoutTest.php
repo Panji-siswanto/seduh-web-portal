@@ -44,7 +44,7 @@ class SeedersAndBackofficeLayoutTest extends TestCase
         $this->assertSame('BINUS Anggrek Campus - West Lobby Booth', PickupPoint::firstOrFail()->name);
         $this->assertSame(3, Banner::count());
         $this->assertSame(4, Faq::count());
-        $this->assertSame(30, SiteSetting::count());
+        $this->assertSame(32, SiteSetting::count());
         $this->assertSame(3, Review::count());
         $this->assertDatabaseHas('reviews', ['reviewer_name' => 'Nelly']);
         $this->assertDatabaseHas('reviews', ['reviewer_name' => 'Student 1']);

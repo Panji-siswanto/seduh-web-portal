@@ -390,4 +390,43 @@ return [
             'other' => 'Other',
         ],
     ],
+
+    'theme' => [
+        'label' => 'Appearance',
+        'light' => 'Light Mode',
+        'dark' => 'Dark Mode',
+        'switch_to_dark' => 'Switch to Dark Mode',
+        'switch_to_light' => 'Switch to Light Mode',
+    ],
+
+    'seo' => [
+        'default_description' => 'Handcrafted Indonesian Robusta and creamy milk wrapped in a 100% edible, plastic-free seaweed sachet that dissolves cleanly in seconds at BINUS University.',
+    ],
+
+    'errors' => [
+        'back_home' => 'Back to Home',
+        'browse_catalogue' => 'Browse Catalogue',
+        'refresh_page' => 'Refresh Page',
+        'go_back' => 'Go Back',
+        '403' => [
+            'badge' => 'Access Restricted',
+            'title' => 'You do not have permission to enter this section.',
+            'message' => 'This workspace or page requires a higher role or permission level. Sign in with an authorized account or return to the Seduh storefront.',
+        ],
+        '404' => [
+            'badge' => 'Page Not Found',
+            'title' => 'We could not find the cup you were looking for.',
+            'message' => 'The link may be outdated, moved, or mistyped. Explore our dissolvable seaweed coffee milk lineup or head back to the homepage.',
+        ],
+        '419' => [
+            'badge' => 'Session Expired',
+            'title' => 'Your form session timed out for security.',
+            'message' => 'Please refresh the page and submit again to keep your Seduh order and account session protected.',
+        ],
+        '500' => [
+            'badge' => 'Server Error',
+            'title' => 'Something went wrong while brewing this page.',
+            'message' => 'Our kitchen hit an unexpected hiccup. Please wait a moment and try again, or return to the Seduh homepage.',
+        ],
+    ],
 ];

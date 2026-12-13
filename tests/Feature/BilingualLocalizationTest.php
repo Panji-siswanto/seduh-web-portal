@@ -358,13 +358,13 @@ class BilingualLocalizationTest extends TestCase
             ->assertSee('unreachable/offline');
     }
 
-    public function test_bilingual_seeders_are_idempotent_and_keep_30_site_settings(): void
+    public function test_bilingual_seeders_are_idempotent_and_keep_32_site_settings(): void
     {
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(30, SiteSetting::count());
-        $this->assertSame(20, SiteSetting::whereNotNull('value_id')->count());
+        $this->assertSame(32, SiteSetting::count());
+        $this->assertSame(21, SiteSetting::whereNotNull('value_id')->count());
         $this->assertSame(3, Category::whereNotNull('name_id')->count());
         $this->assertSame(3, Product::whereNotNull('short_description_id')->count());
         $this->assertSame(3, Banner::whereNotNull('title_id')->count());

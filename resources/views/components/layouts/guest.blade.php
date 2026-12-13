@@ -5,7 +5,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        <x-theme-init />
+
         <title>{{ config('app.name', 'Seduh') }} — Account</title>
+        <x-seo-meta :title="config('app.name', 'Seduh').' — Account'" :noindex="true" />
 
         <!-- Typography -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +19,13 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="min-h-screen bg-cream-100 text-coffee-950 antialiased relative overflow-x-hidden">
+    <body class="min-h-screen bg-cream-100 dark:bg-espresso-950 text-coffee-950 dark:text-cream-50 antialiased relative overflow-x-hidden">
+        <!-- Top-Right Theme & Language Controls -->
+        <div class="fixed top-4 right-4 z-20 flex items-center gap-2">
+            <x-theme-switcher size="xs" />
+            <x-locale-switcher size="xs" />
+        </div>
+
         <!-- Ambient Organic Accents -->
         <div class="pointer-events-none fixed inset-0 overflow-hidden">
             <div class="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-seaweed-200/35 blur-3xl"></div>
