@@ -11,7 +11,7 @@
 
 <form method="POST"
       action="{{ route('locale.switch') }}"
-      {{ $attributes->merge(['class' => 'inline-flex items-center rounded-xl border border-coffee-200 bg-cream-50 p-0.5 shadow-sm shrink-0']) }}
+      {{ $attributes->merge(['class' => 'inline-flex items-center rounded-xl border border-coffee-200 dark:border-espresso-700 bg-cream-50 dark:bg-espresso-900 p-0.5 shadow-sm shrink-0']) }}
       aria-label="{{ __('seduh.nav.language') }}">
     @csrf
     <button type="submit"

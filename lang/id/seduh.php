@@ -390,4 +390,43 @@ return [
             'other' => 'Lainnya',
         ],
     ],
+
+    'theme' => [
+        'label' => 'Tampilan',
+        'light' => 'Mode Terang',
+        'dark' => 'Mode Gelap',
+        'switch_to_dark' => 'Ubah ke Mode Gelap',
+        'switch_to_light' => 'Ubah ke Mode Terang',
+    ],
+
+    'seo' => [
+        'default_description' => 'Racikan kopi Robusta Nusantara dan susu lembut dalam sachet rumput laut edibel 100% bebas plastik yang larut bersih dalam hitungan detik di Universitas BINUS.',
+    ],
+
+    'errors' => [
+        'back_home' => 'Kembali ke Beranda',
+        'browse_catalogue' => 'Lihat Katalog',
+        'refresh_page' => 'Muat Ulang Halaman',
+        'go_back' => 'Kembali',
+        '403' => [
+            'badge' => 'Akses Dibatasi',
+            'title' => 'Anda tidak memiliki izin untuk membuka halaman ini.',
+            'message' => 'Halaman atau ruang kerja ini memerlukan peran atau izin khusus. Silakan masuk dengan akun yang berwenang atau kembali ke etalase Seduh.',
+        ],
+        '404' => [
+            'badge' => 'Halaman Tidak Ditemukan',
+            'title' => 'Racikan halaman yang Anda cari tidak ditemukan.',
+            'message' => 'Tautan mungkin sudah kedaluwarsa, berpindah, atau salah ketik. Jelajahi katalog kopi susu rumput laut kami atau kembali ke beranda.',
+        ],
+        '419' => [
+            'badge' => 'Sesi Kedaluwarsa',
+            'title' => 'Sesi formulir Anda telah habis demi keamanan.',
+            'message' => 'Silakan muat ulang halaman dan kirim ulang agar pesanan serta akun Seduh Anda tetap aman.',
+        ],
+        '500' => [
+            'badge' => 'Kesalahan Server',
+            'title' => 'Terjadi gangguan tak terduga saat memuat halaman ini.',
+            'message' => 'Sistem kami mengalami sedikit kendala. Silakan tunggu sejenak dan coba lagi, atau kembali ke beranda Seduh.',
+        ],
+    ],
 ];

@@ -32,6 +32,7 @@
             </nav>
 
             <div class="flex items-center gap-2.5 shrink-0">
+                <x-theme-switcher size="xs" class="hidden sm:inline-flex" />
                 <x-locale-switcher size="xs" class="hidden sm:inline-flex" />
 
                 @auth
@@ -120,8 +121,11 @@
     <div x-show="mobileOpen" x-cloak x-transition class="lg:hidden border-t border-coffee-200 bg-cream-50">
         <div class="px-4 py-4 space-y-2 text-sm font-semibold text-coffee-900">
             <div class="flex items-center justify-between px-3 py-1.5 pb-2 border-b border-coffee-200/70">
-                <span class="text-xs font-bold uppercase tracking-wider text-coffee-600">{{ __('seduh.nav.language') }}</span>
-                <x-locale-switcher size="xs" />
+                <span class="text-xs font-bold uppercase tracking-wider text-coffee-600">{{ __('seduh.nav.language') }} &middot; {{ __('seduh.theme.label') }}</span>
+                <div class="flex items-center gap-2">
+                    <x-theme-switcher size="xs" />
+                    <x-locale-switcher size="xs" />
+                </div>
             </div>
             <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#home" class="block px-3 py-2 rounded-lg hover:bg-cream-200">{{ __('seduh.nav.home') }}</a>
             <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#about" class="block px-3 py-2 rounded-lg hover:bg-cream-200">{{ __('seduh.nav.about_full') }}</a>
