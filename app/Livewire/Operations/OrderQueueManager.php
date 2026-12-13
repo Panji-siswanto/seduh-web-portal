@@ -43,6 +43,8 @@ class OrderQueueManager extends Component
 
     public ?int $verifiedOrderId = null;
 
+    public ?int $expectedPickupOrderId = null;
+
     public ?string $pickupLookupError = null;
 
     public ?string $statusMessage = null;
@@ -86,11 +88,12 @@ class OrderQueueManager extends Component
         $this->resetValidation();
     }
 
-    public function openPickupModal(): void
+    public function openPickupModal(?int $expectedOrderId = null): void
     {
         $this->resetValidation();
         $this->pickupLookupCode = '';
         $this->verifiedOrderId = null;
+        $this->expectedPickupOrderId = $expectedOrderId;
         $this->pickupLookupError = null;
         $this->showPickupModal = true;
     }
@@ -100,6 +103,7 @@ class OrderQueueManager extends Component
         $this->showPickupModal = false;
         $this->pickupLookupCode = '';
         $this->verifiedOrderId = null;
+        $this->expectedPickupOrderId = null;
         $this->pickupLookupError = null;
         $this->resetValidation();
     }
@@ -120,6 +124,14 @@ class OrderQueueManager extends Component
         if (! $order) {
             $this->verifiedOrderId = null;
             $this->pickupLookupError = "No Seduh order found matching '{$orderNumber}'.";
+
+            return;
+        }
+
+        if ($this->expectedPickupOrderId !== null && $order->id !== $this->expectedPickupOrderId) {
+            $expectedNumber = Order::whereKey($this->expectedPickupOrderId)->value('order_number');
+            $this->verifiedOrderId = null;
+            $this->pickupLookupError = "Scanned code '{$order->order_number}' does not match selected order '{$expectedNumber}'.";
 
             return;
         }
@@ -252,6 +264,8 @@ class OrderQueueManager extends Component
 
     public function transitionOrder(): void
     {
+        abort_unless(Auth::user()?->can('manage-orders'), 403);
+
         if (! $this->selectedOrderId) {
             return;
         }
@@ -278,6 +292,16 @@ class OrderQueueManager extends Component
                 ->firstOrFail();
 
             $orderNumber = $order->order_number;
+
+            if (
+                $order->fulfillment_method === FulfillmentMethod::Pickup
+                && $order->status === OrderStatus::ReadyForPickup
+                && $newStatus === OrderStatus::Finished
+            ) {
+                $guardError = "Campus Pickup order {$orderNumber} must be verified via Verify Pickup QR before marking as Finished.";
+
+                return;
+            }
 
             if (! in_array($newStatus, $this->allowedNextStatuses($order), true)) {
                 $guardError = "Transition from {$order->status->label()} to {$newStatus->label()} is not allowed for {$order->fulfillment_method->label()} orders.";
@@ -363,7 +387,6 @@ class OrderQueueManager extends Component
                 ? [OrderStatus::ReadyForPickup, OrderStatus::Cancelled]
                 : [OrderStatus::Shipped, OrderStatus::Cancelled],
             OrderStatus::ReadyForPickup => [
-                OrderStatus::Finished,
                 OrderStatus::Cancelled,
             ],
             OrderStatus::Shipped => [
@@ -409,12 +432,17 @@ class OrderQueueManager extends Component
             ? Order::with(['user.info', 'pickupPoint', 'shipment', 'latestPayment', 'items'])->find($this->verifiedOrderId)
             : null;
 
+        $expectedPickupOrder = $this->expectedPickupOrderId
+            ? Order::select(['id', 'order_number'])->find($this->expectedPickupOrderId)
+            : null;
+
         $allowedTransitions = $selectedOrder ? $this->allowedNextStatuses($selectedOrder) : [];
 
         return view('livewire.operations.order-queue-manager', [
             'orders' => $orders,
             'selectedOrder' => $selectedOrder,
             'verifiedOrder' => $verifiedOrder,
+            'expectedPickupOrder' => $expectedPickupOrder,
             'allowedTransitions' => $allowedTransitions,
             'statuses' => OrderStatus::cases(),
             'methods' => FulfillmentMethod::cases(),

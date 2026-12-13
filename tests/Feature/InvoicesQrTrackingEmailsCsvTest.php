@@ -355,4 +355,55 @@ class InvoicesQrTrackingEmailsCsvTest extends TestCase
         $this->assertStringContainsString('JNE-RESI-778899', $ordersContent);
         $this->assertStringNotContainsString($finishedPickup->order_number, $ordersContent);
     }
+
+    public function test_campus_pickup_cannot_be_finished_without_matching_pickup_qr_verification(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $customer = User::where('email', 'customer@seduh.test')->firstOrFail();
+        $manager = User::where('email', 'manager@seduh.test')->firstOrFail();
+
+        $orderA = $this->createPaidOrder($customer, FulfillmentMethod::Pickup, OrderStatus::ReadyForPickup);
+        $orderB = $this->createPaidOrder($customer, FulfillmentMethod::Pickup, OrderStatus::ReadyForPickup);
+        $deliveryShipped = $this->createPaidOrder($customer, FulfillmentMethod::Delivery, OrderStatus::Shipped);
+
+        // Selecting Ready for Pickup shows Verify Pickup QR & Finish inside detail panel and blocks direct Finished transition
+        Livewire::actingAs($manager)
+            ->test(OrderQueueManager::class)
+            ->call('selectOrder', $orderA->id)
+            ->assertSee('Verify Pickup QR &amp; Finish', false)
+            ->set('targetStatus', OrderStatus::Finished->value)
+            ->call('transitionOrder')
+            ->assertSee('must be verified via Verify Pickup QR');
+
+        $this->assertSame(OrderStatus::ReadyForPickup, $orderA->fresh()->status);
+
+        // Modal scoped to orderA rejects orderB's QR code, then accepts orderA's matching QR code
+        Livewire::actingAs($manager)
+            ->test(OrderQueueManager::class)
+            ->call('selectOrder', $orderA->id)
+            ->call('openPickupModal', $orderA->id)
+            ->set('pickupLookupCode', "SEDUH-PICKUP:{$orderB->order_number}")
+            ->call('lookupPickupOrder')
+            ->assertSet('verifiedOrderId', null)
+            ->assertSee("does not match selected order '{$orderA->order_number}'")
+            ->set('pickupLookupCode', "SEDUH-PICKUP:{$orderA->order_number}")
+            ->call('lookupPickupOrder')
+            ->assertSet('verifiedOrderId', $orderA->id)
+            ->call('completeVerifiedPickup')
+            ->assertHasNoErrors();
+
+        $this->assertSame(OrderStatus::Finished, $orderA->fresh()->status);
+        $this->assertSame(OrderStatus::ReadyForPickup, $orderB->fresh()->status);
+
+        // Courier Delivery Shipped -> Finished via transitionOrder continues working directly
+        Livewire::actingAs($manager)
+            ->test(OrderQueueManager::class)
+            ->call('selectOrder', $deliveryShipped->id)
+            ->set('targetStatus', OrderStatus::Finished->value)
+            ->call('transitionOrder')
+            ->assertHasNoErrors();
+
+        $this->assertSame(OrderStatus::Finished, $deliveryShipped->fresh()->status);
+    }
 }

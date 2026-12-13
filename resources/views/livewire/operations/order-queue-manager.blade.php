@@ -119,17 +119,6 @@
                 </div>
             @endif
             </div>
-
-            <div class="flex items-center justify-end">
-                <button type="button"
-                        wire:click="openPickupModal"
-                        class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider shadow-sm hover:bg-seaweed-700 transition">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 3h2m4 0h-2m0-3v6"/>
-                    </svg>
-                    <span>Verify Pickup QR</span>
-                </button>
-            </div>
         </div>
 
         @if ($selectedOrder)
@@ -241,6 +230,20 @@
 
                     <div class="pt-4 border-t border-coffee-200 space-y-3">
                         <p class="text-xs font-bold uppercase tracking-wider text-coffee-600">Update Fulfillment Status</p>
+
+                        @if ($selectedOrder->fulfillment_method === \App\Enums\FulfillmentMethod::Pickup && $selectedOrder->status === \App\Enums\OrderStatus::ReadyForPickup)
+                            <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/70 p-4 space-y-2.5">
+                                <button type="button"
+                                        wire:click="openPickupModal({{ $selectedOrder->id }})"
+                                        class="w-full px-4 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition shadow-sm">
+                                    Verify Pickup QR &amp; Finish
+                                </button>
+                                <p class="text-[11px] text-seaweed-800 text-center">
+                                    Scan the customer's Pickup QR or enter the order code to confirm handover.
+                                </p>
+                            </div>
+                        @endif
+
                         @if (count($allowedTransitions) > 0)
                             <form wire:submit="transitionOrder" class="space-y-3">
                                 <div>
@@ -410,7 +413,12 @@
             <div class="w-full max-w-lg rounded-3xl bg-cream-50 border border-coffee-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
                 <div class="px-6 py-4 bg-coffee-900 text-cream-50 flex items-center justify-between shrink-0">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-seaweed-200">Booth Handover Check</p>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-seaweed-200">
+                            Booth Handover Check
+                            @if ($expectedPickupOrder)
+                                &middot; {{ $expectedPickupOrder->order_number }}
+                            @endif
+                        </p>
                         <h3 class="font-serif text-2xl font-bold">Verify Pickup Order / QR</h3>
                     </div>
                     <button type="button" @click="stopCamera()" wire:click="closePickupModal" class="text-xs font-bold text-cream-200 hover:text-cream-50">

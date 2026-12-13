@@ -559,7 +559,7 @@
                            target="_blank"
                            rel="noopener"
                            class="text-xs font-bold text-seaweed-200 hover:text-cream-50 underline">
-                            {{ __('seduh.orders.open_full_page') }} &nearr;
+                            {{ __('seduh.orders.open_full_page') }}
                         </a>
                     </template>
                     <button type="button"
