@@ -84,13 +84,16 @@ class UserRoleManager extends Component
     public function render()
     {
         $users = User::query()
-            ->with('roles')
+            ->with(['roles', 'info'])
             ->when($this->roleFilter !== 'all', fn ($q) => $q->role($this->roleFilter))
             ->when($this->statusFilter === 'active', fn ($q) => $q->where('is_active', true))
             ->when($this->statusFilter === 'inactive', fn ($q) => $q->where('is_active', false))
             ->when($this->search !== '', function ($query) {
                 $term = '%'.$this->search.'%';
-                $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('email', 'like', $term));
+                $query->where(fn ($q) => $q->where('name', 'like', $term)
+                    ->orWhere('email', 'like', $term)
+                    ->orWhere('phone', 'like', $term)
+                    ->orWhereHas('info', fn ($iq) => $iq->where('phone_number', 'like', $term)));
             })
             ->orderBy('name')
             ->paginate(10, ['*'], 'usersPage');

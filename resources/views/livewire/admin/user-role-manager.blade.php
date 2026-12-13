@@ -61,8 +61,33 @@
                                     @endif
                                 </div>
                                 <div class="text-xs text-coffee-600">{{ $user->email }}</div>
-                                @if ($user->phone)
-                                    <div class="text-[11px] font-mono text-coffee-500">{{ $user->phone }}</div>
+                                @php
+                                    $userPhone = $user->contactPhone();
+                                    $userWaUrl = $user->whatsappUrl();
+                                @endphp
+                                @if ($userPhone)
+                                    <div class="mt-0.5 flex flex-wrap items-center gap-2">
+                                        <span class="text-[11px] font-mono text-coffee-500">{{ $userPhone }}</span>
+                                        @if ($userWaUrl)
+                                            <a href="{{ $userWaUrl }}"
+                                               target="_blank"
+                                               rel="noopener noreferrer"
+                                               class="px-2 py-0.5 rounded-full bg-seaweed-100 text-seaweed-800 text-[10px] font-bold uppercase tracking-wider hover:bg-seaweed-200 transition">
+                                                WhatsApp &nearr;
+                                            </a>
+                                        @endif
+                                    </div>
+                                @endif
+                                @if ($user->info?->gender || $user->info?->birth_date)
+                                    <div class="text-[11px] text-coffee-500 mt-0.5">
+                                        {{ $user->info?->gender?->label() }}
+                                        @if ($user->info?->gender && $user->info?->birth_date)
+                                            &middot;
+                                        @endif
+                                        @if ($user->info?->birth_date)
+                                            {{ $user->info->birth_date->format('d M Y') }}
+                                        @endif
+                                    </div>
                                 @endif
                             </td>
                             <td class="px-5 py-4 text-xs">

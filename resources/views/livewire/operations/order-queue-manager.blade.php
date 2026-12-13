@@ -144,10 +144,27 @@
 
                 <div class="p-6 space-y-5 text-sm">
                     <div class="grid grid-cols-2 gap-3 text-xs bg-cream-100 rounded-2xl p-4 border border-coffee-200">
+                        @php
+                            $customerPhone = $selectedOrder->user?->contactPhone() ?: $selectedOrder->shipment?->recipient_phone;
+                            $customerWhatsapp = \App\Models\UserInfo::formatWhatsappUrl($customerPhone);
+                        @endphp
                         <div>
                             <p class="text-coffee-500 uppercase font-bold">Customer</p>
                             <p class="font-semibold text-coffee-950 mt-0.5">{{ $selectedOrder->user?->name }}</p>
                             <p class="text-coffee-600">{{ $selectedOrder->user?->email }}</p>
+                            @if ($customerPhone)
+                                <div class="mt-1 flex flex-wrap items-center gap-2">
+                                    <span class="font-mono text-coffee-700">{{ $customerPhone }}</span>
+                                    @if ($customerWhatsapp)
+                                        <a href="{{ $customerWhatsapp }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="px-2 py-0.5 rounded-full bg-seaweed-100 text-seaweed-800 text-[10px] font-bold uppercase tracking-wider hover:bg-seaweed-200 transition">
+                                            WhatsApp &nearr;
+                                        </a>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
                         <div>
                             <p class="text-coffee-500 uppercase font-bold">Current Status</p>

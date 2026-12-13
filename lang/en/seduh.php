@@ -389,6 +389,28 @@ return [
             'partnership' => 'Partnership & Bulk Orders',
             'other' => 'Other',
         ],
+        'gender' => [
+            'male' => 'Male',
+            'female' => 'Female',
+            'prefer_not_to_say' => 'Prefer not to say',
+        ],
+    ],
+
+    'user_info' => [
+        'title' => 'Personal Details & Contact',
+        'subtitle' => 'Optional phone number, gender, and birthday. Helps our team reach you faster for pickup coordination and Midtrans checkout.',
+        'optional_badge' => 'Optional',
+        'phone_label' => 'Phone Number',
+        'phone_placeholder' => '081234567890 or +6281234567890',
+        'phone_help' => 'Syncs to your account contact so orders, saved addresses, and delivery coordination work seamlessly.',
+        'gender_label' => 'Gender',
+        'gender_placeholder' => 'Select gender (optional)',
+        'birth_date_label' => 'Birthday',
+        'birth_date_help' => 'Optional — used only for customer perks and member greetings.',
+        'save_btn' => 'Save Personal Details',
+        'clear_btn' => 'Clear Details',
+        'saved_notice' => 'Your personal details have been saved.',
+        'cleared_notice' => 'Personal details cleared and removed from your profile.',
     ],
 
     'theme' => [

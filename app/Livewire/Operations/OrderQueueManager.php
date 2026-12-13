@@ -382,7 +382,10 @@ class OrderQueueManager extends Component
                 $term = '%'.$this->search.'%';
                 $query->where(function ($sub) use ($term) {
                     $sub->where('order_number', 'like', $term)
-                        ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', $term)->orWhere('email', 'like', $term));
+                        ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', $term)
+                            ->orWhere('email', 'like', $term)
+                            ->orWhere('phone', 'like', $term)
+                            ->orWhereHas('info', fn ($iq) => $iq->where('phone_number', 'like', $term)));
                 });
             })
             ->orderByDesc('placed_at')
@@ -394,16 +397,16 @@ class OrderQueueManager extends Component
         app(ExpiredOrderReleaser::class)->release();
 
         $orders = $this->filteredOrdersQuery()
-            ->with(['user', 'pickupPoint', 'shipment'])
+            ->with(['user.info', 'pickupPoint', 'shipment'])
             ->withCount('items')
             ->paginate(12, ['*'], 'ordersPage');
 
         $selectedOrder = $this->selectedOrderId
-            ? Order::with(['user', 'pickupPoint', 'shipment', 'latestPayment', 'items', 'statusHistories.changer'])->find($this->selectedOrderId)
+            ? Order::with(['user.info', 'pickupPoint', 'shipment', 'latestPayment', 'items', 'statusHistories.changer'])->find($this->selectedOrderId)
             : null;
 
         $verifiedOrder = $this->verifiedOrderId
-            ? Order::with(['user', 'pickupPoint', 'shipment', 'latestPayment', 'items'])->find($this->verifiedOrderId)
+            ? Order::with(['user.info', 'pickupPoint', 'shipment', 'latestPayment', 'items'])->find($this->verifiedOrderId)
             : null;
 
         $allowedTransitions = $selectedOrder ? $this->allowedNextStatuses($selectedOrder) : [];

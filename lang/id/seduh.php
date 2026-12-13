@@ -389,6 +389,28 @@ return [
             'partnership' => 'Kemitraan & Pesanan Grosir',
             'other' => 'Lainnya',
         ],
+        'gender' => [
+            'male' => 'Laki-laki',
+            'female' => 'Perempuan',
+            'prefer_not_to_say' => 'Memilih tidak menyebutkan',
+        ],
+    ],
+
+    'user_info' => [
+        'title' => 'Data Diri & Kontak',
+        'subtitle' => 'Nomor telepon, jenis kelamin, dan tanggal lahir bersifat opsional. Membantu tim kami menghubungi Anda saat pengambilan atau pengiriman pesanan.',
+        'optional_badge' => 'Opsional',
+        'phone_label' => 'Nomor Telepon',
+        'phone_placeholder' => '081234567890 atau +6281234567890',
+        'phone_help' => 'Tersinkronisasi otomatis ke akun Anda untuk alamat pengiriman, Midtrans, dan koordinasi pesanan.',
+        'gender_label' => 'Jenis Kelamin',
+        'gender_placeholder' => 'Pilih jenis kelamin (opsional)',
+        'birth_date_label' => 'Tanggal Lahir',
+        'birth_date_help' => 'Opsional — untuk keperluan promo dan sapaan member Seduh.',
+        'save_btn' => 'Simpan Data Diri',
+        'clear_btn' => 'Hapus Data',
+        'saved_notice' => 'Data diri Anda berhasil disimpan.',
+        'cleared_notice' => 'Data diri telah dikosongkan dan dihapus dari profil Anda.',
     ],
 
     'theme' => [
