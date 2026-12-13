@@ -8,6 +8,8 @@ use App\Livewire\Admin\ProductManager;
 use App\Livewire\Admin\VariantManager;
 use App\Livewire\Customer\CheckoutForm;
 use App\Livewire\Customer\OrderHistory;
+use App\Livewire\Customer\ProductDetail;
+use App\Livewire\Operations\InventoryMonitor;
 use App\Livewire\Operations\OrderQueueManager;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -59,6 +61,7 @@ class CustomerCheckoutOrdersAndReviewsTest extends TestCase
             ->test(CheckoutForm::class)
             ->set('fulfillment_method', FulfillmentMethod::Pickup->value)
             ->set('pickup_point_id', (string) $pickup->id)
+            ->set('pickup_scheduled_at', now()->addHours(2)->format('Y-m-d\TH:i'))
             ->set('voucherCode', 'seduh10')
             ->call('applyVoucher')
             ->assertSet('appliedVoucherCode', 'SEDUH10')
@@ -138,6 +141,7 @@ class CustomerCheckoutOrdersAndReviewsTest extends TestCase
             ->test(CheckoutForm::class)
             ->set('fulfillment_method', FulfillmentMethod::Pickup->value)
             ->set('pickup_point_id', (string) $pickup->id)
+            ->set('pickup_scheduled_at', now()->addHours(2)->format('Y-m-d\TH:i'))
             ->call('placeOrder')
             ->assertSee('Insufficient stock')
             ->assertDontSee('SDH-DUO-PACK');
@@ -172,6 +176,7 @@ class CustomerCheckoutOrdersAndReviewsTest extends TestCase
             ->test(CheckoutForm::class)
             ->set('fulfillment_method', FulfillmentMethod::Pickup->value)
             ->set('pickup_point_id', (string) $pickup->id)
+            ->set('pickup_scheduled_at', now()->addHours(2)->format('Y-m-d\TH:i'))
             ->call('placeOrder')
             ->assertHasNoErrors();
 
@@ -439,6 +444,7 @@ class CustomerCheckoutOrdersAndReviewsTest extends TestCase
             ->test(CheckoutForm::class)
             ->set('fulfillment_method', FulfillmentMethod::Pickup->value)
             ->set('pickup_point_id', (string) $pickup->id)
+            ->set('pickup_scheduled_at', now()->addHours(2)->format('Y-m-d\TH:i'))
             ->call('placeOrder')
             ->assertHasNoErrors();
 
@@ -507,6 +513,7 @@ class CustomerCheckoutOrdersAndReviewsTest extends TestCase
             ->test(CheckoutForm::class)
             ->set('fulfillment_method', FulfillmentMethod::Pickup->value)
             ->set('pickup_point_id', (string) $pickup->id)
+            ->set('pickup_scheduled_at', now()->addHours(2)->format('Y-m-d\TH:i'))
             ->call('placeOrder')
             ->assertHasNoErrors();
 
@@ -514,5 +521,131 @@ class CustomerCheckoutOrdersAndReviewsTest extends TestCase
         $this->assertSame(26000, $newOrder->subtotal);
         $this->assertSame(26000, $newOrder->grand_total);
         $this->assertSame(26000, $newOrder->items->first()->unit_price);
+    }
+
+    public function test_campus_pickup_requires_pickup_date_and_time_while_delivery_does_not(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $customer = User::where('email', 'customer@seduh.test')->firstOrFail();
+        $manager = User::where('email', 'manager@seduh.test')->firstOrFail();
+        $pickup = PickupPoint::active()->firstOrFail();
+        $variant = ProductVariant::where('sku', 'SDH-POUCH-ORIG')->firstOrFail();
+
+        $cart = Cart::create(['user_id' => $customer->id]);
+        CartItem::create([
+            'cart_id' => $cart->id,
+            'product_variant_id' => $variant->id,
+            'quantity' => 1,
+        ]);
+
+        Livewire::actingAs($customer)
+            ->test(CheckoutForm::class)
+            ->set('fulfillment_method', FulfillmentMethod::Pickup->value)
+            ->set('pickup_point_id', (string) $pickup->id)
+            ->set('pickup_scheduled_at', '')
+            ->call('placeOrder')
+            ->assertHasErrors(['pickup_scheduled_at' => 'required']);
+
+        $this->assertSame(0, Order::count());
+
+        $scheduledAt = now()->addHours(3)->startOfMinute();
+
+        Livewire::actingAs($customer)
+            ->test(CheckoutForm::class)
+            ->set('fulfillment_method', FulfillmentMethod::Pickup->value)
+            ->set('pickup_point_id', (string) $pickup->id)
+            ->set('pickup_scheduled_at', $scheduledAt->format('Y-m-d\TH:i'))
+            ->call('placeOrder')
+            ->assertHasNoErrors();
+
+        $order = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+        $this->assertNotNull($order->pickup_scheduled_at);
+        $this->assertSame($scheduledAt->format('Y-m-d H:i'), $order->pickup_scheduled_at->format('Y-m-d H:i'));
+
+        Livewire::actingAs($customer)
+            ->test(OrderHistory::class)
+            ->call('selectOrder', $order->id)
+            ->assertSee('Scheduled Pickup:');
+
+        Livewire::actingAs($manager)
+            ->test(OrderQueueManager::class)
+            ->call('selectOrder', $order->id)
+            ->assertSee('Scheduled Pickup:');
+    }
+
+    public function test_inventory_monitor_and_product_detail_release_expired_holds_and_reflect_live_stock(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $customer = User::where('email', 'customer@seduh.test')->firstOrFail();
+        $manager = User::where('email', 'manager@seduh.test')->firstOrFail();
+        $variant = ProductVariant::where('sku', 'SDH-POUCH-LESS')->with('product')->firstOrFail();
+        $variant->inventory->update(['quantity_on_hand' => 10, 'quantity_reserved' => 6]);
+
+        $expiredOrder = Order::create([
+            'order_number' => 'SDH-SYNC-EXP1',
+            'user_id' => $customer->id,
+            'fulfillment_method' => FulfillmentMethod::Pickup,
+            'status' => OrderStatus::PendingPayment,
+            'subtotal' => 162000,
+            'discount_total' => 0,
+            'grand_total' => 162000,
+            'placed_at' => now()->subMinutes(40),
+            'expires_at' => now()->subMinutes(5),
+        ]);
+
+        OrderItem::create([
+            'order_id' => $expiredOrder->id,
+            'product_variant_id' => $variant->id,
+            'product_name' => $variant->product->name,
+            'variant_label' => $variant->label,
+            'sku' => $variant->sku,
+            'unit_price' => $variant->price,
+            'quantity' => 6,
+        ]);
+
+        // 1. Rendering InventoryMonitor releases the expired hold and shows full 10 available immediately.
+        Livewire::actingAs($manager)
+            ->test(InventoryMonitor::class)
+            ->assertSee('SDH-POUCH-LESS')
+            ->assertDontSee('6 reserved');
+
+        $this->assertSame(OrderStatus::Expired, $expiredOrder->fresh()->status);
+        $this->assertSame(0, $variant->inventory->fresh()->quantity_reserved);
+        $this->assertSame(10, $variant->fresh()->available_stock);
+
+        // 2. Rendering ProductDetail sweeps another expired hold and reflects updated stock cleanly.
+        $variant->inventory->update(['quantity_on_hand' => 10, 'quantity_reserved' => 4]);
+
+        $expiredOrder2 = Order::create([
+            'order_number' => 'SDH-SYNC-EXP2',
+            'user_id' => $customer->id,
+            'fulfillment_method' => FulfillmentMethod::Pickup,
+            'status' => OrderStatus::PendingPayment,
+            'subtotal' => 108000,
+            'discount_total' => 0,
+            'grand_total' => 108000,
+            'placed_at' => now()->subMinutes(40),
+            'expires_at' => now()->subMinutes(2),
+        ]);
+
+        OrderItem::create([
+            'order_id' => $expiredOrder2->id,
+            'product_variant_id' => $variant->id,
+            'product_name' => $variant->product->name,
+            'variant_label' => $variant->label,
+            'sku' => $variant->sku,
+            'unit_price' => $variant->price,
+            'quantity' => 4,
+        ]);
+
+        Livewire::actingAs($customer)
+            ->test(ProductDetail::class, ['product' => $variant->product])
+            ->call('selectVariant', $variant->id)
+            ->assertSee('10 left in stock');
+
+        $this->assertSame(OrderStatus::Expired, $expiredOrder2->fresh()->status);
+        $this->assertSame(10, $variant->inventory->fresh()->available);
     }
 }

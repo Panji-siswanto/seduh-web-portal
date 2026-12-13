@@ -6,6 +6,7 @@ use App\Enums\StockMovementType;
 use App\Models\CartItem;
 use App\Models\Inventory;
 use App\Models\StockMovement;
+use App\Services\ExpiredOrderReleaser;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -177,6 +178,8 @@ class InventoryMonitor extends Component
 
     public function render()
     {
+        app(ExpiredOrderReleaser::class)->release();
+
         $poolBaseQuery = Inventory::query()
             ->where(function ($query) {
                 $query->whereHas('productVariant', fn ($q) => $q->whereNull('stock_source_variant_id'))

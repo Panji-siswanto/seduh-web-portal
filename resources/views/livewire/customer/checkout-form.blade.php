@@ -61,9 +61,10 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Preferred Pickup Time (Optional)</label>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Preferred Pickup Date &amp; Time *</label>
                                 <input type="datetime-local"
                                        wire:model="pickup_scheduled_at"
+                                       required
                                        class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                                 @error('pickup_scheduled_at') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                             </div>

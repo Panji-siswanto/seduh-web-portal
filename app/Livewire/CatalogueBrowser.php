@@ -7,6 +7,7 @@ use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\ExpiredOrderReleaser;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -85,6 +86,10 @@ class CatalogueBrowser extends Component
         $myCartId = (Auth::check() && Schema::hasTable('carts'))
             ? Cart::where('user_id', Auth::id())->value('id')
             : null;
+
+        if (Schema::hasTable('orders')) {
+            app(ExpiredOrderReleaser::class)->release();
+        }
 
         $products = Product::sellable()
             ->with([
@@ -319,6 +324,7 @@ class CatalogueBrowser extends Component
         }
 
         Cache::forget('seduh.catalogue.cart_membership');
+        Cache::forget('seduh.variant.other_carts.'.$variant->id);
         $this->dispatch('cart-updated');
         $this->selectedProduct = null;
         $this->selectedVariantId = null;
@@ -379,8 +385,12 @@ class CatalogueBrowser extends Component
 
         $cart = Cart::where('user_id', Auth::id())->first();
         if ($cart) {
+            $variantId = $cart->items()->whereKey((int) $key)->value('product_variant_id');
             $cart->items()->whereKey((int) $key)->delete();
             Cache::forget('seduh.catalogue.cart_membership');
+            if ($variantId) {
+                Cache::forget('seduh.variant.other_carts.'.$variantId);
+            }
             $this->dispatch('cart-updated');
         }
     }

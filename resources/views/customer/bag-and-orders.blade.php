@@ -21,4 +21,10 @@
             <livewire:customer.bag-and-orders-hub :initial-stage="$initialStage ?? 'cart'" />
         </div>
     </section>
+
+    @if (filled(config('midtrans.client_key')))
+        @push('scripts')
+            <script src="{{ config('midtrans.snap_js_url') }}" data-client-key="{{ config('midtrans.client_key') }}"></script>
+        @endpush
+    @endif
 </x-layouts.app>

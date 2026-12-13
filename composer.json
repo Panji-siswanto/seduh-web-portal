@@ -11,6 +11,7 @@
         "laravel/socialite": "*",
         "laravel/tinker": "^3.0",
         "livewire/livewire": "*",
+        "midtrans/midtrans-php": "^2.6",
         "spatie/laravel-permission": "^8.5"
     },
     "require-dev": {

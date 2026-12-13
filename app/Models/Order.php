@@ -77,6 +77,16 @@ class Order extends Model
         return $this->hasOne(Shipment::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderByDesc('id');
+    }
+
+    public function latestPayment(): HasOne
+    {
+        return $this->hasOne(Payment::class)->latestOfMany('id');
+    }
+
     public function isExpired(): bool
     {
         return $this->status === OrderStatus::PendingPayment

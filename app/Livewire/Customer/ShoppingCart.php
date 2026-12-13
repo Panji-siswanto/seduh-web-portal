@@ -4,6 +4,7 @@ namespace App\Livewire\Customer;
 
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Services\ExpiredOrderReleaser;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
@@ -171,6 +172,8 @@ class ShoppingCart extends Component
 
     public function render()
     {
+        app(ExpiredOrderReleaser::class)->release();
+
         $cart = Cart::where('user_id', Auth::id())
             ->with([
                 'items.productVariant.product.primaryImage',

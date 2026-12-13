@@ -5,6 +5,7 @@ namespace App\Livewire\Customer;
 use App\Enums\OrderStatus;
 use App\Models\Cart;
 use App\Models\Order;
+use App\Services\ExpiredOrderReleaser;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -53,6 +54,10 @@ class BagAndOrdersHub extends Component
     public function render()
     {
         $userId = Auth::id();
+
+        if ($userId) {
+            app(ExpiredOrderReleaser::class)->release((int) $userId);
+        }
 
         $cart = $userId ? Cart::where('user_id', $userId)->with('items')->first() : null;
         $cartUnits = (int) ($cart?->items->sum('quantity') ?? 0);

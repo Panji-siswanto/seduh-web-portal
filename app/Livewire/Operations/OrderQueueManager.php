@@ -4,11 +4,10 @@ namespace App\Livewire\Operations;
 
 use App\Enums\FulfillmentMethod;
 use App\Enums\OrderStatus;
-use App\Enums\StockMovementType;
-use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
-use App\Models\StockMovement;
+use App\Services\ExpiredOrderReleaser;
+use App\Services\OrderStockReconciler;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -90,7 +89,9 @@ class OrderQueueManager extends Component
         $guardError = null;
         $orderNumber = '';
 
-        DB::transaction(function () use ($newStatus, $note, $userId, &$guardError, &$orderNumber) {
+        $reconciler = app(OrderStockReconciler::class);
+
+        DB::transaction(function () use ($newStatus, $note, $userId, $reconciler, &$guardError, &$orderNumber) {
             $order = Order::with(['items.productVariant', 'shipment'])
                 ->whereKey($this->selectedOrderId)
                 ->lockForUpdate()
@@ -107,79 +108,17 @@ class OrderQueueManager extends Component
             $oldStatus = $order->status;
 
             if ($oldStatus === OrderStatus::PendingPayment && $newStatus === OrderStatus::Paid) {
-                foreach ($order->items as $item) {
-                    $stockVariantId = $item->productVariant?->effectiveStockVariantId() ?? $item->product_variant_id;
-                    $multiplier = $item->productVariant?->effectiveMultiplier() ?? 1;
-                    $baseQty = $item->quantity * $multiplier;
-
-                    $inventory = Inventory::where('product_variant_id', $stockVariantId)
-                        ->lockForUpdate()
-                        ->first();
-
-                    if ($inventory) {
-                        $release = min($inventory->quantity_reserved, $baseQty);
-                        $inventory->quantity_reserved -= $release;
-                        $inventory->quantity_on_hand -= $baseQty;
-                        $inventory->save();
-                    }
-
-                    $reasonSuffix = $multiplier > 1 ? " ({$item->quantity}× {$item->sku}, {$multiplier} units each)" : '';
-
-                    StockMovement::create([
-                        'product_variant_id' => $stockVariantId,
-                        'type' => StockMovementType::SaleOut,
-                        'quantity_change' => -$baseQty,
-                        'order_item_id' => $item->id,
-                        'performed_by' => $userId,
-                        'reason' => "Order {$order->order_number} confirmed paid{$reasonSuffix}",
-                    ]);
-                }
+                $reconciler->commitReservedToSold($order, $userId);
             } elseif (
                 $oldStatus === OrderStatus::PendingPayment
                 && in_array($newStatus, [OrderStatus::Cancelled, OrderStatus::Expired], true)
             ) {
-                foreach ($order->items as $item) {
-                    $stockVariantId = $item->productVariant?->effectiveStockVariantId() ?? $item->product_variant_id;
-                    $baseQty = $item->quantity * ($item->productVariant?->effectiveMultiplier() ?? 1);
-
-                    $inventory = Inventory::where('product_variant_id', $stockVariantId)
-                        ->lockForUpdate()
-                        ->first();
-
-                    if ($inventory && $inventory->quantity_reserved > 0) {
-                        $inventory->quantity_reserved -= min($inventory->quantity_reserved, $baseQty);
-                        $inventory->save();
-                    }
-                }
+                $reconciler->releaseReserved($order);
             } elseif (
                 in_array($oldStatus, [OrderStatus::Paid, OrderStatus::Processing, OrderStatus::ReadyForPickup], true)
                 && $newStatus === OrderStatus::Cancelled
             ) {
-                foreach ($order->items as $item) {
-                    $stockVariantId = $item->productVariant?->effectiveStockVariantId() ?? $item->product_variant_id;
-                    $multiplier = $item->productVariant?->effectiveMultiplier() ?? 1;
-                    $baseQty = $item->quantity * $multiplier;
-
-                    $inventory = Inventory::where('product_variant_id', $stockVariantId)
-                        ->lockForUpdate()
-                        ->first();
-
-                    if ($inventory) {
-                        $inventory->quantity_on_hand += $baseQty;
-                        $inventory->save();
-                    }
-
-                    $reasonSuffix = $multiplier > 1 ? " ({$item->quantity}× {$item->sku}, {$multiplier} units each)" : '';
-
-                    StockMovement::create([
-                        'product_variant_id' => $stockVariantId,
-                        'type' => StockMovementType::ReturnIn,
-                        'quantity_change' => $baseQty,
-                        'order_item_id' => $item->id,
-                        'performed_by' => $userId,
-                        'reason' => "Order {$order->order_number} cancelled after payment{$reasonSuffix}",
-                    ]);
-                }
+                $reconciler->restockCancelledPaidOrder($order, $userId);
             }
 
             $order->status = $newStatus;
@@ -248,6 +187,8 @@ class OrderQueueManager extends Component
 
     public function render()
     {
+        app(ExpiredOrderReleaser::class)->release();
+
         $orders = Order::query()
             ->with(['user', 'pickupPoint', 'shipment'])
             ->withCount('items')
@@ -265,7 +206,7 @@ class OrderQueueManager extends Component
             ->paginate(12, ['*'], 'ordersPage');
 
         $selectedOrder = $this->selectedOrderId
-            ? Order::with(['user', 'pickupPoint', 'shipment', 'items', 'statusHistories.changer'])->find($this->selectedOrderId)
+            ? Order::with(['user', 'pickupPoint', 'shipment', 'latestPayment', 'items', 'statusHistories.changer'])->find($this->selectedOrderId)
             : null;
 
         $allowedTransitions = $selectedOrder ? $this->allowedNextStatuses($selectedOrder) : [];
