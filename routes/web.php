@@ -29,3 +29,6 @@ require __DIR__.'/customer.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/manager.php';
 require __DIR__.'/auth.php';
+
+// Ensure unmatched URLs pass through the web middleware stack (session + SetLocale cookie) before rendering errors.404.
+Route::fallback(fn () => abort(404));
