@@ -14,6 +14,7 @@
         "laravel/tinker": "^3.0",
         "livewire/livewire": "*",
         "midtrans/midtrans-php": "^2.6",
+        "resend/resend-php": "^1.20",
         "simplesoftwareio/simple-qrcode": "*",
         "spatie/laravel-permission": "^8.5"
     },

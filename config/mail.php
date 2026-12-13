@@ -88,6 +88,15 @@ return [
             'retry_after' => 60,
         ],
 
+        'resend_failover' => [
+            'transport' => 'failover',
+            'mailers' => [
+                'resend',
+                'log',
+            ],
+            'retry_after' => 60,
+        ],
+
         'roundrobin' => [
             'transport' => 'roundrobin',
             'mailers' => [
