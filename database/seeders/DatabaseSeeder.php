@@ -10,6 +10,7 @@ use Database\Seeders\Content\FaqSeeder;
 use Database\Seeders\Content\PickupPointSeeder;
 use Database\Seeders\Content\ReviewSeeder;
 use Database\Seeders\Content\SiteSettingSeeder;
+use Database\Seeders\Operations\OpeningRestockSeeder;
 use Database\Seeders\Operations\SupplierSeeder;
 use Database\Seeders\Operations\VoucherSeeder;
 use Database\Seeders\Users\DemoUserSeeder;
@@ -35,8 +36,9 @@ class DatabaseSeeder extends Seeder
             OptionSeeder::class,
             ProductSeeder::class,
 
-            // Operations (Suppliers & Promo Vouchers)
+            // Operations (Suppliers, Opening Cost Basis & Promo Vouchers)
             SupplierSeeder::class,
+            OpeningRestockSeeder::class,
             VoucherSeeder::class,
 
             // Company Profile & Website CMS Content

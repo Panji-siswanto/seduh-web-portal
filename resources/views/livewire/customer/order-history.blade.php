@@ -185,9 +185,15 @@
                         <p class="text-[11px] font-bold uppercase tracking-wider text-seaweed-200">{{ $selectedOrder->fulfillment_method->label() }}</p>
                         <h3 class="font-serif text-2xl font-bold">{{ $selectedOrder->order_number }}</h3>
                     </div>
-                    <button type="button" wire:click="closeDetail" class="text-xs font-bold text-cream-200 hover:text-cream-50">
-                        Close
-                    </button>
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('orders.invoice', $selectedOrder->order_number) }}"
+                           class="px-3 py-1.5 rounded-lg bg-seaweed-600 text-cream-50 text-[11px] font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
+                            Download Invoice (PDF)
+                        </a>
+                        <button type="button" wire:click="closeDetail" class="text-xs font-bold text-cream-200 hover:text-cream-50">
+                            Close
+                        </button>
+                    </div>
                 </div>
 
                 <div class="p-6 space-y-5 text-sm">
@@ -333,16 +339,31 @@
                     @endif
 
                     @if ($selectedOrder->pickupPoint)
-                        <div class="rounded-2xl bg-cream-100 border border-coffee-200 p-4 text-xs">
-                            <p class="font-bold uppercase text-coffee-600">Campus Pick-Up Booth</p>
-                            <p class="font-semibold text-coffee-950 mt-0.5">{{ $selectedOrder->pickupPoint->name }}</p>
-                            @if ($selectedOrder->pickupPoint->location_detail)
-                                <p class="text-coffee-600">{{ $selectedOrder->pickupPoint->location_detail }}</p>
-                            @endif
-                            @if ($selectedOrder->pickup_scheduled_at)
-                                <p class="text-seaweed-800 font-semibold mt-1">
-                                    Scheduled Pickup: {{ $selectedOrder->pickup_scheduled_at->format('d M Y, H:i') }}
-                                </p>
+                        <div class="rounded-2xl bg-cream-100 border border-coffee-200 p-4 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="font-bold uppercase text-coffee-600">Campus Pick-Up Booth</p>
+                                <p class="font-semibold text-coffee-950 mt-0.5">{{ $selectedOrder->pickupPoint->name }}</p>
+                                @if ($selectedOrder->pickupPoint->location_detail)
+                                    <p class="text-coffee-600">{{ $selectedOrder->pickupPoint->location_detail }}</p>
+                                @endif
+                                @if ($selectedOrder->pickup_scheduled_at)
+                                    <p class="text-seaweed-800 font-semibold mt-1">
+                                        Scheduled Pickup: {{ $selectedOrder->pickup_scheduled_at->format('d M Y, H:i') }}
+                                    </p>
+                                @endif
+                            </div>
+
+                            @if (in_array($selectedOrder->status->value, ['paid', 'processing', 'ready_for_pickup'], true))
+                                <div class="flex items-center gap-3 rounded-xl bg-white border border-seaweed-200 px-3 py-2.5 shrink-0">
+                                    <img src="{{ app(\App\Services\OrderQrCodeService::class)->dataUri($selectedOrder, 96) }}"
+                                         alt="Pickup Verification QR"
+                                         class="w-16 h-16 rounded border border-coffee-200" />
+                                    <div>
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-seaweed-800">Pickup QR Code</p>
+                                        <p class="font-mono text-[11px] font-bold text-coffee-950 mt-0.5">{{ $selectedOrder->order_number }}</p>
+                                        <p class="text-[10px] text-coffee-600">Show at booth on pickup</p>
+                                    </div>
+                                </div>
                             @endif
                         </div>
                     @elseif ($selectedOrder->shipment)

@@ -2,13 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Enums\FulfillmentMethod;
 use App\Livewire\Customer\AddressBook;
 use App\Livewire\Customer\CartBadge;
+use App\Livewire\Customer\CheckoutForm;
 use App\Livewire\Customer\ShoppingCart;
 use App\Models\Address;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\City;
+use App\Models\Order;
+use App\Models\PickupPoint;
 use App\Models\ProductVariant;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -209,5 +213,68 @@ class CustomerCartAndAddressesTest extends TestCase
             ->assertSee('Address not found');
 
         $this->assertDatabaseHas('addresses', ['id' => $seededAddress->id]);
+    }
+
+    public function test_customer_can_select_specific_cart_items_and_partially_checkout_leaving_unselected_items_in_cart(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $customer = User::where('email', 'customer@seduh.test')->firstOrFail();
+        $pickup = PickupPoint::active()->firstOrFail();
+
+        $pouch = ProductVariant::where('sku', 'SDH-POUCH-LESS')->firstOrFail();
+        $cup = ProductVariant::where('sku', 'SDH-CUP-ICED')->firstOrFail();
+        $duo = ProductVariant::where('sku', 'SDH-DUO-PACK')->firstOrFail();
+
+        $cart = Cart::create(['user_id' => $customer->id]);
+        $pouchItem = CartItem::create(['cart_id' => $cart->id, 'product_variant_id' => $pouch->id, 'quantity' => 3]); // 81,000
+        $cupItem = CartItem::create(['cart_id' => $cart->id, 'product_variant_id' => $cup->id, 'quantity' => 1]);     // 20,000
+        $duoItem = CartItem::create(['cart_id' => $cart->id, 'product_variant_id' => $duo->id, 'quantity' => 2]);     // 68,000
+
+        // 1. Toggling one item unchecks ONLY that item; Select All toggles cleanly; 0 selected blocks checkout.
+        Livewire::actingAs($customer)
+            ->test(ShoppingCart::class)
+            ->assertSet('selectedItemIds', [$pouchItem->id, $cupItem->id, $duoItem->id])
+            ->assertSee('Rp 169.000')
+            ->assertSee('Proceed to Checkout (3)')
+            ->call('toggleItem', $duoItem->id)
+            ->assertSet('selectedItemIds', [$pouchItem->id, $cupItem->id])
+            ->assertSee('Rp 101.000')
+            ->assertSee('Proceed to Checkout (2)')
+            ->call('toggleSelectAll')
+            ->assertSet('selectedItemIds', [$pouchItem->id, $cupItem->id, $duoItem->id])
+            ->call('toggleSelectAll')
+            ->assertSet('selectedItemIds', [])
+            ->assertSee('Select Items to Checkout')
+            ->call('proceedToCheckout')
+            ->assertSee('Please select at least one item')
+            ->call('toggleItem', $pouchItem->id)
+            ->call('toggleItem', $cupItem->id)
+            ->call('proceedToCheckout')
+            ->assertRedirect(route('checkout', ['items' => "{$pouchItem->id},{$cupItem->id}"]));
+
+        // 2. CheckoutForm creates an order ONLY for selected items & leaves the unselected Duo Pack in cart.
+        Livewire::actingAs($customer)
+            ->withQueryParams(['items' => "{$pouchItem->id},{$cupItem->id}"])
+            ->test(CheckoutForm::class)
+            ->assertSet('selectedItemIds', [$pouchItem->id, $cupItem->id])
+            ->assertSee('1 unselected item(s) will stay in your cart')
+            ->assertSee('Rp 101.000')
+            ->set('fulfillment_method', FulfillmentMethod::Pickup->value)
+            ->set('pickup_point_id', (string) $pickup->id)
+            ->set('pickup_scheduled_at', now()->addHours(2)->format('Y-m-d\TH:i'))
+            ->call('placeOrder')
+            ->assertHasNoErrors();
+
+        $order = Order::where('user_id', $customer->id)->with('items')->latest('id')->firstOrFail();
+        $this->assertCount(2, $order->items);
+        $this->assertSame(101000, $order->subtotal);
+        $this->assertSame(101000, $order->grand_total);
+        $this->assertSame(3, $pouch->inventory->fresh()->quantity_reserved);
+        $this->assertSame(1, $cup->inventory->fresh()->quantity_reserved); // NOT 1 + (2 * 2) = 5
+
+        $this->assertDatabaseMissing('cart_items', ['id' => $pouchItem->id]);
+        $this->assertDatabaseMissing('cart_items', ['id' => $cupItem->id]);
+        $this->assertDatabaseHas('cart_items', ['id' => $duoItem->id, 'quantity' => 2]);
     }
 }

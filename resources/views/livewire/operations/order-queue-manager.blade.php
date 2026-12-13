@@ -11,27 +11,42 @@
         </div>
     @endif
 
-    <div class="flex flex-col md:flex-row gap-3">
-        <input type="text"
-               wire:model.live.debounce.300ms="search"
-               placeholder="Search by order number, customer name, or email..."
-               class="flex-1 rounded-xl border-coffee-300 bg-cream-50 text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+    <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+        <div class="flex flex-col md:flex-row gap-3 flex-1">
+            <input type="text"
+                   wire:model.live.debounce.300ms="search"
+                   placeholder="Search by order number, customer name, or email..."
+                   class="flex-1 rounded-xl border-coffee-300 bg-cream-50 text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
 
-        <select wire:model.live="statusFilter"
-                class="rounded-xl border-coffee-300 bg-cream-50 text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500">
-            <option value="all">All Statuses</option>
-            @foreach ($statuses as $status)
-                <option value="{{ $status->value }}">{{ $status->label() }}</option>
-            @endforeach
-        </select>
+            <select wire:model.live="statusFilter"
+                    class="rounded-xl border-coffee-300 bg-cream-50 text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500">
+                <option value="all">All Statuses</option>
+                @foreach ($statuses as $status)
+                    <option value="{{ $status->value }}">{{ $status->label() }}</option>
+                @endforeach
+            </select>
 
-        <select wire:model.live="methodFilter"
-                class="rounded-xl border-coffee-300 bg-cream-50 text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500">
-            <option value="all">All Fulfillment</option>
-            @foreach ($methods as $method)
-                <option value="{{ $method->value }}">{{ $method->label() }}</option>
-            @endforeach
-        </select>
+            <select wire:model.live="methodFilter"
+                    class="rounded-xl border-coffee-300 bg-cream-50 text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500">
+                <option value="all">All Fulfillment</option>
+                @foreach ($methods as $method)
+                    <option value="{{ $method->value }}">{{ $method->label() }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button"
+                    wire:click="openPickupModal"
+                    class="px-4 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
+                Verify Pickup QR
+            </button>
+            <button type="button"
+                    wire:click="exportCsv"
+                    class="px-4 py-2.5 rounded-xl border border-coffee-300 bg-cream-50 text-xs font-bold uppercase tracking-wider text-coffee-900 hover:bg-cream-200 transition">
+                Export CSV
+            </button>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -116,9 +131,15 @@
                         <p class="text-[11px] font-bold uppercase tracking-wider text-seaweed-200">{{ $selectedOrder->fulfillment_method->label() }}</p>
                         <h3 class="font-serif text-2xl font-bold">{{ $selectedOrder->order_number }}</h3>
                     </div>
-                    <button type="button" wire:click="closeDetail" class="text-xs font-bold text-cream-200 hover:text-cream-50">
-                        Close
-                    </button>
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('orders.invoice', $selectedOrder->order_number) }}"
+                           class="px-3 py-1.5 rounded-lg bg-seaweed-600 text-cream-50 text-[11px] font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
+                            Invoice PDF
+                        </a>
+                        <button type="button" wire:click="closeDetail" class="text-xs font-bold text-cream-200 hover:text-cream-50">
+                            Close
+                        </button>
+                    </div>
                 </div>
 
                 <div class="p-6 space-y-5 text-sm">
@@ -259,4 +280,103 @@
             </div>
         @endif
     </div>
+
+    @if ($showPickupModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-coffee-950/60 backdrop-blur-sm p-4">
+            <div class="w-full max-w-lg rounded-3xl bg-cream-50 border border-coffee-200 shadow-2xl overflow-hidden">
+                <div class="px-6 py-4 bg-coffee-900 text-cream-50 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-seaweed-200">Booth Handover Check</p>
+                        <h3 class="font-serif text-2xl font-bold">Verify Pickup Order / QR</h3>
+                    </div>
+                    <button type="button" wire:click="closePickupModal" class="text-xs font-bold text-cream-200 hover:text-cream-50">
+                        Close
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-4 text-sm">
+                    <form wire:submit="lookupPickupOrder" class="flex flex-col sm:flex-row gap-2">
+                        <input type="text"
+                               wire:model="pickupLookupCode"
+                               placeholder="Scan QR or enter code (e.g., SDH-20261213-ABCD)"
+                               class="flex-1 rounded-xl border-coffee-300 bg-white font-mono text-sm uppercase text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                        <button type="submit"
+                                class="px-5 py-2.5 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition shrink-0">
+                            Look Up
+                        </button>
+                    </form>
+
+                    @if ($pickupLookupError)
+                        <div class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-800">
+                            {{ $pickupLookupError }}
+                        </div>
+                    @endif
+
+                    @if ($verifiedOrder)
+                        <div class="rounded-2xl border border-coffee-200 bg-white p-4 space-y-3 text-xs">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <p class="font-mono font-bold text-sm text-coffee-950">{{ $verifiedOrder->order_number }}</p>
+                                    <p class="text-coffee-600">
+                                        {{ $verifiedOrder->user?->name ?? 'Customer' }}
+                                        &middot; {{ $verifiedOrder->fulfillment_method->label() }}
+                                    </p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full font-bold {{ $verifiedOrder->status->value === 'ready_for_pickup' ? 'bg-seaweed-100 text-seaweed-800' : 'bg-amber-100 text-amber-900' }}">
+                                    {{ $verifiedOrder->status->label() }}
+                                </span>
+                            </div>
+
+                            @if ($verifiedOrder->pickupPoint)
+                                <div class="rounded-xl bg-cream-100 border border-coffee-200 px-3 py-2">
+                                    <p class="font-semibold text-coffee-950">{{ $verifiedOrder->pickupPoint->name }}</p>
+                                    @if ($verifiedOrder->pickup_scheduled_at)
+                                        <p class="text-seaweed-800 font-semibold mt-0.5">
+                                            Scheduled Pickup: {{ $verifiedOrder->pickup_scheduled_at->format('d M Y, H:i') }}
+                                        </p>
+                                    @endif
+                                </div>
+                            @endif
+
+                            <div class="divide-y divide-coffee-100">
+                                @foreach ($verifiedOrder->items as $item)
+                                    <div class="py-1.5 flex justify-between gap-2">
+                                        <span>{{ $item->product_name }} ({{ $item->variant_label }}) &times; {{ $item->quantity }}</span>
+                                        <span class="font-bold">Rp {{ number_format($item->line_total, 0, ',', '.') }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div class="pt-2 border-t border-coffee-200 flex items-center justify-between font-bold text-coffee-950">
+                                <span>
+                                    Payment:
+                                    {{ $verifiedOrder->latestPayment?->paymentTypeLabel() ?? 'Manual / Pending' }}
+                                    @if ($verifiedOrder->latestPayment)
+                                        ({{ $verifiedOrder->latestPayment->transaction_status->label() }})
+                                    @endif
+                                </span>
+                                <span>Rp {{ number_format($verifiedOrder->grand_total, 0, ',', '.') }}</span>
+                            </div>
+
+                            <div class="pt-2 flex flex-wrap justify-end gap-2">
+                                @if ($verifiedOrder->fulfillment_method === \App\Enums\FulfillmentMethod::Pickup && $verifiedOrder->status === \App\Enums\OrderStatus::ReadyForPickup)
+                                    <button type="button"
+                                            wire:click="completeVerifiedPickup"
+                                            class="px-4 py-2 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
+                                        Confirm Handover &amp; Mark Finished
+                                    </button>
+                                @else
+                                    <button type="button"
+                                            wire:click="openVerifiedInQueue"
+                                            class="px-4 py-2 rounded-xl border border-coffee-300 bg-cream-100 text-xs font-bold uppercase tracking-wider text-coffee-900 hover:bg-cream-200 transition">
+                                        Open in Order Queue
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

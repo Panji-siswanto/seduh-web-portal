@@ -14,11 +14,14 @@ use App\Models\OrderStatusHistory;
 use App\Models\OrderVoucher;
 use App\Models\PickupPoint;
 use App\Models\ProductVariant;
-use App\Models\RestockItem;
 use App\Models\Shipment;
 use App\Models\Voucher;
+use App\Notifications\OrderPlacedNotification;
 use App\Services\ExpiredOrderReleaser;
+use App\Services\InventoryCostService;
 use App\Services\MidtransService;
+use App\Services\OrderNotificationDispatcher;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +34,12 @@ use Throwable;
 
 class CheckoutForm extends Component
 {
+    private const SELECTION_SESSION_KEY = 'checkout.selected_cart_item_ids';
+
     public string $fulfillment_method = FulfillmentMethod::Pickup->value;
+
+    /** @var array<int, int> */
+    public array $selectedItemIds = [];
 
     public string $pickup_point_id = '';
 
@@ -66,6 +74,27 @@ class CheckoutForm extends Component
             ->value('id');
 
         $this->address_id = $defaultAddress ? (string) $defaultAddress : '';
+
+        $candidateIds = [];
+        $rawQueryItems = trim((string) request()->query('items', ''));
+
+        if ($rawQueryItems !== '') {
+            $candidateIds = array_values(array_unique(array_filter(
+                array_map('intval', explode(',', $rawQueryItems)),
+                fn (int $id): bool => $id > 0
+            )));
+        } elseif (session()->has(self::SELECTION_SESSION_KEY)) {
+            $candidateIds = array_values(array_unique(array_filter(
+                array_map('intval', (array) session(self::SELECTION_SESSION_KEY, [])),
+                fn (int $id): bool => $id > 0
+            )));
+        }
+
+        if ($candidateIds !== []) {
+            $cart = Cart::where('user_id', Auth::id())->with('items:id,cart_id')->first();
+            $validCartIds = $cart ? $cart->items->pluck('id')->map(fn ($id): int => (int) $id)->all() : [];
+            $this->selectedItemIds = array_values(array_intersect($validCartIds, $candidateIds));
+        }
     }
 
     public function applyVoucher(): void
@@ -126,13 +155,16 @@ class CheckoutForm extends Component
         $guardError = null;
         $createdOrderNumber = null;
         $createdOrderId = null;
+        $checkedOutVariantIds = [];
 
-        DB::transaction(function () use ($validated, $userId, &$guardError, &$createdOrderNumber, &$createdOrderId) {
+        DB::transaction(function () use ($validated, $userId, &$guardError, &$createdOrderNumber, &$createdOrderId, &$checkedOutVariantIds) {
             $cart = Cart::where('user_id', $userId)
                 ->with(['items' => fn ($q) => $q->orderBy('product_variant_id')])
                 ->first();
 
-            if (! $cart || $cart->items->isEmpty()) {
+            $checkoutItems = $cart ? $this->filterCheckoutItems($cart->items) : collect();
+
+            if (! $cart || $checkoutItems->isEmpty()) {
                 $guardError = 'Your shopping cart is empty.';
 
                 return;
@@ -142,7 +174,7 @@ class CheckoutForm extends Component
             $poolIds = [];
             $subtotal = 0;
 
-            foreach ($cart->items as $cartItem) {
+            foreach ($checkoutItems as $cartItem) {
                 $variant = ProductVariant::sellable()
                     ->with(['product', 'optionValues', 'inventory', 'stockSource.inventory'])
                     ->find($cartItem->product_variant_id);
@@ -246,6 +278,8 @@ class CheckoutForm extends Component
                 'expires_at' => now()->addMinutes(30),
             ]);
 
+            $costService = app(InventoryCostService::class);
+
             foreach ($resolvedRows as $entry) {
                 /** @var \App\Models\CartItem $cartItem */
                 $cartItem = $entry['cart_item'];
@@ -259,9 +293,7 @@ class CheckoutForm extends Component
                 $poolInventory->quantity_reserved += $baseQty;
                 $poolInventory->save();
 
-                $latestUnitCost = RestockItem::where('product_variant_id', $poolId)
-                    ->latest('id')
-                    ->value('unit_cost');
+                $poolUnitCost = $costService->poolWeightedAverageCost($poolId);
 
                 OrderItem::create([
                     'order_id' => $order->id,
@@ -270,7 +302,7 @@ class CheckoutForm extends Component
                     'variant_label' => $variant->label,
                     'sku' => $variant->sku,
                     'unit_price' => $variant->price,
-                    'unit_cost' => $latestUnitCost !== null ? ((int) $latestUnitCost * $multiplier) : null,
+                    'unit_cost' => $poolUnitCost !== null ? ($poolUnitCost * $multiplier) : null,
                     'quantity' => $cartItem->quantity,
                 ]);
             }
@@ -309,7 +341,10 @@ class CheckoutForm extends Component
                 'note' => 'Order placed (30-minute stock reservation active).',
             ]);
 
-            $cart->items()->delete();
+            $checkedOutIds = array_map(fn (array $entry): int => (int) $entry['cart_item']->id, $resolvedRows);
+            $checkedOutVariantIds = array_values(array_unique(array_map(fn (array $entry): int => (int) $entry['variant']->id, $resolvedRows)));
+
+            $cart->items()->whereIn('id', $checkedOutIds)->delete();
             $createdOrderNumber = $order->order_number;
             $createdOrderId = $order->id;
         });
@@ -321,22 +356,31 @@ class CheckoutForm extends Component
             return;
         }
 
+        session()->forget(self::SELECTION_SESSION_KEY);
         Cache::forget('seduh.catalogue.cart_membership');
+        foreach ($checkedOutVariantIds as $variantId) {
+            Cache::forget('seduh.variant.other_carts.'.$variantId);
+        }
         $this->dispatch('cart-updated');
 
-        $midtrans = app(MidtransService::class);
-        if ($createdOrderId !== null && $midtrans->isConfigured()) {
-            try {
-                $createdOrder = Order::with(['user', 'items', 'shipment'])->find($createdOrderId);
-                if ($createdOrder && $createdOrder->grand_total > 0) {
-                    $midtrans->createOrReusePayment($createdOrder);
-                    session()->flash('auto_pay_order', $createdOrderNumber);
+        if ($createdOrderId !== null) {
+            $createdOrder = Order::with(['user', 'items', 'pickupPoint', 'shipment'])->find($createdOrderId);
+
+            if ($createdOrder) {
+                $midtrans = app(MidtransService::class);
+                if ($midtrans->isConfigured() && $createdOrder->grand_total > 0) {
+                    try {
+                        $midtrans->createOrReusePayment($createdOrder);
+                        session()->flash('auto_pay_order', $createdOrderNumber);
+                    } catch (Throwable $e) {
+                        Log::warning('Midtrans Snap token generation failed during checkout; customer can retry on /orders.', [
+                            'order_number' => $createdOrderNumber,
+                            'error' => $e->getMessage(),
+                        ]);
+                    }
                 }
-            } catch (Throwable $e) {
-                Log::warning('Midtrans Snap token generation failed during checkout; customer can retry on /orders.', [
-                    'order_number' => $createdOrderNumber,
-                    'error' => $e->getMessage(),
-                ]);
+
+                OrderNotificationDispatcher::sendSafely($createdOrder, new OrderPlacedNotification($createdOrder));
             }
         }
 
@@ -358,6 +402,15 @@ class CheckoutForm extends Component
         return $this->service === 'Same Day' ? 20000 : 12000;
     }
 
+    private function filterCheckoutItems(Collection $items): Collection
+    {
+        if ($this->selectedItemIds === []) {
+            return $items;
+        }
+
+        return $items->whereIn('id', $this->selectedItemIds)->values();
+    }
+
     private function currentCartSubtotal(): int
     {
         $cart = Cart::where('user_id', Auth::id())
@@ -368,7 +421,9 @@ class CheckoutForm extends Component
             return 0;
         }
 
-        return (int) $cart->items->sum(fn ($item) => ($item->productVariant?->price ?? 0) * $item->quantity);
+        $items = $this->filterCheckoutItems($cart->items);
+
+        return (int) $items->sum(fn ($item) => ($item->productVariant?->price ?? 0) * $item->quantity);
     }
 
     /**
@@ -439,7 +494,9 @@ class CheckoutForm extends Component
             ])
             ->first();
 
-        $items = $cart?->items ?? collect();
+        $allItems = $cart?->items ?? collect();
+        $items = $this->filterCheckoutItems($allItems);
+        $unselectedCount = max(0, $allItems->count() - $items->count());
         $subtotal = (int) $items->sum(fn ($item) => ($item->productVariant?->price ?? 0) * $item->quantity);
         $discount = $this->appliedVoucherCode ? min($subtotal, $this->appliedDiscount) : 0;
         $shippingCost = $this->calculateShippingCost();
@@ -454,6 +511,7 @@ class CheckoutForm extends Component
 
         return view('livewire.customer.checkout-form', [
             'items' => $items,
+            'unselectedCount' => $unselectedCount,
             'subtotal' => $subtotal,
             'discount' => $discount,
             'shippingCost' => $shippingCost,
