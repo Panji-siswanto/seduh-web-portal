@@ -137,6 +137,25 @@
                         </div>
                     </div>
 
+                    @if ($selectedOrder->latestPayment)
+                        <div class="text-xs rounded-2xl bg-cream-100 border border-coffee-200 p-3.5 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="font-bold uppercase text-coffee-600">Midtrans Payment</p>
+                                <p class="font-semibold text-coffee-950 mt-0.5">
+                                    {{ $selectedOrder->latestPayment->paymentTypeLabel() }}
+                                    &middot;
+                                    <span class="font-mono">{{ $selectedOrder->latestPayment->midtrans_order_id }}</span>
+                                </p>
+                                @if ($selectedOrder->latestPayment->paid_at)
+                                    <p class="text-coffee-600">Paid {{ $selectedOrder->latestPayment->paid_at->format('d M Y, H:i') }}</p>
+                                @endif
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase {{ $selectedOrder->latestPayment->transaction_status->isPaid($selectedOrder->latestPayment->fraud_status) ? 'bg-seaweed-100 text-seaweed-800' : 'bg-amber-100 text-amber-900' }}">
+                                {{ $selectedOrder->latestPayment->transaction_status->label() }}
+                            </span>
+                        </div>
+                    @endif
+
                     @if ($selectedOrder->pickupPoint)
                         <div class="text-xs rounded-2xl bg-cream-100 border border-coffee-200 p-3.5">
                             <p class="font-bold uppercase text-coffee-600">Campus Pick-Up Booth</p>

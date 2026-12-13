@@ -1,4 +1,65 @@
-<div class="space-y-6">
+<div class="space-y-6"
+     x-data="{
+         snapModalOpen: false,
+         snapOrderId: null,
+         snapRedirectUrl: null,
+         closeSnapModal(shouldSync = false) {
+             const closedOrderId = this.snapOrderId;
+             if (window.snap && typeof window.snap.hide === 'function') {
+                 try { window.snap.hide(); } catch (e) {}
+             }
+             this.snapModalOpen = false;
+             this.snapOrderId = null;
+             this.snapRedirectUrl = null;
+             const container = document.getElementById('seduh-snap-embed');
+             if (container) container.innerHTML = '';
+             if (shouldSync && closedOrderId) {
+                 $wire.syncPaymentAfterModalClose(closedOrderId);
+             }
+         },
+         openSnap(token, orderId, redirectUrl) {
+             if (!token) return;
+             if (window.snap && typeof window.snap.embed === 'function') {
+                 this.snapOrderId = orderId;
+                 this.snapRedirectUrl = redirectUrl || null;
+                 this.snapModalOpen = true;
+                 this.$nextTick(() => {
+                     if (window.snap && typeof window.snap.hide === 'function') {
+                         try { window.snap.hide(); } catch (e) {}
+                     }
+                     const container = document.getElementById('seduh-snap-embed');
+                     if (container) container.innerHTML = '';
+                     window.snap.embed(token, {
+                         embedId: 'seduh-snap-embed',
+                         onSuccess: () => { this.closeSnapModal(false); $wire.checkPaymentStatus(orderId); },
+                         onPending: (result) => { this.closeSnapModal(false); $wire.handleSnapPending(orderId, result?.payment_type || null, result?.transaction_id || null); },
+                         onError: () => { $wire.checkPaymentStatus(orderId); },
+                         onClose: () => { this.closeSnapModal(true); }
+                     });
+                 });
+             } else if (window.snap && typeof window.snap.pay === 'function') {
+                 window.snap.pay(token, {
+                     onSuccess: () => $wire.checkPaymentStatus(orderId),
+                     onPending: (result) => $wire.handleSnapPending(orderId, result?.payment_type || null, result?.transaction_id || null),
+                     onError: () => $wire.checkPaymentStatus(orderId),
+                     onClose: () => $wire.syncPaymentAfterModalClose(orderId)
+                 });
+             } else if (redirectUrl) {
+                 window.open(redirectUrl, '_blank', 'noopener');
+             }
+         }
+     }"
+     x-on:midtrans-open-snap.window="openSnap($event.detail.token, $event.detail.orderId, $event.detail.redirectUrl)"
+     x-on:keydown.escape.window="if (snapModalOpen) closeSnapModal(true)"
+     x-init="
+         @if ($autoOpenSnapToken && $autoOpenSnapOrderId)
+             window.__seduhAutoSnapOpened = window.__seduhAutoSnapOpened || {};
+             if (!window.__seduhAutoSnapOpened[@js($autoOpenSnapToken)]) {
+                 window.__seduhAutoSnapOpened[@js($autoOpenSnapToken)] = true;
+                 setTimeout(() => openSnap(@js($autoOpenSnapToken), {{ (int) $autoOpenSnapOrderId }}, @js($autoOpenSnapRedirectUrl)), 350);
+             }
+         @endif
+     ">
     @if (session('order_placed'))
         <div class="rounded-2xl bg-seaweed-100 border border-seaweed-200 px-5 py-3.5 text-sm font-medium text-seaweed-900">
             {{ session('order_placed') }}
@@ -60,14 +121,43 @@
                             {{ $order->items_count }} item(s)
                         </p>
                         @if ($order->status->value === 'pending_payment' && $order->expires_at)
-                            <p class="text-[11px] font-semibold text-amber-800">
-                                Stock reserved until {{ $order->expires_at->format('d M Y, H:i') }}
+                            <p class="text-[11px] font-semibold text-amber-800"
+                               wire:key="list-countdown-{{ $order->id }}"
+                               x-data="{
+                                   expiresAt: new Date(@js($order->expires_at->toIso8601String())).getTime(),
+                                   label: '',
+                                   triggered: false,
+                                   tick() {
+                                       const diff = Math.floor((this.expiresAt - Date.now()) / 1000);
+                                       if (diff <= 0) {
+                                           this.label = 'Expiring order...';
+                                           if (!this.triggered) {
+                                               this.triggered = true;
+                                               $wire.expireTimedOutOrders();
+                                           }
+                                           return;
+                                       }
+                                       const m = String(Math.floor(diff / 60)).padStart(2, '0');
+                                       const s = String(diff % 60).padStart(2, '0');
+                                       this.label = 'Pay within ' + m + ':' + s;
+                                   }
+                               }"
+                               x-init="tick(); const t = setInterval(() => tick(), 1000); $cleanup(() => clearInterval(t));">
+                                <span x-text="label">Stock reserved until {{ $order->expires_at->format('d M Y, H:i') }}</span>
                             </p>
                         @endif
                     </div>
 
-                    <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                    <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                         <span class="font-bold text-coffee-950">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</span>
+                        @if ($order->status->value === 'pending_payment' && ! $order->isExpired() && $midtransConfigured)
+                            <button type="button"
+                                    wire:click="startPayment({{ $order->id }})"
+                                    wire:loading.attr="disabled"
+                                    class="px-4 py-2 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition whitespace-nowrap">
+                                {{ $order->latestPayment?->isOngoing() ? 'Continue Payment' : 'Pay Now' }}
+                            </button>
+                        @endif
                         <button type="button"
                                 wire:click="selectOrder({{ $order->id }})"
                                 class="px-4 py-2 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition">
@@ -101,6 +191,147 @@
                 </div>
 
                 <div class="p-6 space-y-5 text-sm">
+                    @if ($selectedOrder->status->value === 'pending_payment')
+                        @php $isPaymentOngoing = $selectedOrder->latestPayment?->isOngoing() ?? false; @endphp
+                        <div class="rounded-2xl border border-amber-300 bg-amber-50/80 p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <p class="text-xs font-bold uppercase tracking-wider text-amber-900">
+                                        Payment Required
+                                        @if (! $midtransIsProduction)
+                                            <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-200/80 text-[10px]">Sandbox</span>
+                                        @endif
+                                        @if ($isPaymentOngoing)
+                                            <span class="ml-1 px-2 py-0.5 rounded-full bg-seaweed-100 text-seaweed-800 text-[10px]">Ongoing &middot; {{ $selectedOrder->latestPayment->paymentTypeLabel() }}</span>
+                                        @endif
+                                    </p>
+                                    @if ($selectedOrder->expires_at)
+                                        <p class="text-xs font-semibold text-amber-800 mt-0.5"
+                                           wire:key="countdown-{{ $selectedOrder->id }}"
+                                           x-data="{
+                                               expiresAt: new Date(@js($selectedOrder->expires_at->toIso8601String())).getTime(),
+                                               label: '',
+                                               triggered: false,
+                                               tick() {
+                                                   const diff = Math.floor((this.expiresAt - Date.now()) / 1000);
+                                                   if (diff <= 0) {
+                                                       this.label = 'Expiring order...';
+                                                       if (!this.triggered) {
+                                                           this.triggered = true;
+                                                           $wire.expireTimedOutOrders();
+                                                       }
+                                                       return;
+                                                   }
+                                                   const m = String(Math.floor(diff / 60)).padStart(2, '0');
+                                                   const s = String(diff % 60).padStart(2, '0');
+                                                   this.label = 'Time remaining: ' + m + ':' + s;
+                                               }
+                                           }"
+                                           x-init="tick(); const t = setInterval(() => tick(), 1000); $cleanup(() => clearInterval(t));">
+                                            <span x-text="label">Hold until {{ $selectedOrder->expires_at->format('d M Y, H:i') }}</span>
+                                        </p>
+                                    @endif
+                                </div>
+
+                                @if ($selectedOrder->latestPayment)
+                                    <span class="font-mono text-[11px] font-semibold text-coffee-700">
+                                        {{ $selectedOrder->latestPayment->midtrans_order_id }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            @if (! $selectedOrder->isExpired())
+                                <div class="flex flex-wrap items-center gap-2">
+                                    @if ($isPaymentOngoing)
+                                        <button type="button"
+                                                wire:click="startPayment({{ $selectedOrder->id }})"
+                                                wire:loading.attr="disabled"
+                                                class="px-4 py-2 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
+                                            Continue Payment
+                                        </button>
+
+                                        <button type="button"
+                                                wire:click="startPayment({{ $selectedOrder->id }}, true)"
+                                                wire:loading.attr="disabled"
+                                                class="px-3.5 py-2 rounded-xl border border-coffee-300 bg-white text-xs font-bold text-coffee-800 hover:bg-cream-100 transition">
+                                            Restart Payment
+                                        </button>
+
+                                        <button type="button"
+                                                wire:click="checkPaymentStatus({{ $selectedOrder->id }})"
+                                                wire:loading.attr="disabled"
+                                                class="px-3.5 py-2 rounded-xl border border-coffee-300 bg-white text-xs font-bold text-coffee-800 hover:bg-cream-100 transition">
+                                            Check Status
+                                        </button>
+                                    @else
+                                        <button type="button"
+                                                wire:click="startPayment({{ $selectedOrder->id }})"
+                                                wire:loading.attr="disabled"
+                                                class="px-4 py-2 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
+                                            Pay Now
+                                        </button>
+
+                                        @if ($selectedOrder->latestPayment)
+                                            <button type="button"
+                                                    wire:click="checkPaymentStatus({{ $selectedOrder->id }})"
+                                                    wire:loading.attr="disabled"
+                                                    class="px-3.5 py-2 rounded-xl border border-coffee-300 bg-white text-xs font-bold text-coffee-800 hover:bg-cream-100 transition">
+                                                Check Status
+                                            </button>
+                                        @endif
+                                    @endif
+                                </div>
+
+                                @if (! $midtransConfigured)
+                                    <p class="text-[11px] text-amber-900/90">
+                                        Configure <code>MIDTRANS_SERVER_KEY</code> and <code>MIDTRANS_CLIENT_KEY</code> in <code>.env</code> to enable live Midtrans Snap popup.
+                                    </p>
+                                @endif
+
+                                @if ($canUseDevSimulator)
+                                    <div class="pt-3 border-t border-amber-300/70 flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-[11px] font-semibold text-amber-900">
+                                            Local Dev Sandbox Simulator (disabled in production):
+                                        </span>
+                                        <div class="flex flex-wrap gap-2">
+                                            <button type="button"
+                                                    wire:click="simulateSandboxPayment({{ $selectedOrder->id }}, 'settlement')"
+                                                    class="px-3 py-1.5 rounded-lg bg-coffee-900 text-cream-50 text-[11px] font-bold hover:bg-coffee-800 transition">
+                                                Simulate Paid (QRIS)
+                                            </button>
+                                            <button type="button"
+                                                    wire:click="simulateSandboxPayment({{ $selectedOrder->id }}, 'expire')"
+                                                    class="px-3 py-1.5 rounded-lg border border-red-300 bg-white text-red-700 text-[11px] font-bold hover:bg-red-50 transition">
+                                                Simulate Expired
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endif
+                            @else
+                                <p class="text-xs font-semibold text-red-700">
+                                    This order's 30-minute payment window has expired. Please place a new order from the catalogue.
+                                </p>
+                            @endif
+                        </div>
+                    @elseif ($selectedOrder->latestPayment && $selectedOrder->latestPayment->transaction_status->isPaid($selectedOrder->latestPayment->fraud_status))
+                        <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/70 p-4 text-xs flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="font-bold uppercase tracking-wider text-seaweed-800">Payment Verified</p>
+                                <p class="font-semibold text-coffee-950 mt-0.5">
+                                    {{ $selectedOrder->latestPayment->paymentTypeLabel() }}
+                                    &middot;
+                                    <span class="font-mono">{{ $selectedOrder->latestPayment->midtrans_order_id }}</span>
+                                </p>
+                                @if ($selectedOrder->latestPayment->paid_at)
+                                    <p class="text-coffee-600 mt-0.5">Settled {{ $selectedOrder->latestPayment->paid_at->format('d M Y, H:i') }}</p>
+                                @endif
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-seaweed-100 text-seaweed-800 font-bold uppercase text-[11px]">
+                                {{ $selectedOrder->latestPayment->transaction_status->label() }}
+                            </span>
+                        </div>
+                    @endif
+
                     @if ($selectedOrder->pickupPoint)
                         <div class="rounded-2xl bg-cream-100 border border-coffee-200 p-4 text-xs">
                             <p class="font-bold uppercase text-coffee-600">Campus Pick-Up Booth</p>
@@ -253,4 +484,36 @@
             </div>
         </div>
     @endif
+
+    <div x-show="snapModalOpen"
+         x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center bg-coffee-950/65 backdrop-blur-sm p-3 sm:p-6">
+        <div class="w-full max-w-2xl rounded-3xl bg-cream-50 border border-coffee-200 shadow-2xl overflow-hidden flex flex-col">
+            <div class="px-6 py-4 bg-coffee-900 text-cream-50 flex items-center justify-between gap-4">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-seaweed-200">Midtrans Secure Checkout</p>
+                    <h3 class="font-serif text-2xl font-bold">Complete Payment</h3>
+                </div>
+                <div class="flex items-center gap-4">
+                    <template x-if="snapRedirectUrl">
+                        <a :href="snapRedirectUrl"
+                           target="_blank"
+                           rel="noopener"
+                           class="text-xs font-bold text-seaweed-200 hover:text-cream-50 underline">
+                            Open Full Page &nearr;
+                        </a>
+                    </template>
+                    <button type="button"
+                            @click="closeSnapModal(true)"
+                            class="text-xs font-bold text-cream-200 hover:text-cream-50">
+                        Close
+                    </button>
+                </div>
+            </div>
+
+            <div wire:ignore>
+                <div id="seduh-snap-embed" class="w-full h-[76vh] min-h-[640px] max-h-[820px] bg-white"></div>
+            </div>
+        </div>
+    </div>
 </div>
