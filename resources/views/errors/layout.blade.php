@@ -60,7 +60,9 @@
             </a>
 
             <div class="flex items-center gap-2">
+                {{-- Temporarily hidden Dark/Light toggle (see Obsidian: Tools/Theme, Errors & SEO.md)
                 <x-theme-switcher size="xs" />
+                --}}
                 @if ($hasLocaleRoute)
                     <x-locale-switcher size="xs" />
                 @endif
