@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Customer;
 
+use App\Contracts\ShippingRateProvider;
 use App\Enums\FulfillmentMethod;
 use App\Enums\OrderStatus;
 use App\Enums\VoucherDiscountType;
@@ -63,6 +64,8 @@ class CheckoutForm extends Component
 
     public ?string $errorMessage = null;
 
+    public ?string $shippingNotice = null;
+
     public function mount(): void
     {
         $firstPickup = PickupPoint::active()->orderBy('name')->value('id');
@@ -95,6 +98,44 @@ class CheckoutForm extends Component
             $validCartIds = $cart ? $cart->items->pluck('id')->map(fn ($id): int => (int) $id)->all() : [];
             $this->selectedItemIds = array_values(array_intersect($validCartIds, $candidateIds));
         }
+
+        $this->syncCourierAndService(false);
+    }
+
+    public function updatedAddressId(): void
+    {
+        $this->syncCourierAndService(true);
+    }
+
+    public function updatedCourier(): void
+    {
+        $address = $this->selectedAddressModel();
+        if (! $address) {
+            return;
+        }
+
+        $services = app(ShippingRateProvider::class)->availableServicesForCourier(
+            $address,
+            $this->courier,
+            $this->currentCartWeightGrams()
+        );
+
+        if ($services !== [] && ! collect($services)->contains(fn (array $row): bool => $row['service'] === $this->service)) {
+            $this->service = $services[0]['service'];
+        }
+
+        $this->shippingNotice = null;
+    }
+
+    public function updatedFulfillmentMethod(): void
+    {
+        if ($this->fulfillment_method === FulfillmentMethod::Pickup->value) {
+            $this->shippingNotice = null;
+
+            return;
+        }
+
+        $this->syncCourierAndService(false);
     }
 
     public function applyVoucher(): void
@@ -141,8 +182,8 @@ class CheckoutForm extends Component
             $rules['pickup_scheduled_at'] = ['required', 'date'];
         } else {
             $rules['address_id'] = ['required', 'integer', Rule::exists('addresses', 'id')->where('user_id', Auth::id())];
-            $rules['courier'] = ['required', 'string', Rule::in(['JNE', 'J&T', 'GrabExpress'])];
-            $rules['service'] = ['required', 'string', Rule::in(['REG', 'Same Day'])];
+            $rules['courier'] = ['required', 'string', Rule::in(array_keys((array) config('shipping.couriers', [])))];
+            $rules['service'] = ['required', 'string', Rule::in(['REG', 'YES', 'Same Day', 'Instant'])];
         }
 
         $validated = $this->validate($rules, [
@@ -253,7 +294,35 @@ class CheckoutForm extends Component
             }
 
             $method = FulfillmentMethod::from($validated['fulfillment_method']);
-            $shippingCost = $method === FulfillmentMethod::Delivery ? $this->calculateShippingCost() : 0;
+            $deliveryAddress = null;
+            $shippingCost = 0;
+
+            if ($method === FulfillmentMethod::Delivery) {
+                $deliveryAddress = Address::where('user_id', $userId)
+                    ->with('city.province')
+                    ->whereKey((int) $validated['address_id'])
+                    ->firstOrFail();
+
+                $totalWeightGrams = $this->calculateWeightGramsFromRows($resolvedRows);
+                $shippingQuote = app(ShippingRateProvider::class)->quote(
+                    $deliveryAddress,
+                    $validated['courier'],
+                    $validated['service'],
+                    $totalWeightGrams
+                );
+
+                if ($shippingQuote === null) {
+                    $guardError = __('seduh.checkout.shipping_unavailable_error', [
+                        'courier' => $validated['courier'],
+                        'service' => $validated['service'],
+                    ]);
+
+                    return;
+                }
+
+                $shippingCost = $shippingQuote['cost'];
+            }
+
             $grandTotal = max(0, $subtotal - $discountTotal) + $shippingCost;
 
             $orderNumber = 'SDH-'.now()->format('Ymd').'-'.strtoupper(Str::random(4));
@@ -316,20 +385,15 @@ class CheckoutForm extends Component
                 ]);
             }
 
-            if ($method === FulfillmentMethod::Delivery) {
-                $address = Address::where('user_id', $userId)
-                    ->with('city.province')
-                    ->whereKey((int) $validated['address_id'])
-                    ->firstOrFail();
-
+            if ($method === FulfillmentMethod::Delivery && $deliveryAddress) {
                 Shipment::create([
                     'order_id' => $order->id,
                     'courier' => $validated['courier'],
                     'service' => $validated['service'],
                     'shipping_cost' => $shippingCost,
-                    'recipient_name' => $address->recipient_name,
-                    'recipient_phone' => $address->recipient_phone,
-                    'full_address' => $address->full_address,
+                    'recipient_name' => $deliveryAddress->recipient_name,
+                    'recipient_phone' => $deliveryAddress->recipient_phone,
+                    'full_address' => $deliveryAddress->full_address,
                 ]);
             }
 
@@ -393,13 +457,107 @@ class CheckoutForm extends Component
         }
     }
 
-    private function calculateShippingCost(): int
+    /**
+     * Keep courier & service aligned with the selected address coverage zone.
+     */
+    private function syncCourierAndService(bool $notifyOnFallback = false): void
     {
-        if ($this->fulfillment_method === FulfillmentMethod::Pickup->value) {
-            return 0;
+        $address = $this->selectedAddressModel();
+
+        if (! $address) {
+            $this->shippingNotice = null;
+
+            return;
         }
 
-        return $this->service === 'Same Day' ? 20000 : 12000;
+        $shipping = app(ShippingRateProvider::class);
+        $weightGrams = $this->currentCartWeightGrams();
+        $courierOptions = $shipping->availableCouriersForAddress($address, $weightGrams);
+
+        $currentCourierOption = collect($courierOptions)->firstWhere('code', $this->courier);
+
+        if (! $currentCourierOption || ! $currentCourierOption['available']) {
+            $previousCourier = $this->courier;
+            $fallbackCourierOption = collect($courierOptions)->firstWhere('available', true);
+
+            if ($fallbackCourierOption) {
+                $this->courier = $fallbackCourierOption['code'];
+                $this->service = $fallbackCourierOption['services'][0]['service'] ?? 'REG';
+
+                $this->shippingNotice = $notifyOnFallback
+                    ? __('seduh.checkout.courier_fallback_notice', [
+                        'previous' => $previousCourier,
+                        'fallback' => $this->courier.' '.$this->service,
+                    ])
+                    : null;
+            }
+
+            return;
+        }
+
+        $services = $currentCourierOption['services'];
+        $hasCurrentService = collect($services)->contains(fn (array $row): bool => $row['service'] === $this->service);
+
+        if (! $hasCurrentService && $services !== []) {
+            $previousService = $this->service;
+            $this->service = $services[0]['service'];
+
+            $this->shippingNotice = $notifyOnFallback
+                ? __('seduh.checkout.service_fallback_notice', [
+                    'previous' => $previousService,
+                    'fallback' => $this->service,
+                ])
+                : null;
+
+            return;
+        }
+
+        $this->shippingNotice = null;
+    }
+
+    private function selectedAddressModel(): ?Address
+    {
+        if ($this->address_id === '') {
+            return null;
+        }
+
+        return Address::where('user_id', Auth::id())
+            ->with('city.province')
+            ->whereKey((int) $this->address_id)
+            ->first();
+    }
+
+    private function currentCartWeightGrams(?Collection $items = null): int
+    {
+        if ($items === null) {
+            $cart = Cart::where('user_id', Auth::id())
+                ->with('items.productVariant')
+                ->first();
+
+            $items = $cart ? $this->filterCheckoutItems($cart->items) : collect();
+        }
+
+        if ($items->isEmpty()) {
+            return (int) config('shipping.default_item_weight_grams', 250);
+        }
+
+        $defaultWeight = max(1, (int) config('shipping.default_item_weight_grams', 250));
+
+        return max(1, (int) $items->sum(
+            fn ($item): int => max(1, (int) ($item->productVariant?->weight_grams ?? $defaultWeight)) * (int) $item->quantity
+        ));
+    }
+
+    /**
+     * @param  array<int, array{cart_item: \App\Models\CartItem, variant: ProductVariant}>  $resolvedRows
+     */
+    private function calculateWeightGramsFromRows(array $resolvedRows): int
+    {
+        $defaultWeight = max(1, (int) config('shipping.default_item_weight_grams', 250));
+
+        return max(1, (int) collect($resolvedRows)->sum(
+            fn (array $entry): int => max(1, (int) ($entry['variant']->weight_grams ?? $defaultWeight)) * (int) $entry['cart_item']->quantity
+        ));
     }
 
     private function filterCheckoutItems(Collection $items): Collection
@@ -499,8 +657,6 @@ class CheckoutForm extends Component
         $unselectedCount = max(0, $allItems->count() - $items->count());
         $subtotal = (int) $items->sum(fn ($item) => ($item->productVariant?->price ?? 0) * $item->quantity);
         $discount = $this->appliedVoucherCode ? min($subtotal, $this->appliedDiscount) : 0;
-        $shippingCost = $this->calculateShippingCost();
-        $grandTotal = max(0, $subtotal - $discount) + $shippingCost;
 
         $pickupPoints = PickupPoint::active()->orderBy('name')->get();
         $addresses = Address::where('user_id', Auth::id())
@@ -508,6 +664,27 @@ class CheckoutForm extends Component
             ->orderByDesc('is_default')
             ->orderByDesc('id')
             ->get();
+
+        $shipping = app(ShippingRateProvider::class);
+        $shippingOrigin = $shipping->origin();
+        $totalWeightGrams = $this->currentCartWeightGrams($items);
+        $billableKg = $shipping->billableKg($totalWeightGrams);
+        $selectedAddress = $this->address_id !== ''
+            ? $addresses->firstWhere('id', (int) $this->address_id)
+            : null;
+        $zoneInfo = $selectedAddress ? $shipping->resolveZone($selectedAddress) : null;
+        $courierOptions = $shipping->availableCouriersForAddress($selectedAddress, $totalWeightGrams);
+        $activeCourierOption = collect($courierOptions)->firstWhere('code', $this->courier);
+        $serviceOptions = $activeCourierOption['services'] ?? [];
+        $shippingQuote = $this->fulfillment_method === FulfillmentMethod::Delivery->value
+            ? $shipping->quote($selectedAddress, $this->courier, $this->service, $totalWeightGrams)
+            : null;
+
+        $shippingCost = $this->fulfillment_method === FulfillmentMethod::Delivery->value
+            ? (int) ($shippingQuote['cost'] ?? 0)
+            : 0;
+        $grandTotal = max(0, $subtotal - $discount) + $shippingCost;
+
         $appliedVoucher = $this->appliedVoucherCode
             ? Voucher::where('code', $this->appliedVoucherCode)->first()
             : null;
@@ -522,6 +699,14 @@ class CheckoutForm extends Component
             'pickupPoints' => $pickupPoints,
             'addresses' => $addresses,
             'appliedVoucher' => $appliedVoucher,
+            'shippingOrigin' => $shippingOrigin,
+            'totalWeightGrams' => $totalWeightGrams,
+            'billableKg' => $billableKg,
+            'selectedAddress' => $selectedAddress,
+            'zoneInfo' => $zoneInfo,
+            'courierOptions' => $courierOptions,
+            'serviceOptions' => $serviceOptions,
+            'shippingQuote' => $shippingQuote,
         ]);
     }
 }
