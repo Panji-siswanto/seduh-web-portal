@@ -13,13 +13,13 @@
 
     <div class="flex flex-wrap items-center justify-between gap-4">
         <p class="text-sm text-coffee-600">
-            Manage delivery addresses across Indonesia (38 provinces &amp; 514 Kabupaten/Kota) for faster courier checkout.
+            {{ __('Manage delivery addresses across Indonesia (38 provinces & 514 Kabupaten/Kota) for faster courier checkout.') }}
         </p>
 
         <button type="button"
                 wire:click="openCreateModal"
                 class="px-5 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-            + Add New Address
+            + {{ __('Add New Address') }}
         </button>
     </div>
 
@@ -32,7 +32,7 @@
                         <h3 class="font-serif text-2xl font-bold text-coffee-950">{{ $address->label }}</h3>
                         @if ($address->is_default)
                             <span class="px-2.5 py-1 rounded-full bg-seaweed-100 text-seaweed-800 text-[11px] font-bold uppercase">
-                                Default
+                                {{ __('Default') }}
                             </span>
                         @endif
                     </div>
@@ -51,7 +51,7 @@
                             <button type="button"
                                     wire:click="setDefault({{ $address->id }})"
                                     class="text-xs font-bold text-seaweed-700 hover:underline">
-                                Set as Default
+                                {{ __('Set as Default') }}
                             </button>
                         @endif
                     </div>
@@ -60,20 +60,20 @@
                         <button type="button"
                                 wire:click="openEditModal({{ $address->id }})"
                                 class="px-3 py-1.5 rounded-lg border border-coffee-300 bg-cream-100 text-xs font-semibold text-coffee-900 hover:bg-cream-200 transition">
-                            Edit
+                            {{ __('Edit') }}
                         </button>
                         <button type="button"
                                 wire:click="deleteAddress({{ $address->id }})"
-                                wire:confirm="Delete address '{{ $address->label }}'?"
+                                wire:confirm="{{ __('Delete this saved address?') }}"
                                 class="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100 transition">
-                            Delete
+                            {{ __('Delete') }}
                         </button>
                     </div>
                 </div>
             </div>
         @empty
             <div class="col-span-full rounded-3xl bg-cream-50 border border-coffee-200 p-10 text-center text-coffee-600">
-                No saved addresses yet. Click "+ Add New Address" to add a delivery location.
+                {{ __('No saved addresses yet. Click "+ Add New Address" to add a delivery location.') }}
             </div>
         @endforelse
     </div>
@@ -83,26 +83,26 @@
             <div class="w-full max-w-xl rounded-3xl bg-cream-50 border border-coffee-200 shadow-2xl overflow-hidden my-8">
                 <div class="px-6 py-4 bg-coffee-900 text-cream-50 flex items-center justify-between">
                     <h3 class="font-serif text-2xl font-bold">
-                        {{ $editingId ? 'Edit Saved Address' : 'Add Delivery Address' }}
+                        {{ $editingId ? __('Edit Saved Address') : __('Add Delivery Address') }}
                     </h3>
                     <button type="button" wire:click="closeModal" class="text-cream-200 hover:text-cream-50 text-sm font-bold">
-                        Close
+                        {{ __('Close') }}
                     </button>
                 </div>
 
                 <form wire:submit="save" class="p-6 space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Address Label *</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('Address Label') }} *</label>
                             <input type="text"
                                    wire:model="label"
-                                   placeholder="e.g., Kos BINUS Anggrek, Home"
+                                   placeholder="{{ __('e.g., Kos BINUS Anggrek, Home') }}"
                                    class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                             @error('label') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Recipient Phone *</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('Recipient Phone') }} *</label>
                             <input type="text"
                                    wire:model="recipient_phone"
                                    placeholder="0812-xxxx-xxxx"
@@ -112,7 +112,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Recipient Full Name *</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('Recipient Full Name') }} *</label>
                         <input type="text"
                                wire:model="recipient_name"
                                class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
@@ -121,10 +121,10 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Province *</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('Province') }} *</label>
                             <select wire:model.live="province_id"
                                     class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500">
-                                <option value="">Select province...</option>
+                                <option value="">{{ __('Select province...') }}</option>
                                 @foreach ($provinces as $province)
                                     <option value="{{ $province->id }}">{{ $province->name }}</option>
                                 @endforeach
@@ -133,11 +133,11 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">City / Kabupaten *</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('City / Kabupaten') }} *</label>
                             <select wire:model="city_id"
                                     @disabled($province_id === '')
                                     class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500 disabled:bg-cream-100">
-                                <option value="">Select city...</option>
+                                <option value="">{{ __('Select city...') }}</option>
                                 @foreach ($cities as $city)
                                     <option value="{{ $city->id }}">{{ $city->full_name }}</option>
                                 @endforeach
@@ -148,29 +148,29 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">District (Kecamatan) *</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('District (Kecamatan)') }} *</label>
                             <input type="text"
                                    wire:model="district"
-                                   placeholder="e.g., Kebon Jeruk"
+                                   placeholder="{{ __('e.g., Kebon Jeruk') }}"
                                    class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                             @error('district') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Postal Code *</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('Postal Code') }} *</label>
                             <input type="text"
                                    wire:model="postal_code"
-                                   placeholder="e.g., 11530"
+                                   placeholder="{{ __('e.g., 11530') }}"
                                    class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                             @error('postal_code') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Street Address *</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('Street Address') }} *</label>
                         <textarea rows="2"
                                   wire:model="street_line"
-                                  placeholder="Street name, house/kos number, landmarks..."
+                                  placeholder="{{ __('Street name, house/kos number, landmarks...') }}"
                                   class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
                         @error('street_line') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
@@ -178,7 +178,7 @@
                     <div class="pt-1">
                         <label class="inline-flex items-center gap-2 text-sm font-medium text-coffee-900 cursor-pointer">
                             <input type="checkbox" wire:model="is_default" class="rounded border-coffee-300 text-seaweed-600 focus:ring-seaweed-500" />
-                            <span>Set as default delivery address</span>
+                            <span>{{ __('Set as default delivery address') }}</span>
                         </label>
                     </div>
 
@@ -186,11 +186,11 @@
                         <button type="button"
                                 wire:click="closeModal"
                                 class="px-4 py-2 rounded-xl border border-coffee-300 bg-cream-100 text-xs font-bold uppercase tracking-wider text-coffee-900 hover:bg-cream-200 transition">
-                            Cancel
+                            {{ __('Cancel') }}
                         </button>
                         <button type="submit"
                                 class="px-5 py-2 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-                            {{ $editingId ? 'Save Changes' : 'Save Address' }}
+                            {{ $editingId ? __('Save Changes') : __('Save Address') }}
                         </button>
                     </div>
                 </form>

@@ -1,5 +1,5 @@
 <x-layouts.guest>
-    <h1 class="font-serif text-2xl font-bold text-coffee-950 mb-2">Verify your email</h1>
+    <h1 class="font-serif text-2xl font-bold text-coffee-950 mb-2">{{ __('Verify your email') }}</h1>
     <p class="mb-4 text-sm text-coffee-600 leading-relaxed">
         {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
     </p>

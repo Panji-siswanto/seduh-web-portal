@@ -6,15 +6,15 @@
             </svg>
         </div>
 
-        <h1 class="font-serif text-2xl font-bold text-coffee-950">Email Verified</h1>
+        <h1 class="font-serif text-2xl font-bold text-coffee-950">{{ __('Email Verified') }}</h1>
         <p class="text-sm text-coffee-600 leading-relaxed">
-            <strong class="text-coffee-950">{{ $verifiedEmail }}</strong> has been verified. You can now return to your other browser or device and continue, or close this tab.
+            <strong class="text-coffee-950">{{ $verifiedEmail }}</strong> {{ __('has been verified. You can now return to your other browser or device and continue, or close this tab.') }}
         </p>
 
         <div class="pt-2 flex justify-center">
             <a href="{{ route('home') }}"
                class="px-5 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-                Back to Seduh
+                {{ __('Back to Seduh') }}
             </a>
         </div>
     </div>

@@ -6,12 +6,12 @@
             </svg>
             {{ __('Back to home') }}
         </a>
-        <span class="text-[11px] font-bold uppercase tracking-widest text-seaweed-700 bg-seaweed-100 px-2.5 py-0.5 rounded-full">Join Seduh</span>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-seaweed-700 bg-seaweed-100 px-2.5 py-0.5 rounded-full">{{ __('Join Seduh') }}</span>
     </div>
 
     <div class="mb-6">
-        <h1 class="font-serif text-3xl font-bold text-coffee-950">Create an account</h1>
-        <p class="text-sm text-coffee-500 mt-1">Unlock the Seduh Catalogue, order packs, and track campus pickups.</p>
+        <h1 class="font-serif text-3xl font-bold text-coffee-950">{{ __('Create an account') }}</h1>
+        <p class="text-sm text-coffee-500 mt-1">{{ __('Unlock the Seduh Catalogue, order packs, and track campus pickups.') }}</p>
     </div>
 
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
@@ -19,7 +19,7 @@
 
         <div>
             <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1.5 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" placeholder="Your full name" />
+            <x-text-input id="name" class="block mt-1.5 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" :placeholder="__('Your full name')" />
             <x-input-error :messages="$errors->get('name')" class="mt-1.5" />
         </div>
 
