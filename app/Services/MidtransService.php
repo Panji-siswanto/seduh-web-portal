@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Models\PaymentNotification;
+use App\Notifications\PaymentConfirmedNotification;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -192,6 +193,7 @@ class MidtransService
         $paymentStatus = PaymentStatus::tryFrom($rawStatus) ?? PaymentStatus::Pending;
 
         $resultStatus = null;
+        $transitionedOrderId = null;
 
         DB::transaction(function () use (
             $existingPayment,
@@ -199,7 +201,8 @@ class MidtransService
             $fraudStatus,
             $transactionId,
             $paymentType,
-            &$resultStatus
+            &$resultStatus,
+            &$transitionedOrderId
         ) {
             /** @var Payment $payment */
             $payment = Payment::whereKey($existingPayment->id)->lockForUpdate()->firstOrFail();
@@ -236,6 +239,7 @@ class MidtransService
 
                     $order->status = OrderStatus::Paid;
                     $order->save();
+                    $transitionedOrderId = $order->id;
 
                     OrderStatusHistory::create([
                         'order_id' => $order->id,
@@ -270,6 +274,13 @@ class MidtransService
 
             $resultStatus = $order->status->value;
         });
+
+        if ($transitionedOrderId !== null) {
+            $paidOrder = Order::find($transitionedOrderId);
+            if ($paidOrder) {
+                OrderNotificationDispatcher::sendSafely($paidOrder, new PaymentConfirmedNotification($paidOrder));
+            }
+        }
 
         return [
             'http_status' => 200,

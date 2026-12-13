@@ -48,6 +48,7 @@
                     <li><a href="{{ $prefix }}#how-it-works" class="hover:text-cream-50 transition">How It Works</a></li>
                     <li><a href="{{ $prefix }}#shop" class="hover:text-cream-50 transition">Shop</a></li>
                     <li><a href="{{ $prefix }}#reviews" class="hover:text-cream-50 transition">Reviews</a></li>
+                    <li><a href="{{ route('track.index') }}" class="hover:text-cream-50 transition">Track Order</a></li>
                     <li><a href="{{ $prefix }}#contact-faq" class="hover:text-cream-50 transition">Contact &amp; FAQ</a></li>
                 </ul>
             </div>

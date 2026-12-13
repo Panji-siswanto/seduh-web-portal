@@ -7,6 +7,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+Route::get('/track', fn () => view('track', ['orderNumber' => null]))
+    ->middleware('throttle:60,1')
+    ->name('track.index');
+Route::get('/track/{orderNumber}', fn (string $orderNumber) => view('track', ['orderNumber' => $orderNumber]))
+    ->middleware('throttle:60,1')
+    ->name('track.show');
+
 Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])
     ->middleware('throttle:120,1')
     ->name('webhooks.midtrans');

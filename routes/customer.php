@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ProfileController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/orders', fn () => view('customer.bag-and-orders', [
         'initialStage' => (string) request()->query('stage', 'all'),
     ]))->name('orders.index');
+    Route::get('/orders/{order:order_number}/invoice', InvoiceController::class)->name('orders.invoice');
 });
 
 Route::middleware('auth')->group(function () {

@@ -28,6 +28,7 @@
                 <a href="{{ $anchorPrefix }}#how-it-works" class="hover:text-seaweed-600 transition-colors">How It Works</a>
                 <a href="{{ $anchorPrefix }}#shop" class="hover:text-seaweed-600 transition-colors">Shop</a>
                 <a href="{{ $anchorPrefix }}#reviews" class="hover:text-seaweed-600 transition-colors">Reviews</a>
+                <a href="{{ route('track.index') }}" class="hover:text-seaweed-600 transition-colors {{ request()->routeIs('track.*') ? 'text-seaweed-700' : '' }}">Track Order</a>
                 <a href="{{ $anchorPrefix }}#contact-faq" class="hover:text-seaweed-600 transition-colors">Contact &amp; FAQ</a>
             </nav>
 
@@ -120,6 +121,7 @@
             <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#how-it-works" class="block px-3 py-2 rounded-lg hover:bg-cream-200">How It Works</a>
             <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#shop" class="block px-3 py-2 rounded-lg hover:bg-cream-200">Shop</a>
             <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#reviews" class="block px-3 py-2 rounded-lg hover:bg-cream-200">Customers Review</a>
+            <a @click="mobileOpen = false" href="{{ route('track.index') }}" class="block px-3 py-2 rounded-lg hover:bg-cream-200">Track Order</a>
             <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#contact-faq" class="block px-3 py-2 rounded-lg hover:bg-cream-200">Contact &amp; FAQ</a>
         </div>
 

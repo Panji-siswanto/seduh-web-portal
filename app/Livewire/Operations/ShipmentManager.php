@@ -5,6 +5,8 @@ namespace App\Livewire\Operations;
 use App\Enums\OrderStatus;
 use App\Models\OrderStatusHistory;
 use App\Models\Shipment;
+use App\Notifications\OrderFulfillmentUpdatedNotification;
+use App\Services\OrderNotificationDispatcher;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -91,8 +93,9 @@ class ShipmentManager extends Component
         $userId = Auth::id();
         $guardError = null;
         $orderNumber = '';
+        $dispatchedOrderId = null;
 
-        DB::transaction(function () use ($shipmentId, $userId, &$guardError, &$orderNumber) {
+        DB::transaction(function () use ($shipmentId, $userId, &$guardError, &$orderNumber, &$dispatchedOrderId) {
             $shipment = Shipment::with('order')->whereKey($shipmentId)->lockForUpdate()->firstOrFail();
             $orderNumber = $shipment->order?->order_number ?? '#'.$shipment->order_id;
 
@@ -114,6 +117,7 @@ class ShipmentManager extends Component
                 $oldStatus = $shipment->order->status;
                 $shipment->order->status = OrderStatus::Shipped;
                 $shipment->order->save();
+                $dispatchedOrderId = $shipment->order->id;
 
                 OrderStatusHistory::create([
                     'order_id' => $shipment->order->id,
@@ -130,6 +134,13 @@ class ShipmentManager extends Component
             $this->errorMessage = $guardError;
 
             return;
+        }
+
+        if ($dispatchedOrderId !== null) {
+            $shippedOrder = \App\Models\Order::find($dispatchedOrderId);
+            if ($shippedOrder) {
+                OrderNotificationDispatcher::sendSafely($shippedOrder, new OrderFulfillmentUpdatedNotification($shippedOrder));
+            }
         }
 
         $this->errorMessage = null;

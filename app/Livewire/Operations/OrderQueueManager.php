@@ -6,13 +6,20 @@ use App\Enums\FulfillmentMethod;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
+use App\Notifications\OrderFulfillmentUpdatedNotification;
+use App\Notifications\PaymentConfirmedNotification;
 use App\Services\ExpiredOrderReleaser;
+use App\Services\OrderNotificationDispatcher;
+use App\Services\OrderQrCodeService;
 use App\Services\OrderStockReconciler;
+use App\Support\CsvExporter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrderQueueManager extends Component
 {
@@ -29,6 +36,14 @@ class OrderQueueManager extends Component
     public string $targetStatus = '';
 
     public string $transitionNote = '';
+
+    public bool $showPickupModal = false;
+
+    public string $pickupLookupCode = '';
+
+    public ?int $verifiedOrderId = null;
+
+    public ?string $pickupLookupError = null;
 
     public ?string $statusMessage = null;
 
@@ -71,6 +86,170 @@ class OrderQueueManager extends Component
         $this->resetValidation();
     }
 
+    public function openPickupModal(): void
+    {
+        $this->resetValidation();
+        $this->pickupLookupCode = '';
+        $this->verifiedOrderId = null;
+        $this->pickupLookupError = null;
+        $this->showPickupModal = true;
+    }
+
+    public function closePickupModal(): void
+    {
+        $this->showPickupModal = false;
+        $this->pickupLookupCode = '';
+        $this->verifiedOrderId = null;
+        $this->pickupLookupError = null;
+        $this->resetValidation();
+    }
+
+    public function lookupPickupOrder(): void
+    {
+        $orderNumber = app(OrderQrCodeService::class)->extractOrderNumber($this->pickupLookupCode);
+
+        if ($orderNumber === null) {
+            $this->verifiedOrderId = null;
+            $this->pickupLookupError = 'Enter an order number (e.g., SDH-20261213-ABCD) or paste a Pickup QR payload.';
+
+            return;
+        }
+
+        $order = Order::where('order_number', $orderNumber)->first();
+
+        if (! $order) {
+            $this->verifiedOrderId = null;
+            $this->pickupLookupError = "No Seduh order found matching '{$orderNumber}'.";
+
+            return;
+        }
+
+        $this->verifiedOrderId = $order->id;
+        $this->pickupLookupError = null;
+    }
+
+    public function openVerifiedInQueue(): void
+    {
+        if (! $this->verifiedOrderId) {
+            return;
+        }
+
+        $orderId = $this->verifiedOrderId;
+        $this->closePickupModal();
+        $this->selectOrder($orderId);
+    }
+
+    public function completeVerifiedPickup(): void
+    {
+        abort_unless(Auth::user()?->can('manage-orders'), 403);
+
+        if (! $this->verifiedOrderId) {
+            return;
+        }
+
+        $guardError = null;
+        $orderNumber = '';
+        $userId = Auth::id();
+
+        DB::transaction(function () use ($userId, &$guardError, &$orderNumber) {
+            $order = Order::whereKey($this->verifiedOrderId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $orderNumber = $order->order_number;
+
+            if ($order->fulfillment_method !== FulfillmentMethod::Pickup) {
+                $guardError = "{$orderNumber} is a Courier Delivery order and cannot be completed as Campus Pickup.";
+
+                return;
+            }
+
+            if ($order->status !== OrderStatus::ReadyForPickup) {
+                $guardError = "{$orderNumber} is currently {$order->status->label()}. Only orders in Ready for Pickup can be completed via pickup verification.";
+
+                return;
+            }
+
+            $order->status = OrderStatus::Finished;
+            $order->save();
+
+            OrderStatusHistory::create([
+                'order_id' => $order->id,
+                'from_status' => OrderStatus::ReadyForPickup,
+                'to_status' => OrderStatus::Finished,
+                'changed_by' => $userId,
+                'note' => 'Pickup verified and handed over via QR/code lookup.',
+            ]);
+        });
+
+        if ($guardError !== null) {
+            $this->pickupLookupError = $guardError;
+
+            return;
+        }
+
+        $completedOrderId = $this->verifiedOrderId;
+        $this->closePickupModal();
+        $this->selectedOrderId = $completedOrderId;
+        $this->targetStatus = '';
+        $this->errorMessage = null;
+        $this->statusMessage = "Pickup verified! Order {$orderNumber} marked as Finished.";
+    }
+
+    public function exportCsv(): StreamedResponse
+    {
+        abort_unless(Auth::user()?->can('manage-orders'), 403);
+
+        $orders = $this->filteredOrdersQuery()
+            ->with(['user', 'pickupPoint', 'shipment', 'latestPayment'])
+            ->withCount('items')
+            ->get();
+
+        $filename = 'seduh-orders-'.now()->format('Ymd-His').'.csv';
+
+        return CsvExporter::stream($filename, function ($handle) use ($orders): void {
+            fputcsv($handle, [
+                'Order Number',
+                'Placed At',
+                'Customer Name',
+                'Customer Email',
+                'Fulfillment Method',
+                'Pickup Booth / Courier',
+                'Scheduled Pickup / Resi',
+                'Status',
+                'Payment Method',
+                'Payment Status',
+                'Item Count',
+                'Subtotal (IDR)',
+                'Discount (IDR)',
+                'Shipping (IDR)',
+                'Grand Total (IDR)',
+            ]);
+
+            foreach ($orders as $order) {
+                fputcsv($handle, [
+                    CsvExporter::safeCell($order->order_number),
+                    CsvExporter::safeCell($order->placed_at?->format('Y-m-d H:i:s') ?? ''),
+                    CsvExporter::safeCell($order->user?->name ?? 'Guest'),
+                    CsvExporter::safeCell($order->user?->email ?? ''),
+                    CsvExporter::safeCell($order->fulfillment_method->label()),
+                    CsvExporter::safeCell($order->pickupPoint?->name ?? ($order->shipment?->courier ?? '')),
+                    CsvExporter::safeCell($order->pickupPoint
+                        ? ($order->pickup_scheduled_at?->format('Y-m-d H:i') ?? '')
+                        : ($order->shipment?->tracking_number ?? '')),
+                    CsvExporter::safeCell($order->status->label()),
+                    CsvExporter::safeCell($order->latestPayment?->paymentTypeLabel() ?? ''),
+                    CsvExporter::safeCell($order->latestPayment?->transaction_status->label() ?? ''),
+                    (int) $order->items_count,
+                    (int) $order->subtotal,
+                    (int) $order->discount_total,
+                    (int) ($order->shipment?->shipping_cost ?? 0),
+                    (int) $order->grand_total,
+                ]);
+            }
+        });
+    }
+
     public function transitionOrder(): void
     {
         if (! $this->selectedOrderId) {
@@ -88,10 +267,11 @@ class OrderQueueManager extends Component
 
         $guardError = null;
         $orderNumber = '';
+        $transitionedFromStatus = null;
 
         $reconciler = app(OrderStockReconciler::class);
 
-        DB::transaction(function () use ($newStatus, $note, $userId, $reconciler, &$guardError, &$orderNumber) {
+        DB::transaction(function () use ($newStatus, $note, $userId, $reconciler, &$guardError, &$orderNumber, &$transitionedFromStatus) {
             $order = Order::with(['items.productVariant', 'shipment'])
                 ->whereKey($this->selectedOrderId)
                 ->lockForUpdate()
@@ -106,6 +286,7 @@ class OrderQueueManager extends Component
             }
 
             $oldStatus = $order->status;
+            $transitionedFromStatus = $oldStatus;
 
             if ($oldStatus === OrderStatus::PendingPayment && $newStatus === OrderStatus::Paid) {
                 $reconciler->commitReservedToSold($order, $userId);
@@ -149,6 +330,13 @@ class OrderQueueManager extends Component
         }
 
         $refreshed = Order::findOrFail($this->selectedOrderId);
+
+        if ($transitionedFromStatus === OrderStatus::PendingPayment && $newStatus === OrderStatus::Paid) {
+            OrderNotificationDispatcher::sendSafely($refreshed, new PaymentConfirmedNotification($refreshed));
+        } elseif (in_array($newStatus, [OrderStatus::ReadyForPickup, OrderStatus::Shipped], true)) {
+            OrderNotificationDispatcher::sendSafely($refreshed, new OrderFulfillmentUpdatedNotification($refreshed));
+        }
+
         $nextAllowed = $this->allowedNextStatuses($refreshed);
         $this->targetStatus = $nextAllowed[0]->value ?? '';
         $this->transitionNote = '';
@@ -185,13 +373,9 @@ class OrderQueueManager extends Component
         };
     }
 
-    public function render()
+    private function filteredOrdersQuery(): Builder
     {
-        app(ExpiredOrderReleaser::class)->release();
-
-        $orders = Order::query()
-            ->with(['user', 'pickupPoint', 'shipment'])
-            ->withCount('items')
+        return Order::query()
             ->when($this->statusFilter !== 'all', fn ($q) => $q->where('status', $this->statusFilter))
             ->when($this->methodFilter !== 'all', fn ($q) => $q->where('fulfillment_method', $this->methodFilter))
             ->when($this->search !== '', function ($query) {
@@ -202,11 +386,24 @@ class OrderQueueManager extends Component
                 });
             })
             ->orderByDesc('placed_at')
-            ->orderByDesc('id')
+            ->orderByDesc('id');
+    }
+
+    public function render()
+    {
+        app(ExpiredOrderReleaser::class)->release();
+
+        $orders = $this->filteredOrdersQuery()
+            ->with(['user', 'pickupPoint', 'shipment'])
+            ->withCount('items')
             ->paginate(12, ['*'], 'ordersPage');
 
         $selectedOrder = $this->selectedOrderId
             ? Order::with(['user', 'pickupPoint', 'shipment', 'latestPayment', 'items', 'statusHistories.changer'])->find($this->selectedOrderId)
+            : null;
+
+        $verifiedOrder = $this->verifiedOrderId
+            ? Order::with(['user', 'pickupPoint', 'shipment', 'latestPayment', 'items'])->find($this->verifiedOrderId)
             : null;
 
         $allowedTransitions = $selectedOrder ? $this->allowedNextStatuses($selectedOrder) : [];
@@ -214,6 +411,7 @@ class OrderQueueManager extends Component
         return view('livewire.operations.order-queue-manager', [
             'orders' => $orders,
             'selectedOrder' => $selectedOrder,
+            'verifiedOrder' => $verifiedOrder,
             'allowedTransitions' => $allowedTransitions,
             'statuses' => OrderStatus::cases(),
             'methods' => FulfillmentMethod::cases(),
