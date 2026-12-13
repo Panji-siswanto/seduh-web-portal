@@ -9,6 +9,7 @@
     $footerBadge = $hasSettings ? (string) \App\Models\SiteSetting::getLocalizedValue('store.footer_badge', '') : '';
     $footerLocation = $hasSettings ? (string) \App\Models\SiteSetting::getLocalizedValue('store.location', '') : '';
     $footerEmail = $hasSettings ? (string) \App\Models\SiteSetting::getValue('store.contact_email', '') : '';
+    $footerWhatsapp = $hasSettings ? trim((string) \App\Models\SiteSetting::getValue('store.whatsapp', '')) : '';
 @endphp
 
 <footer class="bg-coffee-950 text-cream-100 border-t border-coffee-800">
@@ -62,6 +63,9 @@
                     @if ($footerEmail !== '')
                         <li>{{ $footerEmail }}</li>
                     @endif
+                    @if ($footerWhatsapp !== '')
+                        <li>WhatsApp: {{ $footerWhatsapp }}</li>
+                    @endif
                     <li class="pt-2">
                         @auth
                             <a href="{{ route('catalogue') }}" class="inline-flex items-center gap-1.5 font-semibold text-seaweed-200 hover:text-cream-50 transition">
@@ -79,6 +83,11 @@
 
         <div class="mt-12 pt-6 border-t border-coffee-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream-300/70">
             <p>&copy; {{ date('Y') }} {{ $footerStoreName }}.</p>
+            <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                <a href="{{ route('policy.terms') }}" class="hover:text-cream-50 transition">{{ __('seduh.footer.terms') }}</a>
+                <a href="{{ route('policy.privacy') }}" class="hover:text-cream-50 transition">{{ __('seduh.footer.privacy') }}</a>
+                <a href="{{ route('policy.refund') }}" class="hover:text-cream-50 transition">{{ __('seduh.footer.refund_policy') }}</a>
+            </nav>
             @if ($footerTagline !== '')
                 <p>{{ $footerTagline }}</p>
             @endif

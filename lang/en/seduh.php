@@ -32,6 +32,9 @@ return [
         'visit_account' => 'Visit & Account',
         'open_catalogue' => 'Open Catalogue',
         'sign_in_shop' => 'Sign in to Shop',
+        'terms' => 'Terms & Conditions',
+        'privacy' => 'Privacy Policy',
+        'refund_policy' => 'Refund Policy',
     ],
 
     'home' => [
@@ -280,10 +283,12 @@ return [
         'simulate_paid' => 'Simulate Paid (QRIS)',
         'simulate_expired' => 'Simulate Expired',
         'payment_verified' => 'Payment Verified',
-        'settled' => 'Settled',
+        'settled' => 'Paid',
         'scheduled_pickup' => 'Scheduled Pickup',
         'pickup_qr_title' => 'Pickup QR Code',
         'pickup_qr_hint' => 'Show at booth on pickup',
+        'pickup_qr_tap_zoom' => 'Tap QR to enlarge',
+        'close' => 'Close',
         'pending_dispatch' => 'Pending dispatch',
         'ordered_items' => 'Ordered Items',
         'reviewed' => 'Reviewed (:rating/5)',
@@ -467,6 +472,86 @@ return [
             'badge' => 'Server Error',
             'title' => 'Something went wrong while brewing this page.',
             'message' => 'Our kitchen hit an unexpected hiccup. Please wait a moment and try again, or return to the Seduh homepage.',
+        ],
+    ],
+
+    'policies' => [
+        'eyebrow' => 'Legal & Compliance',
+        'last_updated' => 'Last Updated',
+        'contact_title' => 'Merchant Contact & Booth Support',
+        'contact_subtitle' => 'Reach our BINUS Kampus Anggrek team directly for order, payment, or privacy inquiries.',
+        'contact_us_btn' => 'Contact Support',
+        'terms' => [
+            'page_title' => 'Terms & Conditions — Seduh',
+            'meta_description' => 'Seduh Web Portal terms of service covering ordering, 30-minute payment holds, Midtrans payments, campus pickup, and delivery.',
+            'title' => 'Terms & Conditions',
+            'intro' => 'Welcome to Seduh. By browsing our menu, placing an order, or completing checkout at BINUS Kampus Anggrek or online, you agree to the terms below.',
+            'sections' => [
+                [
+                    'heading' => '1. Product Offerings & Pricing',
+                    'body' => 'Seduh sells dissolvable edible seaweed coffee milk pouches, freshly brewed signature cups, and campus bundling packs in Indonesian Rupiah (IDR). Prices and stock availability are synchronized directly with our live inventory.',
+                ],
+                [
+                    'heading' => '2. Ordering & 30-Minute Stock Reservation',
+                    'body' => 'Placing an order temporarily reserves inventory for 30 minutes while awaiting payment confirmation. Unpaid orders automatically expire once the 30-minute hold window closes and reserved stock is released back to the pool.',
+                ],
+                [
+                    'heading' => '3. Midtrans Payment Processing',
+                    'body' => 'Online payments are securely processed via Midtrans (QRIS, e-wallets, Virtual Accounts, or configured payment channels). Paid orders transition automatically upon verified payment confirmation and generate an official PDF invoice with QR verification.',
+                ],
+                [
+                    'heading' => '4. Campus Pickup & Courier Delivery',
+                    'body' => 'Campus Pickup orders are free of charge and collected at the selected BINUS University booth during your chosen pickup window. Courier Delivery orders ship from BINUS Kampus Anggrek (Jl. Kebon Jeruk Raya No. 27, Jakarta Barat 11530) with rates calculated dynamically by destination zone and package weight.',
+                ],
+            ],
+        ],
+        'privacy' => [
+            'page_title' => 'Privacy Policy — Seduh',
+            'meta_description' => 'How Seduh collects, uses, and protects your account details, optional phone/birthday info, delivery addresses, and Midtrans payment records.',
+            'title' => 'Privacy Policy',
+            'intro' => 'Seduh respects your privacy and limits personal data collection strictly to what is needed to fulfill your beverage orders, coordinate campus pickup, and deliver packages.',
+            'sections' => [
+                [
+                    'heading' => '1. Information We Collect',
+                    'body' => 'We store your account name and email (including optional Google OAuth login), saved Indonesian delivery addresses, order history, and optional profile contact details you choose to provide (phone/WhatsApp number, gender, and birthday) which you may clear at any time.',
+                ],
+                [
+                    'heading' => '2. Payment Credential Safety',
+                    'body' => 'Seduh does not store raw bank PINs, e-wallet credentials, or full card numbers. Sensitive payment entry happens inside Midtrans Snap hosted checkout, and we only store transaction status, payment method label, and order reference IDs.',
+                ],
+                [
+                    'heading' => '3. Public Order Tracking Privacy',
+                    'body' => 'Our public /track page only reveals order milestone timestamps and fulfillment stage for an exact order number. Recipient addresses, full names, phone numbers, and emails remain masked or hidden from public view.',
+                ],
+                [
+                    'heading' => '4. Data Inquiries & Account Deletion',
+                    'body' => 'You may update your optional details, manage saved addresses, or permanently delete your account inside Profile Settings, or contact our team directly using the merchant contact details below.',
+                ],
+            ],
+        ],
+        'refund' => [
+            'page_title' => 'Refund & Cancellation Policy — Seduh',
+            'meta_description' => 'Seduh cancellation, 30-minute unpaid expiry, pre-preparation refund eligibility, and damaged item support policy.',
+            'title' => 'Refund & Cancellation Policy',
+            'intro' => 'Because Seduh brews fresh signature coffee cups alongside packaged pouches, our cancellation and refund rules balance customer fairness with food-safety handling.',
+            'sections' => [
+                [
+                    'heading' => '1. Unpaid Order Cancellations & 30-Minute Auto-Expiry',
+                    'body' => 'Any order still in Pending Payment status can be cancelled immediately from My Orders at no charge, or expires automatically after 30 minutes with full inventory release.',
+                ],
+                [
+                    'heading' => '2. Pre-Preparation Refund Requests',
+                    'body' => 'Paid orders that have not yet entered beverage preparation or courier dispatch are eligible for cancellation and full refund coordination via WhatsApp or email support by quoting your Seduh order number.',
+                ],
+                [
+                    'heading' => '3. Freshly Brewed Drinks & Courier Issues',
+                    'body' => 'Once a fresh cup order enters preparation, changes are no longer possible unless our booth made an error. If a shipped pouch or order arrives damaged, spilled, or incorrect, report within 24 hours with a photo and order code for a free replacement or refund.',
+                ],
+                [
+                    'heading' => '4. Refund Settlement Timeline',
+                    'body' => 'Approved refunds for Midtrans QRIS/e-wallet/bank transfer transactions are processed back to the customer within 3–7 business days depending on the issuing payment provider.',
+                ],
+            ],
         ],
     ],
 ];
