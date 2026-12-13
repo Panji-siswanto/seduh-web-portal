@@ -65,6 +65,10 @@ return [
             'transport' => 'resend',
         ],
 
+        'brevo' => [
+            'transport' => 'brevo',
+        ],
+
         'sendmail' => [
             'transport' => 'sendmail',
             'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),
@@ -92,6 +96,15 @@ return [
             'transport' => 'failover',
             'mailers' => [
                 'resend',
+                'log',
+            ],
+            'retry_after' => 60,
+        ],
+
+        'brevo_failover' => [
+            'transport' => 'failover',
+            'mailers' => [
+                'brevo',
                 'log',
             ],
             'retry_after' => 60,

@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Contracts\ShippingRateProvider;
+use App\Mail\Transport\BrevoApiTransport;
 use App\Services\ShippingRateCalculator;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,5 +30,10 @@ class AppServiceProvider extends ServiceProvider
         ) {
             URL::forceScheme('https');
         }
+
+        Mail::extend('brevo', fn (array $config = []): BrevoApiTransport => new BrevoApiTransport(
+            apiKey: (string) ($config['key'] ?? config('services.brevo.key') ?? ''),
+            endpoint: (string) ($config['endpoint'] ?? config('services.brevo.endpoint', 'https://api.brevo.com/v3/smtp/email')),
+        ));
     }
 }
