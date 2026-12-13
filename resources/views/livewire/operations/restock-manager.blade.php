@@ -215,10 +215,7 @@
                         </div>
                     </div>
 
-                    <div class="pt-4 border-t border-coffee-200 flex items-center justify-between gap-3">
-                        <p class="text-xs text-coffee-600">
-                            Saving posts stock immediately and writes immutable <span class="font-mono">restock_in</span> ledger rows.
-                        </p>
+                    <div class="pt-4 border-t border-coffee-200 flex items-center justify-end gap-3">
                         <div class="flex gap-3 shrink-0">
                             <button type="button"
                                     wire:click="closeModal"

@@ -13,7 +13,7 @@ class ReleaseExpiredOrders extends Command
 
     public function handle(ExpiredOrderReleaser $releaser): int
     {
-        $releasedCount = $releaser->release();
+        $releasedCount = $releaser->release(force: true);
 
         $this->info("Released {$releasedCount} expired order(s).");
 

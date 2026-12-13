@@ -4,6 +4,7 @@ namespace App\Livewire\Operations;
 
 use App\Enums\StockMovementType;
 use App\Models\StockMovement;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -11,6 +12,11 @@ use Livewire\WithPagination;
 class StockMovementLedger extends Component
 {
     use WithPagination;
+
+    public function boot(): void
+    {
+        abort_unless(Auth::user()?->can('manage-inventory'), 403);
+    }
 
     public string $search = '';
 

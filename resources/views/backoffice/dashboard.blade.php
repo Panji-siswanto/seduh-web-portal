@@ -196,7 +196,6 @@
                     <div class="px-6 py-4 border-b border-coffee-200 flex items-center justify-between">
                         <div>
                             <h3 class="font-serif text-2xl font-bold text-coffee-950">Low-Stock Watchlist</h3>
-                            <p class="text-xs text-coffee-600">Variants currently at or below their restock threshold</p>
                         </div>
                         <a href="{{ route('manage.ops.inventory') }}" class="text-xs font-bold uppercase tracking-wider text-seaweed-700 hover:underline">
                             Full Monitor &rarr;

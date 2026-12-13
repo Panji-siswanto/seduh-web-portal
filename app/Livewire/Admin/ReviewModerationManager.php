@@ -5,12 +5,18 @@ namespace App\Livewire\Admin;
 use App\Models\Product;
 use App\Models\Review;
 use App\Services\TranslationHelperService;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class ReviewModerationManager extends Component
 {
     use WithPagination;
+
+    public function boot(): void
+    {
+        abort_unless(Auth::user()?->can('moderate-reviews'), 403);
+    }
 
     public string $search = '';
 

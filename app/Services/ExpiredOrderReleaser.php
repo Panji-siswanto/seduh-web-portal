@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\DB;
 
 class ExpiredOrderReleaser
 {
+    private const REQUEST_RELEASED_ATTRIBUTE = 'seduh.expired_orders_released';
+
     public function __construct(
         private readonly OrderStockReconciler $reconciler,
         private readonly MidtransGateway $gateway,
@@ -18,8 +20,22 @@ class ExpiredOrderReleaser
     /**
      * Atomically expire timed-out pending_payment orders and release held stock.
      */
-    public function release(?int $userId = null): int
+    public function release(?int $userId = null, bool $force = false): int
     {
+        $scopeKey = $userId === null ? 'all' : "user:{$userId}";
+
+        if (! $force && app()->bound('request')) {
+            /** @var array<string, bool> $done */
+            $done = (array) request()->attributes->get(self::REQUEST_RELEASED_ATTRIBUTE, []);
+
+            if (isset($done['all']) || isset($done[$scopeKey])) {
+                return 0;
+            }
+
+            $done[$scopeKey] = true;
+            request()->attributes->set(self::REQUEST_RELEASED_ATTRIBUTE, $done);
+        }
+
         $expiredIds = Order::query()
             ->where('status', OrderStatus::PendingPayment)
             ->whereNotNull('expires_at')

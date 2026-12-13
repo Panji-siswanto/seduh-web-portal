@@ -23,51 +23,6 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    private const SECTIONS = [
-        'inventory' => [
-            'title' => 'Inventory & Stock',
-            'group' => 'Operations',
-            'milestone' => 'M3',
-            'description' => 'Monitor on-hand, 30-minute reserved, available stock, low-stock alerts, and stock ledger movements.',
-        ],
-        'orders' => [
-            'title' => 'Order Queue',
-            'group' => 'Operations',
-            'milestone' => 'M3',
-            'description' => 'Track paid orders, update fulfillment status histories, and coordinate campus pickup readiness.',
-        ],
-        'shipments' => [
-            'title' => 'Shipments',
-            'group' => 'Operations',
-            'milestone' => 'M3',
-            'description' => 'Assign courier tracking numbers (resi) and monitor delivery milestones.',
-        ],
-        'reports' => [
-            'title' => 'Sales Reports',
-            'group' => 'Operations',
-            'milestone' => 'M3',
-            'description' => 'Analyze revenue, cost-of-goods margin, and top-selling Seduh variants.',
-        ],
-        'vouchers' => [
-            'title' => 'Promo Vouchers',
-            'group' => 'Administration',
-            'milestone' => 'M3',
-            'description' => 'Configure percentage and fixed-amount discount codes, minimum subtotals, usage limits, and promo windows.',
-        ],
-        'inbox' => [
-            'title' => 'Contact Inbox',
-            'group' => 'Operations',
-            'milestone' => 'M3',
-            'description' => 'Review, triage, and reply to incoming customer and campus partnership inquiries.',
-        ],
-        'reviews' => [
-            'title' => 'Review Moderation',
-            'group' => 'Administration',
-            'milestone' => 'M3',
-            'description' => 'Publish or feature verified customer reviews on the Seduh storefront.',
-        ],
-    ];
-
     public function index(): View
     {
         $poolInventoryQuery = Inventory::query()
@@ -113,16 +68,6 @@ class DashboardController extends Controller
                 'unpublished_reviews' => Review::where('is_published', false)->count(),
             ],
             'lowStockItems' => $lowStockItems,
-        ]);
-    }
-
-    public function section(string $section): View
-    {
-        abort_unless(isset(self::SECTIONS[$section]), 404);
-
-        return view('backoffice.placeholder', [
-            'sectionKey' => $section,
-            'meta' => self::SECTIONS[$section],
         ]);
     }
 }

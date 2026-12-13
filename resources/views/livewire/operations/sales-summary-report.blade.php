@@ -61,9 +61,8 @@
 
     {{-- Section 1: Profit & Loss (Accrual Unit Economics) --}}
     <div class="space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 px-1">
+        <div class="px-1">
             <h2 class="font-serif text-xl font-bold text-coffee-950">Profit &amp; Loss (Product Margin)</h2>
-            <p class="text-xs text-coffee-600">Excludes pass-through courier shipping &amp; unpaid/cancelled orders</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
@@ -102,9 +101,8 @@
 
     {{-- Section 2: Cash Flow (Inflow vs Outflow) & Inventory Asset Value --}}
     <div class="space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 px-1">
+        <div class="px-1">
             <h2 class="font-serif text-xl font-bold text-coffee-950">Cash Flow &amp; Stock Asset Valuation</h2>
-            <p class="text-xs text-coffee-600">Tracks actual cash moving in (sales + shipping) vs. out (restock batches + courier payout)</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
@@ -146,7 +144,6 @@
     <div class="rounded-3xl bg-cream-50 border border-coffee-200 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-coffee-200">
             <h3 class="font-serif text-2xl font-bold text-coffee-950">Stock Pool Unit Cost &amp; Break-Even Basis</h3>
-            <p class="text-xs text-coffee-600">Weighted Average Cost, unit margin, unsold stock value, and units left to sell to recover period restock cost</p>
         </div>
 
         <div class="overflow-x-auto">
@@ -227,7 +224,6 @@
     <div class="rounded-3xl bg-cream-50 border border-coffee-200 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-coffee-200">
             <h3 class="font-serif text-2xl font-bold text-coffee-950">Top-Selling Variants</h3>
-            <p class="text-xs text-coffee-600">Ranked by units sold within the selected date window</p>
         </div>
 
         <div class="overflow-x-auto">
@@ -279,7 +275,6 @@
         <div class="px-6 py-4 border-b border-coffee-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
                 <h3 class="font-serif text-2xl font-bold text-coffee-950">Restock Purchases (Inventory Outflow)</h3>
-                <p class="text-xs text-coffee-600">All restock batches received within the selected date window</p>
             </div>
             <p class="text-xs font-bold text-coffee-800">
                 Period Outflow: {{ $formatIdr((int) $summary['restock_outflow']) }}
@@ -447,7 +442,6 @@
     <div class="rounded-3xl bg-cream-50 border border-coffee-300 p-6 shadow-sm space-y-5">
         <div class="border-b border-coffee-200 pb-4">
             <h3 class="font-serif text-2xl font-bold text-coffee-950">Financial Summary</h3>
-            <p class="text-xs text-coffee-600">Period summary combining P&amp;L performance, cash movement, stock valuation, and Break-Even target</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">

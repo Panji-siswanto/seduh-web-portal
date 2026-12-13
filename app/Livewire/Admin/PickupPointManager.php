@@ -3,10 +3,16 @@
 namespace App\Livewire\Admin;
 
 use App\Models\PickupPoint;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class PickupPointManager extends Component
 {
+    public function boot(): void
+    {
+        abort_unless(Auth::user()?->can('manage-cms'), 403);
+    }
+
     public bool $showModal = false;
 
     public ?int $editingId = null;

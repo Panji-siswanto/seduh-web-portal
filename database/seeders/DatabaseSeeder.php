@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use Database\Seeders\Catalogue\CategorySeeder;
-use Database\Seeders\Catalogue\LiveDemoPricingSeeder;
+use Database\Seeders\Catalogue\DemoProductSeeder;
 use Database\Seeders\Catalogue\OptionSeeder;
 use Database\Seeders\Catalogue\ProductSeeder;
 use Database\Seeders\Content\BannerSeeder;
@@ -36,14 +36,14 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             OptionSeeder::class,
             ProductSeeder::class,
-            // Uncomment temporarily (or run `php artisan db:seed --class="Database\\Seeders\\Catalogue\\LiveDemoPricingSeeder"`)
-            // to set Rp 1.000–Rp 2.000 prices for live Midtrans Production QRIS smoke tests.
-            // Re-run ProductSeeder::class anytime to restore normal prices.
-            // LiveDemoPricingSeeder::class,
 
             // Operations (Suppliers, Opening Cost Basis & Promo Vouchers)
             SupplierSeeder::class,
             OpeningRestockSeeder::class,
+            // Uncomment temporarily (or run `php artisan db:seed --class="Database\\Seeders\\Catalogue\\DemoProductSeeder"`)
+            // to set Rp 1.000–Rp 2.000 demo prices and scaled opening unit costs (Rp 600–Rp 800) for live Midtrans QRIS demos.
+            // Re-run ProductSeeder::class + OpeningRestockSeeder::class anytime to restore full BiFest prices & costs.
+            // DemoProductSeeder::class,
             VoucherSeeder::class,
 
             // Company Profile & Website CMS Content

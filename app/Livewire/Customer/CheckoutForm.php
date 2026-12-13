@@ -190,7 +190,7 @@ class CheckoutForm extends Component
             'pickup_scheduled_at.required' => 'Please select your preferred pickup date and time.',
         ]);
 
-        app(ExpiredOrderReleaser::class)->release();
+        app(ExpiredOrderReleaser::class)->release(force: true);
 
         $userId = (int) Auth::id();
         $guardError = null;
@@ -641,7 +641,7 @@ class CheckoutForm extends Component
 
     public function render()
     {
-        app(ExpiredOrderReleaser::class)->release();
+        app(ExpiredOrderReleaser::class)->release(force: true);
 
         $cart = Cart::where('user_id', Auth::id())
             ->with([

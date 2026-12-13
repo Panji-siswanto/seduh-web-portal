@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\Category;
 use App\Services\TranslationHelperService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
@@ -13,6 +14,11 @@ use Livewire\WithPagination;
 class CategoryManager extends Component
 {
     use WithPagination;
+
+    public function boot(): void
+    {
+        abort_unless(Auth::user()?->can('manage-catalogue'), 403);
+    }
 
     public string $search = '';
 

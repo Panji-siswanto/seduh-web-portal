@@ -1,8 +1,4 @@
 <div class="space-y-6">
-    <div class="rounded-2xl bg-cream-200/70 border border-coffee-200 px-4 py-3 text-xs text-coffee-800">
-        <strong>Immutable Audit Trail:</strong> Every restock receipt, sale deduction, return, and manual stock adjustment is recorded permanently in <span class="font-mono">stock_movements</span> (read-only).
-    </div>
-
     <div class="flex flex-col sm:flex-row gap-3 sm:max-w-xl">
         <input type="text"
                wire:model.live.debounce.300ms="search"

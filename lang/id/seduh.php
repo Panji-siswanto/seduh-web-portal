@@ -159,6 +159,7 @@ return [
         'message_placeholder' => 'Ceritakan kebutuhan kopi Seduh Anda...',
         'send_button' => 'Kirim Pesan',
         'sending' => 'Mengirim...',
+        'rate_limited' => 'Terlalu banyak pesan dikirim. Mohon tunggu :seconds detik sebelum mengirim kembali.',
     ],
 
     'cart' => [
@@ -258,8 +259,7 @@ return [
         'grand_total' => 'Total Akhir',
         'hold_notice_prefix' => 'Membuat pesanan akan mereservasi stok selama',
         'hold_minutes' => '30 menit',
-        'hold_notice_mid' => 'dalam status',
-        'hold_notice_suffix' => '. Pesanan yang belum dibayar otomatis kedaluwarsa setelah 30 menit.',
+        'hold_notice_suffix' => 'sambil menunggu pembayaran. Pesanan belum dibayar otomatis kedaluwarsa setelah 30 menit.',
         'place_order_btn' => 'Buat Pesanan & Reservasi Stok',
     ],
 

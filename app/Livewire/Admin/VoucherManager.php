@@ -6,6 +6,7 @@ use App\Enums\VoucherDiscountType;
 use App\Models\OrderVoucher;
 use App\Models\Voucher;
 use App\Services\TranslationHelperService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -13,6 +14,11 @@ use Livewire\WithPagination;
 class VoucherManager extends Component
 {
     use WithPagination;
+
+    public function boot(): void
+    {
+        abort_unless(Auth::user()?->can('manage-vouchers'), 403);
+    }
 
     public string $search = '';
 
