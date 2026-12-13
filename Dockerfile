@@ -56,7 +56,9 @@ FROM vendor AS production
 
 WORKDIR /var/www/html
 
-RUN a2enmod rewrite headers
+RUN a2dismod mpm_event mpm_worker || true \
+    && rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* \
+    && a2enmod mpm_prefork rewrite headers
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/99-seduh.ini
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
