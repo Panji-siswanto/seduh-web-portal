@@ -5,7 +5,7 @@
         </a>
     </div>
 
-    <h1 class="font-serif text-2xl font-bold text-coffee-950 mb-2">Reset your password</h1>
+    <h1 class="font-serif text-2xl font-bold text-coffee-950 mb-2">{{ __('Reset your password') }}</h1>
     <p class="mb-5 text-sm text-coffee-600 leading-relaxed">
         {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
     </p>

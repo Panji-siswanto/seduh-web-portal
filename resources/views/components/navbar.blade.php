@@ -32,7 +32,9 @@
             </nav>
 
             <div class="flex items-center gap-2.5 shrink-0">
+                {{-- Temporarily hidden Dark/Light toggle (see Obsidian: Tools/Theme, Errors & SEO.md)
                 <x-theme-switcher size="xs" class="hidden sm:inline-flex" />
+                --}}
                 <x-locale-switcher size="xs" class="hidden sm:inline-flex" />
 
                 @auth
@@ -121,9 +123,11 @@
     <div x-show="mobileOpen" x-cloak x-transition class="lg:hidden border-t border-coffee-200 bg-cream-50">
         <div class="px-4 py-4 space-y-2 text-sm font-semibold text-coffee-900">
             <div class="flex items-center justify-between px-3 py-1.5 pb-2 border-b border-coffee-200/70">
-                <span class="text-xs font-bold uppercase tracking-wider text-coffee-600">{{ __('seduh.nav.language') }} &middot; {{ __('seduh.theme.label') }}</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-coffee-600">{{ __('seduh.nav.language') }}</span>
                 <div class="flex items-center gap-2">
+                    {{-- Temporarily hidden Dark/Light toggle (see Obsidian: Tools/Theme, Errors & SEO.md)
                     <x-theme-switcher size="xs" />
+                    --}}
                     <x-locale-switcher size="xs" />
                 </div>
             </div>

@@ -94,7 +94,7 @@ class MidtransService
             throw new DomainException('Order total must be greater than Rp 0 to pay via Midtrans.');
         }
 
-        $order->loadMissing(['user', 'items', 'shipment', 'latestPayment']);
+        $order->loadMissing(['user.info', 'items', 'shipment', 'latestPayment']);
 
         if (! $forceNewAttempt && $order->latestPayment && $order->latestPayment->isUsableSnapToken()) {
             return $order->latestPayment;
@@ -420,7 +420,7 @@ class MidtransService
             'customer_details' => [
                 'first_name' => Str::limit((string) ($order->user?->name ?? 'Seduh Customer'), 50, ''),
                 'email' => (string) ($order->user?->email ?? ''),
-                'phone' => (string) ($order->shipment?->recipient_phone ?? $order->user?->phone ?? ''),
+                'phone' => (string) ($order->shipment?->recipient_phone ?? $order->user?->contactPhone() ?? ''),
             ],
             'expiry' => [
                 'start_time' => now()->format('Y-m-d H:i:s O'),

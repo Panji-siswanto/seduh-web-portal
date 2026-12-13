@@ -1,5 +1,5 @@
 <x-layouts.guest>
-    <h1 class="font-serif text-2xl font-bold text-coffee-950 mb-4">Choose a new password</h1>
+    <h1 class="font-serif text-2xl font-bold text-coffee-950 mb-4">{{ __('Choose a new password') }}</h1>
 
     <form method="POST" action="{{ route('password.store') }}" class="space-y-4">
         @csrf

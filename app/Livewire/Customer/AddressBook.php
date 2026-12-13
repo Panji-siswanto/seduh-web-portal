@@ -47,7 +47,7 @@ class AddressBook extends Component
     {
         $this->resetForm();
         $this->recipient_name = Auth::user()?->name ?? '';
-        $this->recipient_phone = Auth::user()?->phone ?? '';
+        $this->recipient_phone = Auth::user()?->contactPhone() ?? '';
         $this->is_default = ! Address::where('user_id', Auth::id())->exists();
         $this->showModal = true;
     }

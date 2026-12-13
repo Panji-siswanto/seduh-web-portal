@@ -7,8 +7,8 @@
 
         <x-theme-init />
 
-        <title>{{ config('app.name', 'Seduh') }} — Account</title>
-        <x-seo-meta :title="config('app.name', 'Seduh').' — Account'" :noindex="true" />
+        <title>{{ config('app.name', 'Seduh') }} — {{ __('Account') }}</title>
+        <x-seo-meta :title="config('app.name', 'Seduh').' — '.__('Account')" :noindex="true" />
 
         <!-- Typography -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +22,9 @@
     <body class="min-h-screen bg-cream-100 dark:bg-espresso-950 text-coffee-950 dark:text-cream-50 antialiased relative overflow-x-hidden">
         <!-- Top-Right Theme & Language Controls -->
         <div class="fixed top-4 right-4 z-20 flex items-center gap-2">
+            {{-- Temporarily hidden Dark/Light toggle (see Obsidian: Tools/Theme, Errors & SEO.md)
             <x-theme-switcher size="xs" />
+            --}}
             <x-locale-switcher size="xs" />
         </div>
 
@@ -37,7 +39,7 @@
                 <x-application-logo class="w-14 h-14 transition-transform group-hover:scale-105" />
                 <div>
                     <span class="block font-serif text-3xl font-bold text-coffee-900 leading-none">SEDUH</span>
-                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-seaweed-700 mt-1">Seaweed Coffee Milk</span>
+                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-seaweed-700 mt-1">{{ __('seduh.nav.brand_subtitle') }}</span>
                 </div>
             </a>
 

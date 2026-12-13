@@ -6,12 +6,12 @@
             </svg>
             {{ __('Back to home') }}
         </a>
-        <span class="text-[11px] font-bold uppercase tracking-widest text-seaweed-700 bg-seaweed-100 px-2.5 py-0.5 rounded-full">Member Access</span>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-seaweed-700 bg-seaweed-100 px-2.5 py-0.5 rounded-full">{{ __('Member Access') }}</span>
     </div>
 
     <div class="mb-6">
-        <h1 class="font-serif text-3xl font-bold text-coffee-950">Welcome back</h1>
-        <p class="text-sm text-coffee-500 mt-1">Sign in to browse full Seduh packs, variants, and place your order.</p>
+        <h1 class="font-serif text-3xl font-bold text-coffee-950">{{ __('Welcome back') }}</h1>
+        <p class="text-sm text-coffee-500 mt-1">{{ __('Sign in to browse full Seduh packs, variants, and place your order.') }}</p>
     </div>
 
     <x-auth-session-status class="mb-4" :status="session('status')" />

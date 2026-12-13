@@ -24,7 +24,6 @@
                 detail: { theme: isDark ? 'dark' : 'light', dark: isDark }
             }));
         }
-        applyTheme(resolveTheme(), false);
         window.seduhSetTheme = function (mode) {
             applyTheme(mode === 'dark' ? 'dark' : 'light', true);
         };
@@ -32,8 +31,16 @@
             var next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
             applyTheme(next, true);
         };
+
+        // Temporarily disabled Dark Mode auto-apply while theme switcher button is hidden (see Obsidian: Tools/Theme, Errors & SEO.md).
+        // To re-enable Dark/Light Mode: replace the line below with `applyTheme(resolveTheme(), false);`
+        // and uncomment the `livewire:navigated` listener below.
+        applyTheme('light', false);
+        /*
+        applyTheme(resolveTheme(), false);
         document.addEventListener('livewire:navigated', function () {
             applyTheme(resolveTheme(), false);
         });
+        */
     })();
 </script>

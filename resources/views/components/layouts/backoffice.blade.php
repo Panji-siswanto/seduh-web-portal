@@ -209,7 +209,9 @@
                     </div>
 
                     <div class="flex items-center gap-2.5 shrink-0">
+                        {{-- Temporarily hidden Dark/Light toggle (see Obsidian: Tools/Theme, Errors & SEO.md)
                         <x-theme-switcher size="xs" />
+                        --}}
                         <x-locale-switcher size="xs" />
                         <a href="{{ route('catalogue') }}"
                            class="hidden sm:inline-flex px-4 py-2 rounded-xl border border-coffee-200 bg-cream-100 text-xs font-bold uppercase tracking-wider text-coffee-900 hover:bg-cream-200 transition">

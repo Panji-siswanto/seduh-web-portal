@@ -24,7 +24,7 @@ class ThemeErrorPagesAndSeoTest extends TestCase
                 ->assertOk()
                 ->assertSee('seduh-theme', false)
                 ->assertSee('prefers-color-scheme', false)
-                ->assertSee('window.seduhToggleTheme()', false);
+                ->assertSee('window.seduhToggleTheme', false);
         }
 
         $this->actingAs($admin)
@@ -32,8 +32,12 @@ class ThemeErrorPagesAndSeoTest extends TestCase
             ->assertOk()
             ->assertSee('seduh-theme', false)
             ->assertSee('prefers-color-scheme', false)
-            ->assertSee('window.seduhToggleTheme()', false)
+            ->assertSee('window.seduhToggleTheme', false)
             ->assertSee('name="robots" content="noindex, nofollow"', false);
+
+        // Theme switcher Blade component remains intact & ready when uncommented in layouts
+        $toggleHtml = view('components.theme-switcher')->render();
+        $this->assertStringContainsString('window.seduhToggleTheme()', $toggleHtml);
     }
 
     public function test_seo_opengraph_and_favicons_render_dynamically_on_homepage_and_product_pages(): void

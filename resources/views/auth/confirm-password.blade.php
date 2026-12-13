@@ -1,5 +1,5 @@
 <x-layouts.guest>
-    <h1 class="font-serif text-2xl font-bold text-coffee-950 mb-2">Security check</h1>
+    <h1 class="font-serif text-2xl font-bold text-coffee-950 mb-2">{{ __('Security check') }}</h1>
     <p class="mb-5 text-sm text-coffee-600">
         {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
     </p>
