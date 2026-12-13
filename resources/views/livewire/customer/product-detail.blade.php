@@ -1,4 +1,4 @@
-<div class="space-y-12">
+<div class="space-y-12" wire:poll.visible.5s>
     @if ($statusMessage)
         <div class="rounded-2xl bg-seaweed-100 border border-seaweed-200 px-5 py-3.5 text-sm font-medium text-seaweed-900 flex flex-wrap items-center justify-between gap-3">
             <span>{{ $statusMessage }}</span>

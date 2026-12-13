@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="space-y-6" @if (! $showAdjustModal && ! $showThresholdModal) wire:poll.visible.5s @endif>
     @if ($statusMessage)
         <div class="rounded-2xl bg-seaweed-100 border border-seaweed-200 px-4 py-3 text-sm font-medium text-seaweed-900">
             {{ $statusMessage }}

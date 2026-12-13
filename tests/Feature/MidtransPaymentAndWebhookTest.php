@@ -58,6 +58,7 @@ class MidtransPaymentAndWebhookTest extends TestCase
             ->test(CheckoutForm::class)
             ->set('fulfillment_method', FulfillmentMethod::Pickup->value)
             ->set('pickup_point_id', (string) $pickup->id)
+            ->set('pickup_scheduled_at', now()->addHours(2)->format('Y-m-d\TH:i'))
             ->call('placeOrder')
             ->assertHasNoErrors();
 
@@ -104,6 +105,7 @@ class MidtransPaymentAndWebhookTest extends TestCase
             ->test(CheckoutForm::class)
             ->set('fulfillment_method', FulfillmentMethod::Pickup->value)
             ->set('pickup_point_id', (string) $pickup->id)
+            ->set('pickup_scheduled_at', now()->addHours(2)->format('Y-m-d\TH:i'))
             ->set('voucherCode', 'SEDUH10')
             ->call('applyVoucher')
             ->call('placeOrder')

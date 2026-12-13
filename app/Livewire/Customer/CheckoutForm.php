@@ -17,6 +17,7 @@ use App\Models\ProductVariant;
 use App\Models\RestockItem;
 use App\Models\Shipment;
 use App\Models\Voucher;
+use App\Services\ExpiredOrderReleaser;
 use App\Services\MidtransService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -108,14 +109,18 @@ class CheckoutForm extends Component
 
         if ($this->fulfillment_method === FulfillmentMethod::Pickup->value) {
             $rules['pickup_point_id'] = ['required', 'integer', Rule::exists('pickup_points', 'id')->where('is_active', true)];
-            $rules['pickup_scheduled_at'] = ['nullable', 'date'];
+            $rules['pickup_scheduled_at'] = ['required', 'date'];
         } else {
             $rules['address_id'] = ['required', 'integer', Rule::exists('addresses', 'id')->where('user_id', Auth::id())];
             $rules['courier'] = ['required', 'string', Rule::in(['JNE', 'J&T', 'GrabExpress'])];
             $rules['service'] = ['required', 'string', Rule::in(['REG', 'Same Day'])];
         }
 
-        $validated = $this->validate($rules);
+        $validated = $this->validate($rules, [
+            'pickup_scheduled_at.required' => 'Please select your preferred pickup date and time.',
+        ]);
+
+        app(ExpiredOrderReleaser::class)->release();
 
         $userId = (int) Auth::id();
         $guardError = null;
@@ -423,6 +428,8 @@ class CheckoutForm extends Component
 
     public function render()
     {
+        app(ExpiredOrderReleaser::class)->release();
+
         $cart = Cart::where('user_id', Auth::id())
             ->with([
                 'items.productVariant.product',

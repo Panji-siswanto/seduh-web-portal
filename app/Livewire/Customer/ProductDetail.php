@@ -7,6 +7,7 @@ use App\Models\CartItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Review;
+use App\Services\ExpiredOrderReleaser;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
@@ -37,17 +38,25 @@ class ProductDetail extends Component
             'category',
             'images',
             'primaryImage',
-            'variants' => fn ($q) => $q->where('is_active', true)
-                ->with(['optionValues.optionType', 'inventory', 'stockSource.inventory'])
-                ->orderBy('price')
-                ->orderBy('id'),
         ]);
+
+        $this->reloadActiveVariants();
 
         $primary = $this->product->primaryImage ?? $this->product->images->first();
         $this->activeImageUrl = $primary ? $primary->url : asset('seduh-assets/seduh-pouch.jpg');
 
         $firstInStock = $this->product->variants->first(fn (ProductVariant $v) => $v->available_stock > 0);
         $this->selectedVariantId = $firstInStock?->id ?? $this->product->variants->first()?->id;
+    }
+
+    private function reloadActiveVariants(): void
+    {
+        $this->product->load([
+            'variants' => fn ($q) => $q->where('is_active', true)
+                ->with(['optionValues.optionType', 'inventory', 'stockSource.inventory'])
+                ->orderBy('price')
+                ->orderBy('id'),
+        ]);
     }
 
     public function selectImage(string $url): void
@@ -239,6 +248,9 @@ class ProductDetail extends Component
 
     public function render()
     {
+        app(ExpiredOrderReleaser::class)->release();
+        $this->reloadActiveVariants();
+
         $selectedVariant = $this->selectedVariant;
         $selectedStockContext = $selectedVariant ? $this->computeVariantStockContext($selectedVariant) : null;
         $otherCartsCount = 0;

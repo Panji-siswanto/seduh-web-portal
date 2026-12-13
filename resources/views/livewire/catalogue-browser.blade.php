@@ -1,4 +1,4 @@
-<div class="space-y-8">
+<div class="space-y-8" @if (! $selectedProduct && ! $showAuthModal) wire:poll.visible.10s @endif>
     @if (count($this->categories) > 0 || $fullMode)
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-2">

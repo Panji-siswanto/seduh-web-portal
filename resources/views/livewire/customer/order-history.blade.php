@@ -339,6 +339,11 @@
                             @if ($selectedOrder->pickupPoint->location_detail)
                                 <p class="text-coffee-600">{{ $selectedOrder->pickupPoint->location_detail }}</p>
                             @endif
+                            @if ($selectedOrder->pickup_scheduled_at)
+                                <p class="text-seaweed-800 font-semibold mt-1">
+                                    Scheduled Pickup: {{ $selectedOrder->pickup_scheduled_at->format('d M Y, H:i') }}
+                                </p>
+                            @endif
                         </div>
                     @elseif ($selectedOrder->shipment)
                         <div class="rounded-2xl bg-cream-100 border border-coffee-200 p-4 text-xs space-y-1">
