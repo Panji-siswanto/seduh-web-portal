@@ -50,6 +50,23 @@ class User extends Authenticatable implements MustVerifyEmail
             : route('catalogue', absolute: false);
     }
 
+    public function info(): HasOne
+    {
+        return $this->hasOne(UserInfo::class);
+    }
+
+    public function contactPhone(): ?string
+    {
+        $infoPhone = $this->info?->phone_number;
+
+        return filled($infoPhone) ? $infoPhone : ($this->phone ?: null);
+    }
+
+    public function whatsappUrl(): ?string
+    {
+        return UserInfo::formatWhatsappUrl($this->contactPhone());
+    }
+
     public function addresses(): HasMany
     {
         return $this->hasMany(Address::class);

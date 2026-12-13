@@ -2,9 +2,11 @@
 
 namespace Database\Seeders\Users;
 
+use App\Enums\Gender;
 use App\Models\Address;
 use App\Models\City;
 use App\Models\User;
+use App\Models\UserInfo;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
@@ -12,7 +14,7 @@ use Spatie\Permission\Models\Role;
 class DemoUserSeeder extends Seeder
 {
     /**
-     * Seed verified demo accounts (Admin, Manager, Customer) and default address using factories.
+     * Seed verified demo accounts (Admin, Manager, Customer), optional user_infos, and default address.
      */
     public function run(): void
     {
@@ -26,18 +28,24 @@ class DemoUserSeeder extends Seeder
                 'name' => 'Admin Seduh',
                 'email' => 'admin@seduh.test',
                 'phone' => '081200000001',
+                'gender' => Gender::Male->value,
+                'birth_date' => '2003-04-12',
             ],
             [
                 'role' => 'manager',
                 'name' => 'Manager Seduh',
                 'email' => 'manager@seduh.test',
                 'phone' => '081200000002',
+                'gender' => Gender::Female->value,
+                'birth_date' => '2004-08-19',
             ],
             [
                 'role' => 'customer',
                 'name' => 'Customer Seduh',
                 'email' => 'customer@seduh.test',
                 'phone' => '081200000003',
+                'gender' => Gender::Female->value,
+                'birth_date' => '2005-02-24',
             ],
         ];
 
@@ -56,6 +64,15 @@ class DemoUserSeeder extends Seeder
             );
 
             $user->syncRoles([$account['role']]);
+
+            UserInfo::updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'phone_number' => $account['phone'],
+                    'gender' => $account['gender'],
+                    'birth_date' => $account['birth_date'],
+                ]
+            );
 
             if ($account['role'] === 'customer') {
                 $customer = $user;
