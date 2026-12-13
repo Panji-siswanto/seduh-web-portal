@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\StockMovement;
+use App\Services\TranslationHelperService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -47,11 +48,17 @@ class ProductManager extends Component
 
     public string $name = '';
 
+    public string $name_id = '';
+
     public string $slug = '';
 
     public string $short_description = '';
 
+    public string $short_description_id = '';
+
     public string $description = '';
+
+    public string $description_id = '';
 
     public bool $is_featured = false;
 
@@ -133,6 +140,8 @@ class ProductManager extends Component
     public ?string $statusMessage = null;
 
     public ?string $errorMessage = null;
+
+    public ?string $translationNotice = null;
 
     #[On('catalogue-updated')]
     public function refreshCatalogue(): void
@@ -218,11 +227,15 @@ class ProductManager extends Component
         $this->editingId = $product->id;
         $this->category_id = (string) $product->category_id;
         $this->name = $product->name;
+        $this->name_id = (string) ($product->name_id ?? '');
         $this->slug = $product->slug;
         $this->short_description = (string) ($product->short_description ?? '');
+        $this->short_description_id = (string) ($product->short_description_id ?? '');
         $this->description = (string) ($product->description ?? '');
+        $this->description_id = (string) ($product->description_id ?? '');
         $this->is_featured = $product->is_featured;
         $this->is_active = $product->is_active;
+        $this->translationNotice = null;
         $this->createInitialVariants = false;
 
         $this->editingVariantPrices = [];
@@ -468,6 +481,33 @@ class ProductManager extends Component
         $this->statusMessage = "Assigned {$created} ".($created === 1 ? 'variant' : 'variants')." to \"{$product->name}\"{$skippedNote} — now ready on Shop & Catalogue.";
     }
 
+    public function autoFillIndonesian(TranslationHelperService $translator): void
+    {
+        $this->translationNotice = null;
+
+        $result = $translator->translateFields([
+            'name_id' => $this->name,
+            'short_description_id' => $this->short_description,
+            'description_id' => $this->description,
+        ]);
+
+        if ($result['filled'] === 0 && $result['failed'] === 0) {
+            $this->translationNotice = 'Enter English Product Name or Description first before clicking Auto-fill ID.';
+
+            return;
+        }
+
+        foreach ($result['translated'] as $field => $value) {
+            $this->{$field} = $value;
+        }
+
+        $this->translationNotice = $result['failed'] > 0
+            ? ($result['filled'] > 0
+                ? 'Partially filled Indonesian fields. Review brand nouns and click Save.'
+                : 'Translation helper is unreachable/offline. Enter Indonesian fields manually and click Save.')
+            : 'Pre-filled Indonesian product fields (unsaved). Review brand names (e.g., Seduh, Robusta) and click Save.';
+    }
+
     public function save(): void
     {
         $this->slug = Str::slug($this->slug !== '' ? $this->slug : $this->name);
@@ -475,9 +515,12 @@ class ProductManager extends Component
         $rules = [
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
             'name' => ['required', 'string', 'max:150'],
+            'name_id' => ['nullable', 'string', 'max:150'],
             'slug' => ['required', 'string', 'max:170', Rule::unique('products', 'slug')->ignore($this->editingId)],
             'short_description' => ['nullable', 'string', 'max:255'],
+            'short_description_id' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
+            'description_id' => ['nullable', 'string', 'max:5000'],
             'is_featured' => ['boolean'],
             'is_active' => ['boolean'],
         ];
@@ -512,9 +555,12 @@ class ProductManager extends Component
         $productData = [
             'category_id' => $validated['category_id'],
             'name' => $validated['name'],
+            'name_id' => trim((string) ($validated['name_id'] ?? '')) !== '' ? trim((string) $validated['name_id']) : null,
             'slug' => $validated['slug'],
             'short_description' => $validated['short_description'],
+            'short_description_id' => trim((string) ($validated['short_description_id'] ?? '')) !== '' ? trim((string) $validated['short_description_id']) : null,
             'description' => $validated['description'],
+            'description_id' => trim((string) ($validated['description_id'] ?? '')) !== '' ? trim((string) $validated['description_id']) : null,
             'is_featured' => $validated['is_featured'],
             'is_active' => $validated['is_active'],
         ];
@@ -926,11 +972,15 @@ class ProductManager extends Component
         $this->editingId = null;
         $this->category_id = '';
         $this->name = '';
+        $this->name_id = '';
         $this->slug = '';
         $this->short_description = '';
+        $this->short_description_id = '';
         $this->description = '';
+        $this->description_id = '';
         $this->is_featured = false;
         $this->is_active = true;
+        $this->translationNotice = null;
         $this->createInitialVariants = false;
         $this->initial_price = 20000;
         $this->initial_weight_grams = 350;

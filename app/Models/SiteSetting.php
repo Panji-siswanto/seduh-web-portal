@@ -17,6 +17,7 @@ class SiteSetting extends Model
     protected $fillable = [
         'key',
         'value',
+        'value_id',
         'type',
         'group',
         'updated_by',
@@ -46,6 +47,42 @@ class SiteSetting extends Model
             SettingType::Boolean => filter_var($setting->value, FILTER_VALIDATE_BOOLEAN),
             SettingType::Integer => (int) $setting->value,
             SettingType::Json => json_decode((string) $setting->value, true),
+            default => $setting->value,
+        };
+    }
+
+    public static function getLocalizedValue(string $key, mixed $default = null, ?string $locale = null): mixed
+    {
+        $setting = static::find($key);
+
+        if (! $setting) {
+            return $default;
+        }
+
+        $locale = $locale ?? app()->getLocale();
+
+        if ($setting->type === SettingType::Json) {
+            if ($locale === 'id' && is_string($setting->value_id) && trim($setting->value_id) !== '') {
+                $decodedId = json_decode($setting->value_id, true);
+                if (is_array($decodedId) && count($decodedId) > 0) {
+                    return $decodedId;
+                }
+            }
+
+            return json_decode((string) $setting->value, true);
+        }
+
+        if (in_array($setting->type, [SettingType::String, SettingType::Text], true)) {
+            if ($locale === 'id' && is_string($setting->value_id) && trim($setting->value_id) !== '') {
+                return $setting->value_id;
+            }
+
+            return $setting->value;
+        }
+
+        return match ($setting->type) {
+            SettingType::Boolean => filter_var($setting->value, FILTER_VALIDATE_BOOLEAN),
+            SettingType::Integer => (int) $setting->value,
             default => $setting->value,
         };
     }

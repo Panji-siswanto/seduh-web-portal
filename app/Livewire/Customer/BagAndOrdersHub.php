@@ -85,14 +85,14 @@ class BagAndOrdersHub extends Component
         ];
 
         $stages = [
-            ['key' => 'cart', 'label' => 'Cart', 'count' => $counts['cart']],
-            ['key' => 'all', 'label' => 'All Orders', 'count' => $counts['all']],
-            ['key' => 'pending_payment', 'label' => 'Pending Payment', 'count' => $counts['pending_payment']],
-            ['key' => 'paid', 'label' => 'Paid', 'count' => $counts['paid']],
-            ['key' => 'processing', 'label' => 'Preparing', 'count' => $counts['processing']],
-            ['key' => 'ready_shipped', 'label' => 'Ready / Shipped', 'count' => $counts['ready_shipped']],
-            ['key' => 'finished', 'label' => 'Finished', 'count' => $counts['finished']],
-            ['key' => 'cancelled', 'label' => 'Cancelled', 'count' => $counts['cancelled']],
+            ['key' => 'cart', 'label' => __('seduh.cart.stage_cart'), 'count' => $counts['cart']],
+            ['key' => 'all', 'label' => __('seduh.cart.stage_all'), 'count' => $counts['all']],
+            ['key' => 'pending_payment', 'label' => __('seduh.cart.stage_pending_payment'), 'count' => $counts['pending_payment']],
+            ['key' => 'paid', 'label' => __('seduh.cart.stage_paid'), 'count' => $counts['paid']],
+            ['key' => 'processing', 'label' => __('seduh.cart.stage_preparing'), 'count' => $counts['processing']],
+            ['key' => 'ready_shipped', 'label' => __('seduh.cart.stage_ready_shipped'), 'count' => $counts['ready_shipped']],
+            ['key' => 'finished', 'label' => __('seduh.cart.stage_finished'), 'count' => $counts['finished']],
+            ['key' => 'cancelled', 'label' => __('seduh.cart.stage_cancelled'), 'count' => $counts['cancelled']],
         ];
 
         return view('livewire.customer.bag-and-orders-hub', [

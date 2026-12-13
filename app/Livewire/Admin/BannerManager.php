@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Enums\BannerPlacement;
 use App\Models\Banner;
+use App\Services\TranslationHelperService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -20,7 +21,11 @@ class BannerManager extends Component
 
     public string $title = '';
 
+    public string $title_id = '';
+
     public string $subtitle = '';
+
+    public string $subtitle_id = '';
 
     public string $image_path = '';
 
@@ -41,6 +46,8 @@ class BannerManager extends Component
 
     public ?string $statusMessage = null;
 
+    public ?string $translationNotice = null;
+
     public function openCreateModal(): void
     {
         $this->resetForm();
@@ -57,7 +64,9 @@ class BannerManager extends Component
 
         $this->editingId = $banner->id;
         $this->title = $banner->title;
+        $this->title_id = (string) ($banner->title_id ?? '');
         $this->subtitle = (string) ($banner->subtitle ?? '');
+        $this->subtitle_id = (string) ($banner->subtitle_id ?? '');
         $this->image_path = $banner->image_path;
         $this->imageUpload = null;
         $this->link_url = (string) ($banner->link_url ?? '');
@@ -66,6 +75,7 @@ class BannerManager extends Component
         $this->starts_at = $banner->starts_at ? $banner->starts_at->format('Y-m-d\TH:i') : '';
         $this->ends_at = $banner->ends_at ? $banner->ends_at->format('Y-m-d\TH:i') : '';
         $this->is_active = $banner->is_active;
+        $this->translationNotice = null;
         $this->showModal = true;
     }
 
@@ -73,7 +83,34 @@ class BannerManager extends Component
     {
         $this->showModal = false;
         $this->imageUpload = null;
+        $this->translationNotice = null;
         $this->resetValidation();
+    }
+
+    public function autoFillIndonesian(TranslationHelperService $translator): void
+    {
+        $this->translationNotice = null;
+
+        $result = $translator->translateFields([
+            'title_id' => $this->title,
+            'subtitle_id' => $this->subtitle,
+        ]);
+
+        if ($result['filled'] === 0 && $result['failed'] === 0) {
+            $this->translationNotice = 'Enter the English Title or Subtitle first before clicking Auto-fill ID.';
+
+            return;
+        }
+
+        foreach ($result['translated'] as $field => $value) {
+            $this->{$field} = $value;
+        }
+
+        $this->translationNotice = $result['failed'] > 0
+            ? ($result['filled'] > 0
+                ? 'Partially filled Indonesian fields. Review before saving.'
+                : 'Translation helper is unreachable/offline. Enter Indonesian fields manually.')
+            : 'Pre-filled Indonesian fields (unsaved). Review and click Save to persist.';
     }
 
     public function save(): void
@@ -82,7 +119,9 @@ class BannerManager extends Component
 
         $validated = $this->validate([
             'title' => ['required', 'string', 'max:150'],
+            'title_id' => ['nullable', 'string', 'max:150'],
             'subtitle' => ['nullable', 'string', 'max:255'],
+            'subtitle_id' => ['nullable', 'string', 'max:255'],
             'imageUpload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'image_path' => [$this->imageUpload ? 'nullable' : 'required', 'string', 'max:255'],
             'link_url' => ['nullable', 'string', 'max:255'],
@@ -102,7 +141,9 @@ class BannerManager extends Component
 
         $payload = [
             'title' => $validated['title'],
+            'title_id' => trim((string) ($validated['title_id'] ?? '')) !== '' ? trim((string) $validated['title_id']) : null,
             'subtitle' => $validated['subtitle'] !== '' ? $validated['subtitle'] : null,
+            'subtitle_id' => trim((string) ($validated['subtitle_id'] ?? '')) !== '' ? trim((string) $validated['subtitle_id']) : null,
             'image_path' => $finalImagePath,
             'link_url' => $validated['link_url'] !== '' ? $validated['link_url'] : null,
             'placement' => $validated['placement'],
@@ -177,7 +218,9 @@ class BannerManager extends Component
         $this->resetValidation();
         $this->editingId = null;
         $this->title = '';
+        $this->title_id = '';
         $this->subtitle = '';
+        $this->subtitle_id = '';
         $this->image_path = '';
         $this->imageUpload = null;
         $this->link_url = '';
@@ -186,6 +229,7 @@ class BannerManager extends Component
         $this->starts_at = '';
         $this->ends_at = '';
         $this->is_active = true;
+        $this->translationNotice = null;
     }
 
     public function render()

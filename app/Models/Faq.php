@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLocalizedAttributes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,11 +11,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Faq extends Model
 {
     /** @use HasFactory<\Database\Factories\FaqFactory> */
-    use HasFactory;
+    use HasFactory, HasLocalizedAttributes;
     protected $fillable = [
         'faq_category_id',
         'question',
+        'question_id',
         'answer',
+        'answer_id',
         'sort_order',
         'is_published',
     ];

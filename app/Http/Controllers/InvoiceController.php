@@ -25,8 +25,8 @@ class InvoiceController extends Controller
 
         $hasSettings = Schema::hasTable('site_settings');
         $storeName = $hasSettings ? (string) SiteSetting::getValue('store.name', 'SEDUH') : 'SEDUH';
-        $storeTagline = $hasSettings ? (string) SiteSetting::getValue('store.tagline', 'Dissolvable Seaweed Coffee Milk') : 'Dissolvable Seaweed Coffee Milk';
-        $storeLocation = $hasSettings ? (string) SiteSetting::getValue('store.location', 'BINUS Kampus Anggrek, Jakarta Barat') : 'BINUS Kampus Anggrek, Jakarta Barat';
+        $storeTagline = $hasSettings ? (string) SiteSetting::getLocalizedValue('store.tagline', 'Dissolvable Seaweed Coffee Milk') : 'Dissolvable Seaweed Coffee Milk';
+        $storeLocation = $hasSettings ? (string) SiteSetting::getLocalizedValue('store.location', 'BINUS Kampus Anggrek, Jakarta Barat') : 'BINUS Kampus Anggrek, Jakarta Barat';
         $storeEmail = $hasSettings ? (string) SiteSetting::getValue('store.contact_email', 'hello@seduh.test') : 'hello@seduh.test';
 
         $logoPath = public_path('seduh-assets/seduh-logo.jpg');

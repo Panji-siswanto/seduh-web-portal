@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLocalizedAttributes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,15 +14,18 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Product extends Model
 {
     /** @use HasFactory<\Database\Factories\ProductFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasLocalizedAttributes, SoftDeletes;
 
     protected $fillable = [
         'category_id',
         'created_by',
         'name',
+        'name_id',
         'slug',
         'short_description',
+        'short_description_id',
         'description',
+        'description_id',
         'is_featured',
         'is_active',
     ];

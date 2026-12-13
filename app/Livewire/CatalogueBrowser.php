@@ -48,14 +48,17 @@ class CatalogueBrowser extends Component
             ->whereHas('products', fn ($q) => $q->sellable()->whereHas('variants', fn ($vq) => $vq->where('is_active', true)))
             ->orderBy('sort_order')
             ->orderBy('name')
-            ->pluck('name', 'slug')
+            ->get()
+            ->mapWithKeys(fn (Category $category): array => [
+                $category->slug => (string) $category->localized('name'),
+            ])
             ->all();
 
         if (count($categories) === 0) {
             return [];
         }
 
-        return ['all' => 'All Menu', ...$categories];
+        return ['all' => __('seduh.catalogue.all_menu'), ...$categories];
     }
 
     public function getProductsProperty(): array
@@ -109,8 +112,11 @@ class CatalogueBrowser extends Component
                 $term = '%'.$this->search.'%';
                 $query->where(function ($sub) use ($term) {
                     $sub->where('name', 'like', $term)
+                        ->orWhere('name_id', 'like', $term)
                         ->orWhere('short_description', 'like', $term)
-                        ->orWhere('description', 'like', $term);
+                        ->orWhere('short_description_id', 'like', $term)
+                        ->orWhere('description', 'like', $term)
+                        ->orWhere('description_id', 'like', $term);
                 });
             })
             ->orderByDesc('is_featured')
@@ -144,20 +150,28 @@ class CatalogueBrowser extends Component
             $cartIds = $cartMap[$product->id] ?? [];
             $otherCarts = count(array_diff($cartIds, $myCartId ? [(int) $myCartId] : []));
 
+            $categoryLabel = $product->category?->localized('name');
+            $shortDescription = $product->localized('short_description');
+            $fullDescription = $product->localized('description');
+
             return [
                 'id' => $product->id,
                 'slug' => $product->slug,
-                'name' => $product->name,
-                'subtitle' => $product->category?->name ?? 'Seduh Menu',
+                'name' => (string) $product->localized('name'),
+                'subtitle' => $categoryLabel ?? __('seduh.catalogue.default_subtitle'),
                 'category' => $product->category?->slug ?? 'all',
-                'category_label' => $product->category?->name ?? 'Menu',
+                'category_label' => $categoryLabel ?? __('seduh.catalogue.default_category_label'),
                 'price' => $minPrice,
                 'price_display' => 'Rp '.number_format($minPrice, 0, ',', '.'),
-                'unit' => count($variants) > 1 ? count($variants).' variants' : ($variants[0]['label'] ?? 'per item'),
+                'unit' => count($variants) > 1
+                    ? __('seduh.catalogue.variant_plural', ['count' => count($variants)])
+                    : ($variants[0]['label'] ?? __('seduh.catalogue.per_item')),
                 'image_url' => $imageUrl,
-                'badge' => $product->is_featured ? 'Featured' : ($totalAvailable <= 0 ? 'Sold Out' : 'Available'),
-                'notes' => $product->short_description ?? '',
-                'details' => $product->description ?? $product->short_description ?? '',
+                'badge' => $product->is_featured
+                    ? __('seduh.catalogue.featured')
+                    : ($totalAvailable <= 0 ? __('seduh.catalogue.sold_out') : __('seduh.catalogue.available')),
+                'notes' => $shortDescription ?? '',
+                'details' => $fullDescription ?? $shortDescription ?? '',
                 'total_available' => $totalAvailable,
                 'other_carts_count' => $otherCarts,
                 'variants' => $variants,
@@ -412,7 +426,7 @@ class CatalogueBrowser extends Component
         $rows = [];
         foreach ($cart->items as $item) {
             $rows[(string) $item->id] = [
-                'name' => $item->productVariant?->product?->name ?? 'Archived Product',
+                'name' => $item->productVariant?->product?->localized('name') ?? __('seduh.cart.archived_product'),
                 'prep' => $item->productVariant?->label ?? $item->productVariant?->sku ?? 'Variant',
                 'price' => $item->productVariant?->price ?? 0,
                 'qty' => $item->quantity,

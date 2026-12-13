@@ -70,10 +70,20 @@
                     @forelse ($vouchers as $voucher)
                         <tr wire:key="voucher-{{ $voucher->id }}" class="hover:bg-cream-100/70 transition">
                             <td class="px-5 py-4">
-                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-coffee-900 text-cream-50 font-mono text-xs font-bold tracking-wider">
-                                    {{ $voucher->code }}
-                                </span>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-lg bg-coffee-900 text-cream-50 font-mono text-xs font-bold tracking-wider">
+                                        {{ $voucher->code }}
+                                    </span>
+                                    @if (filled($voucher->name_id))
+                                        <span class="px-2 py-0.5 rounded-full bg-seaweed-100 text-seaweed-800 text-[10px] font-bold uppercase tracking-wider">
+                                            ID
+                                        </span>
+                                    @endif
+                                </div>
                                 <div class="font-semibold text-coffee-950 mt-1">{{ $voucher->name }}</div>
+                                @if (filled($voucher->name_id))
+                                    <div class="text-xs text-coffee-600 mt-0.5">ID: {{ $voucher->name_id }}</div>
+                                @endif
                             </td>
                             <td class="px-5 py-4 text-xs">
                                 <div class="font-bold text-coffee-950">
@@ -154,7 +164,7 @@
                     <button type="button" wire:click="closeModal" class="text-cream-200 hover:text-cream-50 text-sm font-bold">Close</button>
                 </div>
 
-                <form wire:submit="save" class="p-6 space-y-4">
+                <form wire:submit="save" class="p-6 space-y-4 overflow-y-auto max-h-[80vh]">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Voucher Code *</label>
@@ -162,9 +172,39 @@
                             @error('code') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Promo Name *</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Promo Name (EN) *</label>
                             <input type="text" wire:model="name" placeholder="BINUS Welcome 10% Off" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('name') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/60 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (ID)</p>
+                                <p class="text-[11px] text-coffee-600">Optional — falls back to English if blank. Edit anytime after auto-fill.</p>
+                            </div>
+                            <button type="button"
+                                    wire:click="autoFillIndonesian"
+                                    wire:loading.attr="disabled"
+                                    wire:target="autoFillIndonesian"
+                                    class="px-3 py-1.5 rounded-lg bg-coffee-900 text-cream-50 text-[11px] font-bold uppercase tracking-wider hover:bg-coffee-800 transition shrink-0">
+                                <span wire:loading.remove wire:target="autoFillIndonesian">Auto-fill ID</span>
+                                <span wire:loading wire:target="autoFillIndonesian">Translating...</span>
+                            </button>
+                        </div>
+
+                        @if ($translationNotice)
+                            <p class="text-[11px] font-medium text-coffee-800 bg-white border border-seaweed-200 rounded-lg px-3 py-1.5">{{ $translationNotice }}</p>
+                        @endif
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Promo Name (ID)</label>
+                            <input type="text"
+                                   wire:model="name_id"
+                                   placeholder="Nama promo dalam Bahasa Indonesia..."
+                                   class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            @error('name_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
 

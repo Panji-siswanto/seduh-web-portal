@@ -15,7 +15,7 @@
                 <div class="relative w-full md:w-72">
                     <input type="text"
                            wire:model.live.debounce.250ms="search"
-                           placeholder="Search Seduh pouches or cups..."
+                           placeholder="{{ __('seduh.catalogue.search_placeholder') }}"
                            class="w-full rounded-xl border-coffee-300 bg-cream-50 text-sm text-coffee-950 placeholder-coffee-400 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
             @endif
@@ -27,7 +27,7 @@
             <span>{{ session('bag_notice') }}</span>
             @if (\Illuminate\Support\Facades\Route::has('cart'))
                 <a href="{{ route('cart') }}" class="text-xs font-bold uppercase tracking-wider text-seaweed-800 underline">
-                    View Cart &rarr;
+                    {{ __('seduh.catalogue.view_cart') }} &rarr;
                 </a>
             @endif
         </div>
@@ -60,7 +60,10 @@
 
                         @if (($product['other_carts_count'] ?? 0) > 0)
                             <p class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1 inline-block mt-2">
-                                In {{ $product['other_carts_count'] }} other {{ $product['other_carts_count'] === 1 ? 'cart' : 'carts' }}
+                                {{ __('seduh.catalogue.in_other_carts', [
+                                    'count' => $product['other_carts_count'],
+                                    'unit' => $product['other_carts_count'] === 1 ? __('seduh.catalogue.cart_singular') : __('seduh.catalogue.cart_plural'),
+                                ]) }}
                             </p>
                         @endif
                     </div>
@@ -72,7 +75,7 @@
                                 <div class="text-[11px] text-coffee-500">{{ $product['unit'] }}</div>
                             </div>
                             <span class="text-[11px] font-bold {{ ($product['total_available'] ?? 0) > 0 ? 'text-seaweed-700' : 'text-red-700' }}">
-                                {{ ($product['total_available'] ?? 0) > 0 ? $product['total_available'].' in stock' : 'Out of stock' }}
+                                {{ ($product['total_available'] ?? 0) > 0 ? __('seduh.catalogue.in_stock_count', ['count' => $product['total_available']]) : __('seduh.catalogue.out_of_stock') }}
                             </span>
                         </div>
 
@@ -80,14 +83,14 @@
                             <button type="button"
                                     wire:click="inspectProduct('{{ $product['slug'] }}')"
                                     class="flex-1 px-3.5 py-2 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-                                @auth Quick Add @else View @endauth
+                                @auth {{ __('seduh.catalogue.quick_add') }} @else {{ __('seduh.catalogue.view') }} @endauth
                             </button>
 
                             @if (\Illuminate\Support\Facades\Route::has('catalogue.show'))
                                 @auth
                                     <a href="{{ route('catalogue.show', $product['slug']) }}"
                                        class="px-3.5 py-2 rounded-xl border border-coffee-300 bg-cream-100 text-coffee-900 text-xs font-bold uppercase tracking-wider hover:bg-cream-200 transition">
-                                        Details
+                                        {{ __('seduh.catalogue.details') }}
                                     </a>
                                 @endauth
                             @endif
@@ -97,7 +100,7 @@
             </article>
         @empty
             <div class="col-span-full rounded-3xl bg-cream-50 border border-coffee-200 p-10 text-center text-coffee-600">
-                No products published yet.
+                {{ __('seduh.catalogue.no_products') }}
             </div>
         @endforelse
     </div>
@@ -106,11 +109,11 @@
         <div class="rounded-3xl bg-coffee-900 text-cream-50 p-6 sm:p-8 shadow-lg space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-coffee-700 pb-4">
                 <div>
-                    <h3 class="font-serif text-2xl font-bold">Your Seduh Cart</h3>
-                    <p class="text-xs text-cream-200/75">Items in cart are not reserved until checkout.</p>
+                    <h3 class="font-serif text-2xl font-bold">{{ __('seduh.catalogue.mini_cart_title') }}</h3>
+                    <p class="text-xs text-cream-200/75">{{ __('seduh.catalogue.mini_cart_notice') }}</p>
                 </div>
                 <div class="text-right">
-                    <span class="text-xs uppercase tracking-wider text-seaweed-200 block">Estimated Subtotal</span>
+                    <span class="text-xs uppercase tracking-wider text-seaweed-200 block">{{ __('seduh.catalogue.estimated_subtotal') }}</span>
                     <span class="text-2xl font-bold">Rp {{ number_format($this->bagTotal, 0, ',', '.') }}</span>
                 </div>
             </div>
@@ -127,7 +130,7 @@
                             <button type="button"
                                     wire:click="removeFromBag('{{ $key }}')"
                                     class="text-xs text-red-300 hover:text-red-200 underline">
-                                Remove
+                                {{ __('seduh.catalogue.remove') }}
                             </button>
                         </div>
                     </div>
@@ -138,7 +141,7 @@
                 <div class="pt-2 flex justify-end">
                     <a href="{{ route('cart') }}"
                        class="px-5 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-                        Open Full Cart &amp; Checkout &rarr;
+                        {{ __('seduh.catalogue.open_full_cart') }} &rarr;
                     </a>
                 </div>
             @endif
@@ -151,7 +154,7 @@
                 <button type="button"
                         wire:click="closeModals"
                         class="absolute top-4 right-4 text-coffee-500 hover:text-coffee-900 p-1 text-sm font-bold"
-                        aria-label="Close">
+                        aria-label="{{ __('seduh.catalogue.close') }}">
                     X
                 </button>
 
@@ -162,20 +165,20 @@
                 </div>
 
                 <div>
-                    <h3 class="font-serif text-3xl font-bold text-coffee-950">Sign in to Continue</h3>
+                    <h3 class="font-serif text-3xl font-bold text-coffee-950">{{ __('seduh.catalogue.auth_modal_title') }}</h3>
                     <p class="text-sm text-coffee-600 mt-1.5 leading-relaxed">
-                        Create a free Seduh account or log in to inspect full product variants, select hot/iced preferences, and shop online.
+                        {{ __('seduh.catalogue.auth_modal_body') }}
                     </p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3 pt-2">
                     <a href="{{ route('login') }}"
                        class="text-center py-3 rounded-xl border border-coffee-300 bg-cream-100 text-coffee-900 text-xs font-bold uppercase tracking-wider hover:bg-cream-200 transition">
-                        Log In
+                        {{ __('seduh.catalogue.log_in') }}
                     </a>
                     <a href="{{ route('register') }}"
                        class="text-center py-3 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-                        Register Free
+                        {{ __('seduh.catalogue.register_free') }}
                     </a>
                 </div>
             </div>
@@ -188,8 +191,8 @@
                 <button type="button"
                         wire:click="closeModals"
                         class="absolute top-4 right-4 z-10 px-3 py-1 rounded-full bg-cream-50/90 text-coffee-900 text-xs font-bold shadow hover:bg-cream-200"
-                        aria-label="Close">
-                    Close
+                        aria-label="{{ __('seduh.catalogue.close') }}">
+                    {{ __('seduh.catalogue.close') }}
                 </button>
 
                 <div class="grid grid-cols-1 md:grid-cols-12">
@@ -213,7 +216,7 @@
                         @endif
 
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Choose Variant</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">{{ __('seduh.catalogue.choose_variant') }}</label>
                             <div class="space-y-2">
                                 @foreach ($selectedProduct['variants'] as $variant)
                                     <label class="flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 cursor-pointer text-xs {{ $selectedVariantId === $variant['id'] ? 'border-seaweed-600 bg-seaweed-50' : 'border-coffee-200 bg-white' }}">
@@ -227,7 +230,7 @@
                                         <span class="text-right">
                                             <span class="font-bold text-coffee-950 block">{{ $variant['price_display'] }}</span>
                                             <span class="{{ $variant['available'] > 0 ? 'text-seaweed-700' : 'text-red-600' }}">
-                                                {{ $variant['available'] > 0 ? $variant['available'].' left' : 'Out of stock' }}
+                                                {{ $variant['available'] > 0 ? __('seduh.catalogue.left_count', ['count' => $variant['available']]) : __('seduh.catalogue.out_of_stock') }}
                                             </span>
                                         </span>
                                     </label>
@@ -248,7 +251,7 @@
                                     </div>
                                     @if ($activeQuickVariant)
                                         <p class="text-[11px] text-coffee-600 mt-1">
-                                            Stock: <strong class="{{ $activeQuickVariant['available'] > 0 ? 'text-seaweed-700' : 'text-red-700' }}">{{ $activeQuickVariant['available'] }}</strong> available
+                                            {{ __('seduh.catalogue.stock_label') }} <strong class="{{ $activeQuickVariant['available'] > 0 ? 'text-seaweed-700' : 'text-red-700' }}">{{ $activeQuickVariant['available'] }}</strong> {{ __('seduh.catalogue.available_word') }}
                                         </p>
                                     @endif
                                 </div>
@@ -257,7 +260,7 @@
                                         wire:click="addToBag"
                                         @disabled(($activeQuickVariant['available'] ?? 0) <= 0)
                                         class="px-5 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 disabled:opacity-50 transition">
-                                    Add to Cart
+                                    {{ __('seduh.catalogue.add_to_cart') }}
                                 </button>
                             </div>
 
@@ -271,7 +274,7 @@
                         @if (\Illuminate\Support\Facades\Route::has('catalogue.show'))
                             <div class="pt-1 text-right">
                                 <a href="{{ route('catalogue.show', $selectedProduct['slug']) }}" class="text-xs font-bold text-seaweed-700 hover:underline">
-                                    View Full Details &amp; Reviews &rarr;
+                                    {{ __('seduh.catalogue.view_full_details') }} &rarr;
                                 </a>
                             </div>
                         @endif

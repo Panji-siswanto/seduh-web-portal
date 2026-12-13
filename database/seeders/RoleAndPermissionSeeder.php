@@ -13,6 +13,8 @@ class RoleAndPermissionSeeder extends Seeder
         'manage-cms',
         'manage-catalogue',
         'manage-users-roles',
+        'manage-vouchers',
+        'moderate-reviews',
     ];
 
     public const OPERATIONS_PERMISSIONS = [
@@ -21,9 +23,7 @@ class RoleAndPermissionSeeder extends Seeder
         'manage-orders',
         'manage-shipments',
         'view-sales-reports',
-        'manage-vouchers',
         'manage-contact-inbox',
-        'moderate-reviews',
     ];
 
     /**

@@ -81,7 +81,9 @@ class PublicOrderTracker extends Component
     private function buildSteps(Order $order): array
     {
         $isPickup = $order->fulfillment_method === FulfillmentMethod::Pickup;
-        $finalLabel = $isPickup ? 'Ready for Pickup' : 'Shipped';
+        $finalLabel = $isPickup
+            ? OrderStatus::ReadyForPickup->label()
+            : OrderStatus::Shipped->label();
 
         $stageOrder = [
             OrderStatus::PendingPayment->value => 0,
@@ -95,11 +97,11 @@ class PublicOrderTracker extends Component
         $currentIndex = $stageOrder[$order->status->value] ?? -1;
 
         $labels = [
-            0 => 'Pending Payment',
-            1 => 'Paid',
-            2 => 'Preparing',
+            0 => OrderStatus::PendingPayment->label(),
+            1 => OrderStatus::Paid->label(),
+            2 => __('seduh.cart.stage_preparing'),
             3 => $finalLabel,
-            4 => 'Finished',
+            4 => OrderStatus::Finished->label(),
         ];
 
         $steps = [];

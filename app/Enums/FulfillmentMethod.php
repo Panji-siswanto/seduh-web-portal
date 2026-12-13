@@ -9,9 +9,6 @@ enum FulfillmentMethod: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Pickup => 'Campus Pickup',
-            self::Delivery => 'Courier Delivery',
-        };
+        return __('seduh.enums.fulfillment_method.'.$this->value);
     }
 }

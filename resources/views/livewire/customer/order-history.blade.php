@@ -82,7 +82,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
             <select wire:model.live="statusFilter"
                     class="rounded-xl border-coffee-300 bg-cream-50 text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500">
-                <option value="all">All Order Statuses</option>
+                <option value="all">{{ __('seduh.orders.all_statuses') }}</option>
                 @foreach ($statuses as $status)
                     <option value="{{ $status->value }}">{{ $status->label() }}</option>
                 @endforeach
@@ -90,7 +90,7 @@
 
             <a href="{{ route('catalogue') }}"
                class="px-5 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-                + New Order
+                {{ __('seduh.orders.new_order') }}
             </a>
         </div>
     @endif
@@ -118,7 +118,7 @@
                         <p class="text-xs text-coffee-600">
                             {{ $order->placed_at?->format('d M Y, H:i') }} &middot;
                             {{ $order->fulfillment_method->label() }} &middot;
-                            {{ $order->items_count }} item(s)
+                            {{ __('seduh.orders.items_count', ['count' => $order->items_count]) }}
                         </p>
                         @if ($order->status->value === 'pending_payment' && $order->expires_at)
                             <p class="text-[11px] font-semibold text-amber-800"
@@ -155,19 +155,19 @@
                                     wire:click="startPayment({{ $order->id }})"
                                     wire:loading.attr="disabled"
                                     class="px-4 py-2 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition whitespace-nowrap">
-                                {{ $order->latestPayment?->isOngoing() ? 'Continue Payment' : 'Pay Now' }}
+                                {{ $order->latestPayment?->isOngoing() ? __('seduh.orders.continue_payment') : __('seduh.orders.pay_now') }}
                             </button>
                         @endif
                         <button type="button"
                                 wire:click="selectOrder({{ $order->id }})"
                                 class="px-4 py-2 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition">
-                            Track
+                            {{ __('seduh.orders.track') }}
                         </button>
                     </div>
                 </div>
             @empty
                 <div class="rounded-3xl bg-cream-50 border border-coffee-200 p-12 text-center text-coffee-600 shadow-sm">
-                    {{ $statusFilter === 'all' ? 'You have not placed any Seduh orders yet.' : 'No orders found in this stage.' }}
+                    {{ $statusFilter === 'all' ? __('seduh.orders.empty_all') : __('seduh.orders.empty_stage') }}
                 </div>
             @endforelse
 
@@ -188,10 +188,10 @@
                     <div class="flex items-center gap-3">
                         <a href="{{ route('orders.invoice', $selectedOrder->order_number) }}"
                            class="px-3 py-1.5 rounded-lg bg-seaweed-600 text-cream-50 text-[11px] font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-                            Download Invoice (PDF)
+                            {{ __('seduh.orders.download_invoice') }}
                         </a>
                         <button type="button" wire:click="closeDetail" class="text-xs font-bold text-cream-200 hover:text-cream-50">
-                            Close
+                            {{ __('seduh.catalogue.close') }}
                         </button>
                     </div>
                 </div>
@@ -203,12 +203,12 @@
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <p class="text-xs font-bold uppercase tracking-wider text-amber-900">
-                                        Payment Required
+                                        {{ __('seduh.orders.payment_required') }}
                                         @if (! $midtransIsProduction)
-                                            <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-200/80 text-[10px]">Sandbox</span>
+                                            <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-200/80 text-[10px]">{{ __('seduh.orders.sandbox') }}</span>
                                         @endif
                                         @if ($isPaymentOngoing)
-                                            <span class="ml-1 px-2 py-0.5 rounded-full bg-seaweed-100 text-seaweed-800 text-[10px]">Ongoing &middot; {{ $selectedOrder->latestPayment->paymentTypeLabel() }}</span>
+                                            <span class="ml-1 px-2 py-0.5 rounded-full bg-seaweed-100 text-seaweed-800 text-[10px]">{{ __('seduh.orders.ongoing') }} &middot; {{ $selectedOrder->latestPayment->paymentTypeLabel() }}</span>
                                         @endif
                                     </p>
                                     @if ($selectedOrder->expires_at)
@@ -253,28 +253,28 @@
                                                 wire:click="startPayment({{ $selectedOrder->id }})"
                                                 wire:loading.attr="disabled"
                                                 class="px-4 py-2 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-                                            Continue Payment
+                                            {{ __('seduh.orders.continue_payment') }}
                                         </button>
 
                                         <button type="button"
                                                 wire:click="startPayment({{ $selectedOrder->id }}, true)"
                                                 wire:loading.attr="disabled"
                                                 class="px-3.5 py-2 rounded-xl border border-coffee-300 bg-white text-xs font-bold text-coffee-800 hover:bg-cream-100 transition">
-                                            Restart Payment
+                                            {{ __('seduh.orders.restart_payment') }}
                                         </button>
 
                                         <button type="button"
                                                 wire:click="checkPaymentStatus({{ $selectedOrder->id }})"
                                                 wire:loading.attr="disabled"
                                                 class="px-3.5 py-2 rounded-xl border border-coffee-300 bg-white text-xs font-bold text-coffee-800 hover:bg-cream-100 transition">
-                                            Check Status
+                                            {{ __('seduh.orders.check_status') }}
                                         </button>
                                     @else
                                         <button type="button"
                                                 wire:click="startPayment({{ $selectedOrder->id }})"
                                                 wire:loading.attr="disabled"
                                                 class="px-4 py-2 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-                                            Pay Now
+                                            {{ __('seduh.orders.pay_now') }}
                                         </button>
 
                                         @if ($selectedOrder->latestPayment)
@@ -282,7 +282,7 @@
                                                     wire:click="checkPaymentStatus({{ $selectedOrder->id }})"
                                                     wire:loading.attr="disabled"
                                                     class="px-3.5 py-2 rounded-xl border border-coffee-300 bg-white text-xs font-bold text-coffee-800 hover:bg-cream-100 transition">
-                                                Check Status
+                                                {{ __('seduh.orders.check_status') }}
                                             </button>
                                         @endif
                                     @endif
@@ -297,39 +297,39 @@
                                 @if ($canUseDevSimulator)
                                     <div class="pt-3 border-t border-amber-300/70 flex flex-wrap items-center justify-between gap-2">
                                         <span class="text-[11px] font-semibold text-amber-900">
-                                            Local Dev Sandbox Simulator (disabled in production):
+                                            {{ __('seduh.orders.dev_simulator_label') }}
                                         </span>
                                         <div class="flex flex-wrap gap-2">
                                             <button type="button"
                                                     wire:click="simulateSandboxPayment({{ $selectedOrder->id }}, 'settlement')"
                                                     class="px-3 py-1.5 rounded-lg bg-coffee-900 text-cream-50 text-[11px] font-bold hover:bg-coffee-800 transition">
-                                                Simulate Paid (QRIS)
+                                                {{ __('seduh.orders.simulate_paid') }}
                                             </button>
                                             <button type="button"
                                                     wire:click="simulateSandboxPayment({{ $selectedOrder->id }}, 'expire')"
                                                     class="px-3 py-1.5 rounded-lg border border-red-300 bg-white text-red-700 text-[11px] font-bold hover:bg-red-50 transition">
-                                                Simulate Expired
+                                                {{ __('seduh.orders.simulate_expired') }}
                                             </button>
                                         </div>
                                     </div>
                                 @endif
                             @else
                                 <p class="text-xs font-semibold text-red-700">
-                                    This order's 30-minute payment window has expired. Please place a new order from the catalogue.
+                                    {{ __('seduh.orders.payment_expired_notice') }}
                                 </p>
                             @endif
                         </div>
                     @elseif ($selectedOrder->latestPayment && $selectedOrder->latestPayment->transaction_status->isPaid($selectedOrder->latestPayment->fraud_status))
                         <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/70 p-4 text-xs flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <p class="font-bold uppercase tracking-wider text-seaweed-800">Payment Verified</p>
+                                <p class="font-bold uppercase tracking-wider text-seaweed-800">{{ __('seduh.orders.payment_verified') }}</p>
                                 <p class="font-semibold text-coffee-950 mt-0.5">
                                     {{ $selectedOrder->latestPayment->paymentTypeLabel() }}
                                     &middot;
                                     <span class="font-mono">{{ $selectedOrder->latestPayment->midtrans_order_id }}</span>
                                 </p>
                                 @if ($selectedOrder->latestPayment->paid_at)
-                                    <p class="text-coffee-600 mt-0.5">Settled {{ $selectedOrder->latestPayment->paid_at->format('d M Y, H:i') }}</p>
+                                    <p class="text-coffee-600 mt-0.5">{{ __('seduh.orders.settled') }} {{ $selectedOrder->latestPayment->paid_at->format('d M Y, H:i') }}</p>
                                 @endif
                             </div>
                             <span class="px-2.5 py-1 rounded-full bg-seaweed-100 text-seaweed-800 font-bold uppercase text-[11px]">
@@ -341,14 +341,14 @@
                     @if ($selectedOrder->pickupPoint)
                         <div class="rounded-2xl bg-cream-100 border border-coffee-200 p-4 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div>
-                                <p class="font-bold uppercase text-coffee-600">Campus Pick-Up Booth</p>
+                                <p class="font-bold uppercase text-coffee-600">{{ __('seduh.enums.fulfillment_method.pickup') }}</p>
                                 <p class="font-semibold text-coffee-950 mt-0.5">{{ $selectedOrder->pickupPoint->name }}</p>
                                 @if ($selectedOrder->pickupPoint->location_detail)
                                     <p class="text-coffee-600">{{ $selectedOrder->pickupPoint->location_detail }}</p>
                                 @endif
                                 @if ($selectedOrder->pickup_scheduled_at)
                                     <p class="text-seaweed-800 font-semibold mt-1">
-                                        Scheduled Pickup: {{ $selectedOrder->pickup_scheduled_at->format('d M Y, H:i') }}
+                                        {{ __('seduh.orders.scheduled_pickup') }}: {{ $selectedOrder->pickup_scheduled_at->format('d M Y, H:i') }}
                                     </p>
                                 @endif
                             </div>
@@ -359,27 +359,27 @@
                                          alt="Pickup Verification QR"
                                          class="w-16 h-16 rounded border border-coffee-200" />
                                     <div>
-                                        <p class="text-[10px] font-bold uppercase tracking-wider text-seaweed-800">Pickup QR Code</p>
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-seaweed-800">{{ __('seduh.orders.pickup_qr_title') }}</p>
                                         <p class="font-mono text-[11px] font-bold text-coffee-950 mt-0.5">{{ $selectedOrder->order_number }}</p>
-                                        <p class="text-[10px] text-coffee-600">Show at booth on pickup</p>
+                                        <p class="text-[10px] text-coffee-600">{{ __('seduh.orders.pickup_qr_hint') }}</p>
                                     </div>
                                 </div>
                             @endif
                         </div>
                     @elseif ($selectedOrder->shipment)
                         <div class="rounded-2xl bg-cream-100 border border-coffee-200 p-4 text-xs space-y-1">
-                            <p class="font-bold uppercase text-coffee-600">Courier Delivery</p>
+                            <p class="font-bold uppercase text-coffee-600">{{ __('seduh.enums.fulfillment_method.delivery') }}</p>
                             <p class="font-semibold text-coffee-950">{{ $selectedOrder->shipment->recipient_name }} ({{ $selectedOrder->shipment->recipient_phone }})</p>
                             <p class="text-coffee-600">{{ $selectedOrder->shipment->full_address }}</p>
                             <p class="font-mono text-coffee-800">
                                 {{ $selectedOrder->shipment->courier }} {{ $selectedOrder->shipment->service ? '('.$selectedOrder->shipment->service.')' : '' }}
-                                &middot; Resi: {{ $selectedOrder->shipment->tracking_number ?: 'Pending dispatch' }}
+                                &middot; Resi: {{ $selectedOrder->shipment->tracking_number ?: __('seduh.orders.pending_dispatch') }}
                             </p>
                         </div>
                     @endif
 
                     <div class="space-y-2">
-                        <p class="text-xs font-bold uppercase tracking-wider text-coffee-600">Ordered Items</p>
+                        <p class="text-xs font-bold uppercase tracking-wider text-coffee-600">{{ __('seduh.orders.ordered_items') }}</p>
                         <div class="divide-y divide-coffee-200/70 rounded-2xl border border-coffee-200 bg-white">
                             @foreach ($selectedOrder->items as $item)
                                 <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -396,13 +396,13 @@
                                         @if ($selectedOrder->status->value === 'finished')
                                             @if ($item->review)
                                                 <span class="px-2.5 py-1 rounded-full bg-seaweed-100 text-seaweed-800 text-[11px] font-bold">
-                                                    Reviewed ({{ $item->review->rating }}/5)
+                                                    {{ __('seduh.orders.reviewed', ['rating' => $item->review->rating]) }}
                                                 </span>
                                             @else
                                                 <button type="button"
                                                         wire:click="openReviewModal({{ $item->id }})"
                                                         class="px-3 py-1 rounded-lg bg-seaweed-600 text-cream-50 text-[11px] font-bold hover:bg-seaweed-700 transition">
-                                                    Write Review
+                                                    {{ __('seduh.orders.write_review') }}
                                                 </button>
                                             @endif
                                         @endif
@@ -412,37 +412,37 @@
                         </div>
 
                         <div class="pt-1 text-xs space-y-1 text-right">
-                            <p class="text-coffee-600">Subtotal: Rp {{ number_format($selectedOrder->subtotal, 0, ',', '.') }}</p>
+                            <p class="text-coffee-600">{{ __('seduh.cart.subtotal') }}: Rp {{ number_format($selectedOrder->subtotal, 0, ',', '.') }}</p>
                             @if ($selectedOrder->discount_total > 0)
-                                <p class="text-seaweed-700">Discount: -Rp {{ number_format($selectedOrder->discount_total, 0, ',', '.') }}</p>
+                                <p class="text-seaweed-700">{{ __('seduh.orders.discount') }}: -Rp {{ number_format($selectedOrder->discount_total, 0, ',', '.') }}</p>
                             @endif
                             @if ($selectedOrder->shipment && $selectedOrder->shipment->shipping_cost > 0)
-                                <p class="text-coffee-600">Shipping: Rp {{ number_format($selectedOrder->shipment->shipping_cost, 0, ',', '.') }}</p>
+                                <p class="text-coffee-600">{{ __('seduh.checkout.shipping') }}: Rp {{ number_format($selectedOrder->shipment->shipping_cost, 0, ',', '.') }}</p>
                             @endif
-                            <p class="text-sm font-bold text-coffee-950">Grand Total: Rp {{ number_format($selectedOrder->grand_total, 0, ',', '.') }}</p>
+                            <p class="text-sm font-bold text-coffee-950">{{ __('seduh.checkout.grand_total') }}: Rp {{ number_format($selectedOrder->grand_total, 0, ',', '.') }}</p>
                         </div>
                     </div>
 
                     @if ($selectedOrder->status->value === 'pending_payment')
                         <div class="pt-3 border-t border-coffee-200 flex items-center justify-between gap-3">
-                            <p class="text-xs text-coffee-600">Changed your mind before paying?</p>
+                            <p class="text-xs text-coffee-600">{{ __('seduh.orders.changed_mind') }}</p>
                             <button type="button"
                                     wire:click="cancelUnpaidOrder({{ $selectedOrder->id }})"
-                                    wire:confirm="Cancel order {{ $selectedOrder->order_number }}?"
+                                    wire:confirm="{{ __('seduh.orders.cancel_confirm', ['number' => $selectedOrder->order_number]) }}"
                                     class="px-4 py-2 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition">
-                                Cancel Order
+                                {{ __('seduh.orders.cancel_order') }}
                             </button>
                         </div>
                     @endif
 
                     <div class="pt-4 border-t border-coffee-200 space-y-2">
-                        <p class="text-xs font-bold uppercase tracking-wider text-coffee-600">Tracking Timeline</p>
+                        <p class="text-xs font-bold uppercase tracking-wider text-coffee-600">{{ __('seduh.orders.tracking_timeline') }}</p>
                         <div class="space-y-2 text-xs">
                             @forelse ($selectedOrder->statusHistories as $history)
                                 <div class="rounded-xl bg-cream-100 border border-coffee-200/80 px-3.5 py-2.5">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="font-bold text-coffee-950">
-                                            {{ $history->from_status?->label() ?? 'Order Created' }} &rarr; {{ $history->to_status->label() }}
+                                            {{ $history->from_status?->label() ?? __('seduh.orders.order_created') }} &rarr; {{ $history->to_status->label() }}
                                         </span>
                                         <span class="text-coffee-500">{{ $history->created_at?->format('d M, H:i') }}</span>
                                     </div>
@@ -451,7 +451,7 @@
                                     @endif
                                 </div>
                             @empty
-                                <p class="text-coffee-500">Order placed — waiting for next update.</p>
+                                <p class="text-coffee-500">{{ __('seduh.orders.timeline_empty') }}</p>
                             @endforelse
                         </div>
                     </div>
@@ -464,9 +464,9 @@
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-coffee-950/60 backdrop-blur-sm p-4">
             <div class="w-full max-w-md rounded-3xl bg-cream-50 border border-coffee-200 shadow-2xl overflow-hidden">
                 <div class="px-6 py-4 bg-coffee-900 text-cream-50 flex items-center justify-between">
-                    <h3 class="font-serif text-2xl font-bold">Write Verified Review</h3>
+                    <h3 class="font-serif text-2xl font-bold">{{ __('seduh.orders.review_modal_title') }}</h3>
                     <button type="button" wire:click="closeReviewModal" class="text-cream-200 hover:text-cream-50 text-sm font-bold">
-                        Close
+                        {{ __('seduh.catalogue.close') }}
                     </button>
                 </div>
 
@@ -474,23 +474,23 @@
                     <p class="text-xs font-semibold text-coffee-700">{{ $reviewItemLabel }}</p>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Rating (1-5) *</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('seduh.orders.rating_label') }}</label>
                         <select wire:model="reviewRating"
                                 class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500">
-                            <option value="5">5 - Excellent</option>
-                            <option value="4">4 - Great</option>
-                            <option value="3">3 - Good</option>
-                            <option value="2">2 - Fair</option>
-                            <option value="1">1 - Needs Improvement</option>
+                            <option value="5">{{ __('seduh.orders.rating_5') }}</option>
+                            <option value="4">{{ __('seduh.orders.rating_4') }}</option>
+                            <option value="3">{{ __('seduh.orders.rating_3') }}</option>
+                            <option value="2">{{ __('seduh.orders.rating_2') }}</option>
+                            <option value="1">{{ __('seduh.orders.rating_1') }}</option>
                         </select>
                         @error('reviewRating') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Your Review *</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('seduh.orders.your_review_label') }}</label>
                         <textarea rows="3"
                                   wire:model="reviewComment"
-                                  placeholder="Share how the edible seaweed pouch dissolved and tasted..."
+                                  placeholder="{{ __('seduh.orders.your_review_placeholder') }}"
                                   class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
                         @error('reviewComment') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
@@ -499,11 +499,11 @@
                         <button type="button"
                                 wire:click="closeReviewModal"
                                 class="px-4 py-2 rounded-xl border border-coffee-300 bg-cream-100 text-xs font-bold uppercase tracking-wider text-coffee-900 hover:bg-cream-200 transition">
-                            Cancel
+                            {{ __('seduh.orders.cancel') }}
                         </button>
                         <button type="submit"
                                 class="px-5 py-2 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-                            Submit Review
+                            {{ __('seduh.orders.submit_review') }}
                         </button>
                     </div>
                 </form>
@@ -517,8 +517,8 @@
         <div class="w-full max-w-2xl rounded-3xl bg-cream-50 border border-coffee-200 shadow-2xl overflow-hidden flex flex-col">
             <div class="px-6 py-4 bg-coffee-900 text-cream-50 flex items-center justify-between gap-4">
                 <div>
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-seaweed-200">Midtrans Secure Checkout</p>
-                    <h3 class="font-serif text-2xl font-bold">Complete Payment</h3>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-seaweed-200">{{ __('seduh.orders.snap_eyebrow') }}</p>
+                    <h3 class="font-serif text-2xl font-bold">{{ __('seduh.orders.snap_title') }}</h3>
                 </div>
                 <div class="flex items-center gap-4">
                     <template x-if="snapRedirectUrl">
@@ -526,13 +526,13 @@
                            target="_blank"
                            rel="noopener"
                            class="text-xs font-bold text-seaweed-200 hover:text-cream-50 underline">
-                            Open Full Page &nearr;
+                            {{ __('seduh.orders.open_full_page') }} &nearr;
                         </a>
                     </template>
                     <button type="button"
                             @click="closeSnapModal(true)"
                             class="text-xs font-bold text-cream-200 hover:text-cream-50">
-                        Close
+                        {{ __('seduh.catalogue.close') }}
                     </button>
                 </div>
             </div>

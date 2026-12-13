@@ -15,15 +15,6 @@ enum OrderStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::PendingPayment => 'Pending Payment',
-            self::Paid => 'Paid',
-            self::Processing => 'Processing',
-            self::ReadyForPickup => 'Ready for Pickup',
-            self::Shipped => 'Shipped',
-            self::Finished => 'Finished',
-            self::Cancelled => 'Cancelled',
-            self::Expired => 'Expired',
-        };
+        return __('seduh.enums.order_status.'.$this->value);
     }
 }

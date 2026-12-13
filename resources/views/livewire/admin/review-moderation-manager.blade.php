@@ -94,13 +94,21 @@
                                             Booth Testimonial
                                         </span>
                                     @endif
+                                    @if (filled($review->comment_id) || filled($review->reviewer_role_id))
+                                        <span class="px-2 py-0.5 rounded-full bg-seaweed-100 text-seaweed-800 text-[10px] font-bold uppercase tracking-wider">
+                                            ID
+                                        </span>
+                                    @endif
                                 </div>
                                 <div class="text-xs text-coffee-600 mt-0.5">{{ $review->display_product_name }}</div>
                                 <div class="text-[11px] text-coffee-500">
                                     @if ($review->is_verified_purchase)
                                         <span class="font-mono">{{ $review->orderItem?->order?->order_number }}</span>
                                     @else
-                                        {{ $review->display_subtitle }}
+                                        {{ $review->reviewer_role ?: 'Booth Testimonial' }}
+                                        @if (filled($review->reviewer_role_id))
+                                            <span class="text-seaweed-700">&middot; ID: {{ $review->reviewer_role_id }}</span>
+                                        @endif
                                     @endif
                                 </div>
                             </td>
@@ -110,7 +118,12 @@
                                 </span>
                             </td>
                             <td class="px-5 py-4 text-xs text-coffee-700 max-w-md leading-relaxed">
-                                {{ $review->comment ?: 'No written comment.' }}
+                                <div>{{ $review->comment ?: 'No written comment.' }}</div>
+                                @if (filled($review->comment_id))
+                                    <div class="mt-1 text-[11px] text-coffee-600 italic">
+                                        ID: {{ \Illuminate\Support\Str::limit($review->comment_id, 120) }}
+                                    </div>
+                                @endif
                             </td>
                             <td class="px-5 py-4 text-center">
                                 <button type="button"
@@ -132,6 +145,12 @@
                                             wire:click="openEditModal({{ $review->id }})"
                                             class="px-3 py-1.5 rounded-lg border border-coffee-200 bg-cream-100 text-xs font-semibold text-coffee-900 hover:bg-cream-200 transition">
                                         Edit
+                                    </button>
+                                @else
+                                    <button type="button"
+                                            wire:click="openTranslationModal({{ $review->id }})"
+                                            class="px-3 py-1.5 rounded-lg border border-seaweed-200 bg-seaweed-50 text-xs font-semibold text-seaweed-800 hover:bg-seaweed-100 transition">
+                                        Translate ID
                                     </button>
                                 @endif
                                 <button type="button"
@@ -172,7 +191,7 @@
                     <button type="button" wire:click="closeModal" class="text-cream-200 hover:text-cream-50 text-sm font-bold">Close</button>
                 </div>
 
-                <form wire:submit="save" class="p-6 space-y-4">
+                <form wire:submit="save" class="p-6 space-y-4 overflow-y-auto max-h-[80vh]">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Reviewer Name *</label>
@@ -180,7 +199,7 @@
                             @error('reviewer_name') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Role / Context</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Role / Context (EN)</label>
                             <input type="text" wire:model="reviewer_role" placeholder="BINUS Anggrek Student" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('reviewer_role') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -209,9 +228,48 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Review Comment *</label>
-                        <textarea rows="4" wire:model="comment" placeholder="What did the customer love at the BINUS Anggrek West Lobby booth?" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Review Comment (EN) *</label>
+                        <textarea rows="3" wire:model="comment" placeholder="What did the customer love at the BINUS Anggrek West Lobby booth?" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
                         @error('comment') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/60 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (ID)</p>
+                                <p class="text-[11px] text-coffee-600">Optional — falls back to English if blank. Edit anytime after auto-fill.</p>
+                            </div>
+                            <button type="button"
+                                    wire:click="autoFillIndonesian"
+                                    wire:loading.attr="disabled"
+                                    wire:target="autoFillIndonesian"
+                                    class="px-3 py-1.5 rounded-lg bg-coffee-900 text-cream-50 text-[11px] font-bold uppercase tracking-wider hover:bg-coffee-800 transition shrink-0">
+                                <span wire:loading.remove wire:target="autoFillIndonesian">Auto-fill ID</span>
+                                <span wire:loading wire:target="autoFillIndonesian">Translating...</span>
+                            </button>
+                        </div>
+
+                        @if ($translationNotice)
+                            <p class="text-[11px] font-medium text-coffee-800 bg-white border border-seaweed-200 rounded-lg px-3 py-1.5">{{ $translationNotice }}</p>
+                        @endif
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Role / Context (ID)</label>
+                            <input type="text"
+                                   wire:model="reviewer_role_id"
+                                   placeholder="Mahasiswa BINUS Anggrek..."
+                                   class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            @error('reviewer_role_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Review Comment (ID)</label>
+                            <textarea rows="3"
+                                      wire:model="comment_id"
+                                      placeholder="Testimoni dalam Bahasa Indonesia..."
+                                      class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
+                            @error('comment_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-6">
@@ -229,6 +287,65 @@
                         <button type="button" wire:click="closeModal" class="px-4 py-2.5 rounded-xl border border-coffee-200 bg-cream-100 text-xs font-bold uppercase tracking-wider text-coffee-800 hover:bg-cream-200 transition">Cancel</button>
                         <button type="submit" class="px-5 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
                             {{ $editingId ? 'Save Testimonial' : 'Add Testimonial' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    {{-- Dedicated Verified Review Translation (ID) Modal --}}
+    @if ($showTranslationModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60 backdrop-blur-sm overflow-y-auto">
+            <div class="w-full max-w-lg rounded-3xl bg-cream-50 border border-coffee-200 shadow-2xl overflow-hidden my-8">
+                <div class="px-6 py-5 bg-coffee-900 text-cream-50 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-seaweed-200">Verified Review Translation</p>
+                        <h3 class="font-serif text-2xl font-bold">Translate Comment (ID)</h3>
+                    </div>
+                    <button type="button" wire:click="closeTranslationModal" class="text-cream-200 hover:text-cream-50 text-sm font-bold">Close</button>
+                </div>
+
+                <form wire:submit="saveTranslation" class="p-6 space-y-4">
+                    <div class="rounded-2xl border border-coffee-200 bg-white p-4 space-y-1">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-coffee-500">Original Customer Review (Read-Only)</p>
+                        <p class="text-sm text-coffee-900 leading-relaxed">{{ $translatingSourceComment ?: 'No written comment.' }}</p>
+                    </div>
+
+                    <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/60 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (ID)</p>
+                                <p class="text-[11px] text-coffee-600">Only the Indonesian translation is saved; original rating &amp; review stay untouched.</p>
+                            </div>
+                            <button type="button"
+                                    wire:click="autoFillTranslationModal"
+                                    wire:loading.attr="disabled"
+                                    wire:target="autoFillTranslationModal"
+                                    class="px-3 py-1.5 rounded-lg bg-coffee-900 text-cream-50 text-[11px] font-bold uppercase tracking-wider hover:bg-coffee-800 transition shrink-0">
+                                <span wire:loading.remove wire:target="autoFillTranslationModal">Auto-fill ID</span>
+                                <span wire:loading wire:target="autoFillTranslationModal">Translating...</span>
+                            </button>
+                        </div>
+
+                        @if ($translationModalNotice)
+                            <p class="text-[11px] font-medium text-coffee-800 bg-white border border-seaweed-200 rounded-lg px-3 py-1.5">{{ $translationModalNotice }}</p>
+                        @endif
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Comment (ID)</label>
+                            <textarea rows="3"
+                                      wire:model="translatingCommentId"
+                                      placeholder="Terjemahan ulasan dalam Bahasa Indonesia..."
+                                      class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
+                            @error('translatingCommentId') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-coffee-200 flex items-center justify-end gap-3">
+                        <button type="button" wire:click="closeTranslationModal" class="px-4 py-2.5 rounded-xl border border-coffee-200 bg-cream-100 text-xs font-bold uppercase tracking-wider text-coffee-800 hover:bg-cream-200 transition">Cancel</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
+                            Save Translation
                         </button>
                     </div>
                 </form>

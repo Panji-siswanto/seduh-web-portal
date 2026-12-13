@@ -109,50 +109,24 @@
             </section>
         @endcanany
 
-        {{-- Operations Customer & Promo Cards (Visible to Manager & Admin) --}}
-        @canany(['manage-vouchers', 'manage-contact-inbox', 'moderate-reviews'])
-            <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                @can('manage-vouchers')
-                    <a href="{{ route('manage.ops.vouchers') }}"
-                       class="rounded-3xl bg-cream-50 border border-coffee-200 p-5 shadow-sm hover:border-seaweed-500 transition flex items-center justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-seaweed-700">Promo Vouchers</p>
-                            <p class="font-serif text-2xl font-bold text-coffee-950 mt-1">{{ $stats['active_vouchers'] }} Active</p>
-                            <p class="text-xs text-coffee-600 mt-0.5">Discount codes &amp; campus deals</p>
-                        </div>
-                        <span class="text-sm font-bold text-seaweed-700">&rarr;</span>
-                    </a>
-                @endcan
-
-                @can('manage-contact-inbox')
-                    <a href="{{ route('manage.ops.inbox') }}"
-                       class="rounded-3xl bg-cream-50 border border-coffee-200 p-5 shadow-sm hover:border-seaweed-500 transition flex items-center justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-coffee-500">New Inquiries</p>
-                            <p class="font-serif text-2xl font-bold text-coffee-950 mt-1">{{ $stats['unread_inbox'] }} Unread</p>
-                            <p class="text-xs text-coffee-600 mt-0.5">Customer &amp; partnership inbox</p>
-                        </div>
-                        <span class="text-sm font-bold text-seaweed-700">&rarr;</span>
-                    </a>
-                @endcan
-
-                @can('moderate-reviews')
-                    <a href="{{ route('manage.ops.reviews') }}"
-                       class="rounded-3xl bg-cream-50 border border-coffee-200 p-5 shadow-sm hover:border-seaweed-500 transition flex items-center justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-coffee-500">Review Queue</p>
-                            <p class="font-serif text-2xl font-bold text-coffee-950 mt-1">{{ $stats['unpublished_reviews'] }} Pending</p>
-                            <p class="text-xs text-coffee-600 mt-0.5">Unpublished customer reviews</p>
-                        </div>
-                        <span class="text-sm font-bold text-seaweed-700">&rarr;</span>
-                    </a>
-                @endcan
+        {{-- Operations Customer Inbox Card (Visible to Manager & Admin) --}}
+        @can('manage-contact-inbox')
+            <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <a href="{{ route('manage.ops.inbox') }}"
+                   class="rounded-3xl bg-cream-50 border border-coffee-200 p-5 shadow-sm hover:border-seaweed-500 transition flex items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-coffee-500">New Inquiries</p>
+                        <p class="font-serif text-2xl font-bold text-coffee-950 mt-1">{{ $stats['unread_inbox'] }} Unread</p>
+                        <p class="text-xs text-coffee-600 mt-0.5">Customer &amp; partnership inbox</p>
+                    </div>
+                    <span class="text-sm font-bold text-seaweed-700">&rarr;</span>
+                </a>
             </section>
-        @endcanany
+        @endcan
 
         {{-- Admin Quick Shortcuts (Visible to Admin Only) --}}
-        @canany(['manage-catalogue', 'manage-cms', 'manage-users-roles'])
-            <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        @canany(['manage-catalogue', 'manage-cms', 'manage-vouchers', 'moderate-reviews', 'manage-users-roles'])
+            <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 @can('manage-catalogue')
                     <a href="{{ route('manage.admin.catalogue') }}"
                        class="rounded-3xl bg-cream-50 border border-coffee-200 p-5 shadow-sm hover:border-seaweed-500 transition flex items-center justify-between gap-4">
@@ -172,6 +146,30 @@
                             <p class="text-xs font-bold uppercase tracking-wider text-coffee-500">Website CMS</p>
                             <p class="font-serif text-2xl font-bold text-coffee-950 mt-1">Company Profile</p>
                             <p class="text-xs text-coffee-600 mt-0.5">Homepage feeders, banners, FAQs &amp; booths</p>
+                        </div>
+                        <span class="text-sm font-bold text-seaweed-700">&rarr;</span>
+                    </a>
+                @endcan
+
+                @can('manage-vouchers')
+                    <a href="{{ route('manage.admin.vouchers') }}"
+                       class="rounded-3xl bg-cream-50 border border-coffee-200 p-5 shadow-sm hover:border-seaweed-500 transition flex items-center justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-seaweed-700">Promo Vouchers</p>
+                            <p class="font-serif text-2xl font-bold text-coffee-950 mt-1">{{ $stats['active_vouchers'] }} Active</p>
+                            <p class="text-xs text-coffee-600 mt-0.5">Discount codes &amp; campus deals</p>
+                        </div>
+                        <span class="text-sm font-bold text-seaweed-700">&rarr;</span>
+                    </a>
+                @endcan
+
+                @can('moderate-reviews')
+                    <a href="{{ route('manage.admin.reviews') }}"
+                       class="rounded-3xl bg-cream-50 border border-coffee-200 p-5 shadow-sm hover:border-seaweed-500 transition flex items-center justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-coffee-500">Review Queue</p>
+                            <p class="font-serif text-2xl font-bold text-coffee-950 mt-1">{{ $stats['unpublished_reviews'] }} Pending</p>
+                            <p class="text-xs text-coffee-600 mt-0.5">Unpublished customer reviews</p>
                         </div>
                         <span class="text-sm font-bold text-seaweed-700">&rarr;</span>
                     </a>

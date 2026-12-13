@@ -102,7 +102,12 @@
                                         @endif
                                     </div>
                                     <div class="min-w-0">
-                                        <div class="font-bold text-coffee-950 truncate">{{ $product->name }}</div>
+                                        <div class="flex items-center gap-2">
+                                            <div class="font-bold text-coffee-950 truncate">{{ $product->name }}</div>
+                                            @if (filled($product->name_id) || filled($product->short_description_id))
+                                                <span class="px-1.5 py-0.5 rounded bg-seaweed-100 text-seaweed-800 text-[10px] font-bold uppercase shrink-0" title="Indonesian translation saved">ID</span>
+                                            @endif
+                                        </div>
                                         <div class="font-mono text-[11px] text-coffee-500 truncate">{{ $product->slug }}</div>
                                     </div>
                                 </div>
@@ -257,7 +262,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Short Description</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Short Description (EN)</label>
                         <input type="text"
                                wire:model="short_description"
                                class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
@@ -265,11 +270,59 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Full Description</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Full Description (EN)</label>
                         <textarea wire:model="description"
                                   rows="3"
                                   class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
                         @error('description') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/60 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (ID)</p>
+                                <p class="text-[11px] text-coffee-600">Optional — falls back to English if blank. Edit freely after auto-fill.</p>
+                            </div>
+                            <button type="button"
+                                    wire:click="autoFillIndonesian"
+                                    wire:loading.attr="disabled"
+                                    wire:target="autoFillIndonesian"
+                                    class="px-3 py-1.5 rounded-lg bg-coffee-900 text-cream-50 text-[11px] font-bold uppercase tracking-wider hover:bg-coffee-800 transition shrink-0">
+                                <span wire:loading.remove wire:target="autoFillIndonesian">Auto-fill ID</span>
+                                <span wire:loading wire:target="autoFillIndonesian">Translating...</span>
+                            </button>
+                        </div>
+
+                        @if ($translationNotice)
+                            <p class="text-[11px] font-medium text-coffee-800 bg-white border border-seaweed-200 rounded-lg px-3 py-1.5">{{ $translationNotice }}</p>
+                        @endif
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Product Name (ID)</label>
+                            <input type="text"
+                                   wire:model="name_id"
+                                   placeholder="Nama produk dalam Bahasa Indonesia..."
+                                   class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            @error('name_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Short Description (ID)</label>
+                            <input type="text"
+                                   wire:model="short_description_id"
+                                   placeholder="Deskripsi singkat dalam Bahasa Indonesia..."
+                                   class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            @error('short_description_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Full Description (ID)</label>
+                            <textarea wire:model="description_id"
+                                      rows="2"
+                                      placeholder="Deskripsi lengkap dalam Bahasa Indonesia..."
+                                      class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
+                            @error('description_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-6 pt-1">

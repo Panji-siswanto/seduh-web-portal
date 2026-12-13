@@ -37,7 +37,12 @@
 
                 <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
                     <div class="space-y-1">
-                        <h3 class="font-serif text-2xl font-bold text-coffee-950">{{ $banner->title }}</h3>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-serif text-2xl font-bold text-coffee-950">{{ $banner->title }}</h3>
+                            @if (filled($banner->title_id))
+                                <span class="px-1.5 py-0.5 rounded bg-seaweed-100 text-seaweed-800 text-[10px] font-bold uppercase" title="Indonesian translation saved">ID</span>
+                            @endif
+                        </div>
                         @if ($banner->subtitle)
                             <p class="text-xs text-coffee-600 leading-relaxed">{{ $banner->subtitle }}</p>
                         @endif
@@ -86,15 +91,48 @@
 
                 <form wire:submit="save" class="p-6 space-y-4 overflow-y-auto">
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Title</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Title (EN)</label>
                         <input type="text" wire:model="title" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                         @error('title') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Subtitle</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Subtitle (EN)</label>
                         <input type="text" wire:model="subtitle" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                         @error('subtitle') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/60 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (ID)</p>
+                                <p class="text-[11px] text-coffee-600">Optional — edit freely before clicking Save.</p>
+                            </div>
+                            <button type="button"
+                                    wire:click="autoFillIndonesian"
+                                    wire:loading.attr="disabled"
+                                    wire:target="autoFillIndonesian"
+                                    class="px-3 py-1.5 rounded-lg bg-coffee-900 text-cream-50 text-[11px] font-bold uppercase tracking-wider hover:bg-coffee-800 transition shrink-0">
+                                <span wire:loading.remove wire:target="autoFillIndonesian">Auto-fill ID</span>
+                                <span wire:loading wire:target="autoFillIndonesian">Translating...</span>
+                            </button>
+                        </div>
+
+                        @if ($translationNotice)
+                            <p class="text-[11px] font-medium text-coffee-800 bg-white border border-seaweed-200 rounded-lg px-3 py-1.5">{{ $translationNotice }}</p>
+                        @endif
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Title (ID)</label>
+                            <input type="text" wire:model="title_id" placeholder="Judul banner dalam Bahasa Indonesia..." class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            @error('title_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Subtitle (ID)</label>
+                            <input type="text" wire:model="subtitle_id" placeholder="Subjudul banner dalam Bahasa Indonesia..." class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            @error('subtitle_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

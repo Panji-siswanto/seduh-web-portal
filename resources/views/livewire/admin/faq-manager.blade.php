@@ -18,9 +18,17 @@
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <form wire:submit="createCategory" class="flex-1 flex flex-col sm:flex-row sm:items-end gap-3">
                 <div class="flex-1">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Add FAQ Category</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Add FAQ Category (EN)</label>
                     <input type="text" wire:model="newCategoryName" placeholder="e.g., Shipping &amp; Payment" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                     @error('newCategoryName') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-seaweed-700">Category Name (ID)</label>
+                        <button type="button" wire:click="autoFillCategoryIndonesian" class="text-[11px] font-bold text-coffee-800 hover:underline">Auto-fill ID</button>
+                    </div>
+                    <input type="text" wire:model="newCategoryNameId" placeholder="cth., Pengiriman &amp; Pembayaran" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                    @error('newCategoryNameId') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <button type="submit" class="px-4 py-2.5 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition shrink-0">
                     + Add Category
@@ -72,7 +80,12 @@
                             </span>
                             <span class="text-[11px] font-mono text-coffee-500">#{{ $faq->sort_order }}</span>
                         </div>
-                        <h4 class="font-bold text-coffee-950 text-base">{{ $faq->question }}</h4>
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-bold text-coffee-950 text-base">{{ $faq->question }}</h4>
+                            @if (filled($faq->question_id))
+                                <span class="px-1.5 py-0.5 rounded bg-seaweed-100 text-seaweed-800 text-[10px] font-bold uppercase" title="Indonesian translation saved">ID</span>
+                            @endif
+                        </div>
                         <p class="text-sm text-coffee-700 leading-relaxed">{{ $faq->answer }}</p>
                     </div>
 
@@ -96,13 +109,13 @@
 
     @if ($showModal)
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60 backdrop-blur-sm">
-            <div class="w-full max-w-xl rounded-3xl bg-cream-50 border border-coffee-200 shadow-2xl overflow-hidden">
-                <div class="px-6 py-5 bg-coffee-900 text-cream-50 flex items-center justify-between">
+            <div class="w-full max-w-2xl rounded-3xl bg-cream-50 border border-coffee-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+                <div class="px-6 py-5 bg-coffee-900 text-cream-50 flex items-center justify-between shrink-0">
                     <h3 class="font-serif text-2xl font-bold">{{ $editingId ? 'Edit FAQ' : 'New FAQ' }}</h3>
                     <button type="button" wire:click="closeModal" class="text-cream-200 hover:text-cream-50 text-sm font-bold">Close</button>
                 </div>
 
-                <form wire:submit="save" class="p-6 space-y-4">
+                <form wire:submit="save" class="p-6 space-y-4 overflow-y-auto">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Category</label>
@@ -121,15 +134,48 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Question</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Question (EN)</label>
                         <input type="text" wire:model="question" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                         @error('question') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Answer</label>
-                        <textarea wire:model="answer" rows="4" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Answer (EN)</label>
+                        <textarea wire:model="answer" rows="3" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
                         @error('answer') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/60 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (ID)</p>
+                                <p class="text-[11px] text-coffee-600">Optional — edit freely before clicking Save.</p>
+                            </div>
+                            <button type="button"
+                                    wire:click="autoFillIndonesian"
+                                    wire:loading.attr="disabled"
+                                    wire:target="autoFillIndonesian"
+                                    class="px-3 py-1.5 rounded-lg bg-coffee-900 text-cream-50 text-[11px] font-bold uppercase tracking-wider hover:bg-coffee-800 transition shrink-0">
+                                <span wire:loading.remove wire:target="autoFillIndonesian">Auto-fill ID</span>
+                                <span wire:loading wire:target="autoFillIndonesian">Translating...</span>
+                            </button>
+                        </div>
+
+                        @if ($translationNotice)
+                            <p class="text-[11px] font-medium text-coffee-800 bg-white border border-seaweed-200 rounded-lg px-3 py-1.5">{{ $translationNotice }}</p>
+                        @endif
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Question (ID)</label>
+                            <input type="text" wire:model="question_id" placeholder="Pertanyaan dalam Bahasa Indonesia..." class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            @error('question_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Answer (ID)</label>
+                            <textarea wire:model="answer_id" rows="3" placeholder="Jawaban dalam Bahasa Indonesia..." class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
+                            @error('answer_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
                     </div>
 
                     <label class="inline-flex items-center gap-2.5 text-sm font-semibold text-coffee-900 cursor-pointer">

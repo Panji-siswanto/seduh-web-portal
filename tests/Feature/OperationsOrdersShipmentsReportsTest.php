@@ -344,15 +344,15 @@ class OperationsOrdersShipmentsReportsTest extends TestCase
             '/manage/ops/orders',
             '/manage/ops/shipments',
             '/manage/ops/reports',
-            '/manage/ops/vouchers',
             '/manage/ops/inbox',
-            '/manage/ops/reviews',
         ] as $opsRoute) {
             $this->actingAs($manager)->get($opsRoute)->assertOk();
         }
 
         $this->actingAs($manager)->get('/manage/admin/catalogue')->assertForbidden();
         $this->actingAs($manager)->get('/manage/admin/cms')->assertForbidden();
+        $this->actingAs($manager)->get('/manage/admin/vouchers')->assertForbidden();
+        $this->actingAs($manager)->get('/manage/admin/reviews')->assertForbidden();
         $this->actingAs($manager)->get('/manage/admin/users')->assertForbidden();
     }
 

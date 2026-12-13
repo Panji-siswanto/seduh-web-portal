@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Livewire\Operations;
+namespace App\Livewire\Admin;
 
 use App\Enums\VoucherDiscountType;
 use App\Models\OrderVoucher;
 use App\Models\Voucher;
+use App\Services\TranslationHelperService;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -24,6 +25,8 @@ class VoucherManager extends Component
     public string $code = '';
 
     public string $name = '';
+
+    public string $name_id = '';
 
     public string $discount_type = 'percentage';
 
@@ -46,6 +49,8 @@ class VoucherManager extends Component
     public ?string $statusMessage = null;
 
     public ?string $errorMessage = null;
+
+    public ?string $translationNotice = null;
 
     public function updatedSearch(): void
     {
@@ -70,10 +75,12 @@ class VoucherManager extends Component
         $this->resetValidation();
         $this->statusMessage = null;
         $this->errorMessage = null;
+        $this->translationNotice = null;
 
         $this->editingId = $voucher->id;
         $this->code = $voucher->code;
         $this->name = $voucher->name;
+        $this->name_id = (string) ($voucher->name_id ?? '');
         $this->discount_type = $voucher->discount_type->value;
         $this->discount_value = (string) $voucher->discount_value;
         $this->max_discount_amount = $voucher->max_discount_amount !== null ? (string) $voucher->max_discount_amount : '';
@@ -89,7 +96,28 @@ class VoucherManager extends Component
     public function closeModal(): void
     {
         $this->showModal = false;
+        $this->translationNotice = null;
         $this->resetValidation();
+    }
+
+    public function autoFillIndonesian(TranslationHelperService $translator): void
+    {
+        if (trim($this->name) === '') {
+            $this->translationNotice = 'Enter the English promo name first before auto-filling Indonesian.';
+
+            return;
+        }
+
+        $translated = $translator->translateToIndonesian($this->name);
+
+        if ($translated !== null) {
+            $this->name_id = $translated;
+            $this->translationNotice = 'Indonesian translation pre-filled — review and click Save to persist.';
+
+            return;
+        }
+
+        $this->translationNotice = 'Translation service unavailable — please type the Indonesian promo name manually.';
     }
 
     public function save(): void
@@ -108,6 +136,7 @@ class VoucherManager extends Component
                 Rule::unique('vouchers', 'code')->ignore($this->editingId),
             ],
             'name' => ['required', 'string', 'max:120'],
+            'name_id' => ['nullable', 'string', 'max:120'],
             'discount_type' => ['required', 'string', Rule::in($typeValues)],
             'discount_value' => $isPercentage
                 ? ['required', 'integer', 'min:1', 'max:100']
@@ -121,9 +150,12 @@ class VoucherManager extends Component
             'is_active' => ['boolean'],
         ]);
 
+        $trimmedNameId = trim((string) ($validated['name_id'] ?? ''));
+
         $payload = [
             'code' => $validated['code'],
             'name' => trim($validated['name']),
+            'name_id' => $trimmedNameId !== '' ? $trimmedNameId : null,
             'discount_type' => $validated['discount_type'],
             'discount_value' => (int) $validated['discount_value'],
             'max_discount_amount' => $isPercentage && $validated['max_discount_amount'] !== null && $validated['max_discount_amount'] !== ''
@@ -188,6 +220,8 @@ class VoucherManager extends Component
         $this->editingId = null;
         $this->code = '';
         $this->name = '';
+        $this->name_id = '';
+        $this->translationNotice = null;
         $this->discount_type = VoucherDiscountType::Percentage->value;
         $this->discount_value = '10';
         $this->max_discount_amount = '';
@@ -206,7 +240,8 @@ class VoucherManager extends Component
             ->when($this->search !== '', function ($query) {
                 $term = '%'.$this->search.'%';
                 $query->where(fn ($q) => $q->where('code', 'like', $term)
-                    ->orWhere('name', 'like', $term));
+                    ->orWhere('name', 'like', $term)
+                    ->orWhere('name_id', 'like', $term));
             })
             ->when($this->statusFilter === 'active', fn ($q) => $q->where('is_active', true))
             ->when($this->statusFilter === 'inactive', fn ($q) => $q->where('is_active', false))
@@ -214,7 +249,7 @@ class VoucherManager extends Component
             ->latest('id')
             ->paginate(10, ['*'], 'vouchersPage');
 
-        return view('livewire.operations.voucher-manager', [
+        return view('livewire.admin.voucher-manager', [
             'vouchers' => $vouchers,
             'discountTypes' => VoucherDiscountType::cases(),
             'summary' => [

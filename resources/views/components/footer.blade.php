@@ -4,10 +4,10 @@
 
     $hasSettings = \Illuminate\Support\Facades\Schema::hasTable('site_settings');
     $footerStoreName = $hasSettings ? (string) \App\Models\SiteSetting::getValue('store.name', 'SEDUH') : 'SEDUH';
-    $footerTagline = $hasSettings ? (string) \App\Models\SiteSetting::getValue('store.tagline', '') : '';
-    $footerDescription = $hasSettings ? (string) \App\Models\SiteSetting::getValue('store.footer_description', '') : '';
-    $footerBadge = $hasSettings ? (string) \App\Models\SiteSetting::getValue('store.footer_badge', '') : '';
-    $footerLocation = $hasSettings ? (string) \App\Models\SiteSetting::getValue('store.location', '') : '';
+    $footerTagline = $hasSettings ? (string) \App\Models\SiteSetting::getLocalizedValue('store.tagline', '') : '';
+    $footerDescription = $hasSettings ? (string) \App\Models\SiteSetting::getLocalizedValue('store.footer_description', '') : '';
+    $footerBadge = $hasSettings ? (string) \App\Models\SiteSetting::getLocalizedValue('store.footer_badge', '') : '';
+    $footerLocation = $hasSettings ? (string) \App\Models\SiteSetting::getLocalizedValue('store.location', '') : '';
     $footerEmail = $hasSettings ? (string) \App\Models\SiteSetting::getValue('store.contact_email', '') : '';
 @endphp
 
@@ -40,21 +40,21 @@
             </div>
 
             <div>
-                <h4 class="font-serif text-lg font-bold text-cream-50 mb-4">Explore</h4>
+                <h4 class="font-serif text-lg font-bold text-cream-50 mb-4">{{ __('seduh.footer.explore') }}</h4>
                 <ul class="space-y-2.5 text-sm text-cream-200/80">
-                    <li><a href="{{ $prefix }}#home" class="hover:text-cream-50 transition">Home</a></li>
-                    <li><a href="{{ $prefix }}#about" class="hover:text-cream-50 transition">About</a></li>
-                    <li><a href="{{ $prefix }}#catalogue" class="hover:text-cream-50 transition">Catalogue</a></li>
-                    <li><a href="{{ $prefix }}#how-it-works" class="hover:text-cream-50 transition">How It Works</a></li>
-                    <li><a href="{{ $prefix }}#shop" class="hover:text-cream-50 transition">Shop</a></li>
-                    <li><a href="{{ $prefix }}#reviews" class="hover:text-cream-50 transition">Reviews</a></li>
-                    <li><a href="{{ route('track.index') }}" class="hover:text-cream-50 transition">Track Order</a></li>
-                    <li><a href="{{ $prefix }}#contact-faq" class="hover:text-cream-50 transition">Contact &amp; FAQ</a></li>
+                    <li><a href="{{ $prefix }}#home" class="hover:text-cream-50 transition">{{ __('seduh.nav.home') }}</a></li>
+                    <li><a href="{{ $prefix }}#about" class="hover:text-cream-50 transition">{{ __('seduh.nav.about') }}</a></li>
+                    <li><a href="{{ $prefix }}#catalogue" class="hover:text-cream-50 transition">{{ __('seduh.nav.catalogue') }}</a></li>
+                    <li><a href="{{ $prefix }}#how-it-works" class="hover:text-cream-50 transition">{{ __('seduh.nav.how_it_works') }}</a></li>
+                    <li><a href="{{ $prefix }}#shop" class="hover:text-cream-50 transition">{{ __('seduh.nav.shop') }}</a></li>
+                    <li><a href="{{ $prefix }}#reviews" class="hover:text-cream-50 transition">{{ __('seduh.nav.reviews') }}</a></li>
+                    <li><a href="{{ route('track.index') }}" class="hover:text-cream-50 transition">{{ __('seduh.nav.track_order') }}</a></li>
+                    <li><a href="{{ $prefix }}#contact-faq" class="hover:text-cream-50 transition">{{ __('seduh.nav.contact_faq') }}</a></li>
                 </ul>
             </div>
 
             <div>
-                <h4 class="font-serif text-lg font-bold text-cream-50 mb-4">Visit &amp; Account</h4>
+                <h4 class="font-serif text-lg font-bold text-cream-50 mb-4">{{ __('seduh.footer.visit_account') }}</h4>
                 <ul class="space-y-2.5 text-sm text-cream-200/80">
                     @if ($footerLocation !== '')
                         <li>{{ $footerLocation }}</li>
@@ -65,11 +65,11 @@
                     <li class="pt-2">
                         @auth
                             <a href="{{ route('catalogue') }}" class="inline-flex items-center gap-1.5 font-semibold text-seaweed-200 hover:text-cream-50 transition">
-                                Open Catalogue &rarr;
+                                {{ __('seduh.footer.open_catalogue') }} &rarr;
                             </a>
                         @else
                             <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 font-semibold text-seaweed-200 hover:text-cream-50 transition">
-                                Sign in to Shop &rarr;
+                                {{ __('seduh.footer.sign_in_shop') }} &rarr;
                             </a>
                         @endauth
                     </li>

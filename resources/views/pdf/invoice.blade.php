@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <title>Seduh Invoice — {{ $order->order_number }}</title>
+    <title>{{ __('seduh.invoice.page_title') }} — {{ $order->order_number }}</title>
     <style>
         * {
             box-sizing: border-box;
@@ -190,12 +190,12 @@
                     </table>
                 </td>
                 <td style="width: 40%; vertical-align: middle; text-align: right;">
-                    <p class="invoice-title">Invoice</p>
+                    <p class="invoice-title">{{ __('seduh.invoice.invoice_heading') }}</p>
                     <p class="invoice-code">{{ $order->order_number }}</p>
                     <div>
                         <span class="status-pill">{{ $order->status->label() }}</span>
                     </div>
-                    <p class="muted-light">Issued: {{ ($order->placed_at ?? $order->created_at)?->format('d M Y, H:i') }}</p>
+                    <p class="muted-light">{{ __('seduh.invoice.issued') }}: {{ ($order->placed_at ?? $order->created_at)?->format('d M Y, H:i') }}</p>
                 </td>
             </tr>
         </table>
@@ -204,31 +204,31 @@
     <table>
         <tr>
             <td class="card" style="width: 48%;">
-                <p class="card-label">Billed To &amp; Payment</p>
+                <p class="card-label">{{ __('seduh.invoice.billed_to') }}</p>
                 <p class="card-title">{{ $order->user?->name ?? 'Seduh Customer' }}</p>
                 <p class="card-text">{{ $order->user?->email }}</p>
                 @if ($order->latestPayment)
                     <p class="card-text" style="margin-top: 6px;">
-                        <strong>Method:</strong> {{ $order->latestPayment->paymentTypeLabel() }}
+                        <strong>{{ __('seduh.invoice.method') }}:</strong> {{ $order->latestPayment->paymentTypeLabel() }}
                         ({{ $order->latestPayment->transaction_status->label() }})
                     </p>
                     <p class="card-text">
-                        <strong>Ref:</strong> {{ $order->latestPayment->midtrans_order_id }}
+                        <strong>{{ __('seduh.invoice.ref') }}:</strong> {{ $order->latestPayment->midtrans_order_id }}
                     </p>
                     @if ($order->latestPayment->paid_at)
                         <p class="card-text">
-                            <strong>Paid At:</strong> {{ $order->latestPayment->paid_at->format('d M Y, H:i') }}
+                            <strong>{{ __('seduh.invoice.paid_at') }}:</strong> {{ $order->latestPayment->paid_at->format('d M Y, H:i') }}
                         </p>
                     @endif
                 @else
                     <p class="card-text" style="margin-top: 6px;">
-                        <strong>Payment Status:</strong> {{ $order->status->label() }}
+                        <strong>{{ __('seduh.invoice.payment_status') }}:</strong> {{ $order->status->label() }}
                     </p>
                 @endif
             </td>
             <td style="width: 4%;"></td>
             <td class="card" style="width: 48%;">
-                <p class="card-label">Fulfillment Details</p>
+                <p class="card-label">{{ __('seduh.invoice.fulfillment_details') }}</p>
                 <p class="card-title">{{ $order->fulfillment_method->label() }}</p>
                 @if ($order->pickupPoint)
                     <p class="card-text">{{ $order->pickupPoint->name }}</p>
@@ -237,16 +237,16 @@
                     @endif
                     @if ($order->pickup_scheduled_at)
                         <p class="card-text" style="color: #3A5A40; font-weight: bold;">
-                            Scheduled Pickup: {{ $order->pickup_scheduled_at->format('d M Y, H:i') }}
+                            {{ __('seduh.invoice.scheduled_pickup') }}: {{ $order->pickup_scheduled_at->format('d M Y, H:i') }}
                         </p>
                     @endif
                 @elseif ($order->shipment)
                     <p class="card-text">{{ $order->shipment->recipient_name }} ({{ $order->shipment->recipient_phone }})</p>
                     <p class="card-text">{{ $order->shipment->full_address }}</p>
                     <p class="card-text">
-                        <strong>Courier:</strong> {{ $order->shipment->courier }}
+                        <strong>{{ __('seduh.invoice.courier') }}:</strong> {{ $order->shipment->courier }}
                         {{ $order->shipment->service ? '('.$order->shipment->service.')' : '' }}
-                        &middot; <strong>Resi:</strong> {{ $order->shipment->tracking_number ?: 'Pending dispatch' }}
+                        &middot; <strong>{{ __('seduh.invoice.resi') }}:</strong> {{ $order->shipment->tracking_number ?: __('seduh.orders.pending_dispatch') }}
                     </p>
                 @endif
             </td>
@@ -256,10 +256,10 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th style="width: 48%;">Item &amp; Variant</th>
-                <th class="text-center" style="width: 12%;">Qty</th>
-                <th class="text-right" style="width: 20%;">Unit Price</th>
-                <th class="text-right" style="width: 20%;">Line Total</th>
+                <th style="width: 48%;">{{ __('seduh.invoice.item_variant') }}</th>
+                <th class="text-center" style="width: 12%;">{{ __('seduh.invoice.qty') }}</th>
+                <th class="text-right" style="width: 20%;">{{ __('seduh.invoice.unit_price') }}</th>
+                <th class="text-right" style="width: 20%;">{{ __('seduh.invoice.line_total') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -282,7 +282,7 @@
             <td style="width: 38%; vertical-align: top;">
                 <div class="qr-panel">
                     <p class="qr-caption">
-                        {{ $order->pickupPoint ? 'Campus Pickup Verification QR' : 'Order Tracking QR' }}
+                        {{ $order->pickupPoint ? __('seduh.invoice.pickup_qr_caption') : __('seduh.invoice.tracking_qr_caption') }}
                     </p>
                     <img src="{{ $qrDataUri }}" alt="Order QR Code" style="width: 115px; height: 115px;">
                     <p class="qr-payload">{{ $qrPayload }}</p>
@@ -292,13 +292,13 @@
             <td style="width: 56%; vertical-align: top;">
                 <table class="totals-table">
                     <tr>
-                        <td style="color: #6B5344;">Subtotal</td>
+                        <td style="color: #6B5344;">{{ __('seduh.invoice.subtotal') }}</td>
                         <td class="text-right">Rp {{ number_format($order->subtotal, 0, ',', '.') }}</td>
                     </tr>
                     @if ($order->discount_total > 0)
                         <tr>
                             <td style="color: #3A5A40;">
-                                Promo Voucher
+                                {{ __('seduh.invoice.promo_voucher') }}
                                 @if ($order->orderVouchers->isNotEmpty())
                                     ({{ $order->orderVouchers->pluck('voucher_code')->implode(', ') }})
                                 @endif
@@ -308,19 +308,19 @@
                     @endif
                     @if ($order->shipment)
                         <tr>
-                            <td style="color: #6B5344;">Courier Shipping</td>
+                            <td style="color: #6B5344;">{{ __('seduh.invoice.courier_shipping') }}</td>
                             <td class="text-right">Rp {{ number_format($order->shipment->shipping_cost, 0, ',', '.') }}</td>
                         </tr>
                     @endif
                     <tr class="grand-row">
-                        <td>Grand Total</td>
+                        <td>{{ __('seduh.invoice.grand_total') }}</td>
                         <td class="text-right">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</td>
                     </tr>
                 </table>
 
                 @if ($order->customer_note)
                     <div class="card" style="margin-top: 12px;">
-                        <p class="card-label">Customer Note</p>
+                        <p class="card-label">{{ __('seduh.invoice.customer_note') }}</p>
                         <p class="card-text">{{ $order->customer_note }}</p>
                     </div>
                 @endif
@@ -329,8 +329,8 @@
     </table>
 
     <div class="footer-note">
-        Thank you for enjoying zero-waste seaweed coffee milk with {{ $storeName }}.
-        {{ $order->pickupPoint ? 'Present this QR code at the campus pickup booth when collecting your order.' : 'Track delivery updates anytime at '.url('/track/'.$order->order_number).'.' }}
+        {{ __('seduh.invoice.footer_thanks', ['store' => $storeName]) }}
+        {{ $order->pickupPoint ? __('seduh.invoice.footer_pickup') : __('seduh.invoice.footer_delivery', ['url' => url('/track/'.$order->order_number)]) }}
     </div>
 </body>
 </html>

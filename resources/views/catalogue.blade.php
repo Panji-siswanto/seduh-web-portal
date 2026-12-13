@@ -1,13 +1,13 @@
-<x-layouts.app title="Seduh Catalogue & Shop">
+<x-layouts.app :title="__('seduh.catalogue.page_title')">
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-                <span class="text-xs font-bold uppercase tracking-[0.2em] text-seaweed-700">Authenticated Catalogue</span>
-                <h1 class="font-serif text-4xl font-bold text-coffee-950 mt-1">Seduh Menu &amp; Sachet Packs</h1>
-                <p class="text-sm text-coffee-600 mt-1">Filter packs, customize hot/iced preferences, and estimate your Seduh order.</p>
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-seaweed-700">{{ __('seduh.catalogue.header_eyebrow') }}</span>
+                <h1 class="font-serif text-4xl font-bold text-coffee-950 mt-1">{{ __('seduh.catalogue.header_title') }}</h1>
+                <p class="text-sm text-coffee-600 mt-1">{{ __('seduh.catalogue.header_subtitle') }}</p>
             </div>
             <a href="{{ route('home') }}#shop" class="text-xs font-bold uppercase tracking-wider text-coffee-700 hover:text-seaweed-700 underline">
-                &larr; Back to Homepage
+                &larr; {{ __('seduh.catalogue.back_home') }}
             </a>
         </div>
     </x-slot>
