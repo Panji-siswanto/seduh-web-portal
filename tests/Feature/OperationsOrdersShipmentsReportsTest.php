@@ -5,14 +5,19 @@ namespace Tests\Feature;
 use App\Enums\FulfillmentMethod;
 use App\Enums\OrderStatus;
 use App\Enums\StockMovementType;
+use App\Livewire\Customer\CheckoutForm;
 use App\Livewire\Operations\OrderQueueManager;
 use App\Livewire\Operations\SalesSummaryReport;
 use App\Livewire\Operations\ShipmentManager;
+use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\PickupPoint;
 use App\Models\ProductVariant;
+use App\Models\Restock;
+use App\Models\RestockItem;
 use App\Models\Shipment;
 use App\Models\StockMovement;
 use App\Models\User;
@@ -349,5 +354,192 @@ class OperationsOrdersShipmentsReportsTest extends TestCase
         $this->actingAs($manager)->get('/manage/admin/catalogue')->assertForbidden();
         $this->actingAs($manager)->get('/manage/admin/cms')->assertForbidden();
         $this->actingAs($manager)->get('/manage/admin/users')->assertForbidden();
+    }
+
+    public function test_checkout_freezes_weighted_average_cost_across_restocks_and_multipliers(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $customer = User::where('email', 'customer@seduh.test')->firstOrFail();
+        $manager = User::where('email', 'manager@seduh.test')->firstOrFail();
+        $pickup = PickupPoint::active()->firstOrFail();
+
+        // OpeningRestockSeeder seeds SDH-CUP-ICED with 50 @ Rp 16.000.
+        // Add a second batch of 50 @ Rp 14.000 -> WAC = (800,000 + 700,000) / 100 = Rp 15.000.
+        $cupIced = ProductVariant::where('sku', 'SDH-CUP-ICED')->firstOrFail();
+        $duoPack = ProductVariant::where('sku', 'SDH-DUO-PACK')->firstOrFail();
+
+        $restock = Restock::create([
+            'received_by' => $manager->id,
+            'reference_no' => 'RST-WAC-TEST-01',
+            'received_at' => now(),
+        ]);
+
+        RestockItem::create([
+            'restock_id' => $restock->id,
+            'product_variant_id' => $cupIced->id,
+            'quantity' => 50,
+            'unit_cost' => 14000,
+        ]);
+
+        $cart = Cart::create(['user_id' => $customer->id]);
+        CartItem::create([
+            'cart_id' => $cart->id,
+            'product_variant_id' => $duoPack->id,
+            'quantity' => 2,
+        ]);
+
+        Livewire::actingAs($customer)
+            ->test(CheckoutForm::class)
+            ->set('fulfillment_method', FulfillmentMethod::Pickup->value)
+            ->set('pickup_point_id', (string) $pickup->id)
+            ->set('pickup_scheduled_at', now()->addHours(2)->format('Y-m-d\TH:i'))
+            ->call('placeOrder')
+            ->assertHasNoErrors();
+
+        $order = Order::where('user_id', $customer->id)->with('items')->latest('id')->firstOrFail();
+        // Duo Pack uses stock_multiplier = 2 on SDH-CUP-ICED pool: 15,000 * 2 = 30,000 per Duo Pack.
+        $this->assertSame(30000, $order->items->firstOrFail()->unit_cost);
+    }
+
+    public function test_financial_report_separates_shipping_tracks_restock_outflow_waste_and_inventory_valuation(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $manager = User::where('email', 'manager@seduh.test')->firstOrFail();
+        $customer = User::where('email', 'customer@seduh.test')->firstOrFail();
+        $pouchOrig = ProductVariant::where('sku', 'SDH-POUCH-ORIG')->firstOrFail();
+
+        // OpeningRestockSeeder seeds: 60*12,000 + 10*12,000 + 50*16,000 = 1,640,000.
+        // Add a today restock of 10 x 12,000 = 120,000 for SDH-POUCH-ORIG so Today preset isolates it cleanly.
+        $todayRestock = Restock::create([
+            'received_by' => $manager->id,
+            'reference_no' => 'RST-TODAY-FIN-01',
+            'received_at' => now(),
+        ]);
+
+        RestockItem::create([
+            'restock_id' => $todayRestock->id,
+            'product_variant_id' => $pouchOrig->id,
+            'quantity' => 10,
+            'unit_cost' => 12000,
+        ]);
+
+        $pouchOrig->inventory->increment('quantity_on_hand', 10); // now 70 on hand -> asset = 70*12k + 10*12k + 50*16k = 1,760,000
+
+        // Delivery order today: 2 pouches (subtotal 54,000) - discount 4,000 = net product 50,000 + shipping 12,000 = grand total 62,000
+        $deliveryOrder = Order::create([
+            'order_number' => 'SDH-FIN-DEL-01',
+            'user_id' => $customer->id,
+            'fulfillment_method' => FulfillmentMethod::Delivery,
+            'status' => OrderStatus::Finished,
+            'subtotal' => 54000,
+            'discount_total' => 4000,
+            'grand_total' => 62000,
+            'placed_at' => now(),
+        ]);
+
+        OrderItem::create([
+            'order_id' => $deliveryOrder->id,
+            'product_variant_id' => $pouchOrig->id,
+            'product_name' => 'Seduh Latte Pouch',
+            'variant_label' => '20-Bag Box / Normal',
+            'sku' => 'SDH-POUCH-ORIG',
+            'unit_price' => 27000,
+            'unit_cost' => 12000,
+            'quantity' => 2,
+        ]);
+
+        Shipment::create([
+            'order_id' => $deliveryOrder->id,
+            'courier' => 'JNE',
+            'service' => 'REG',
+            'shipping_cost' => 12000,
+            'recipient_name' => 'Seduh Customer',
+            'recipient_phone' => '081200001111',
+            'full_address' => 'Jl. Kebon Jeruk Raya No. 27, Jakarta Barat',
+        ]);
+
+        // Waste movement today: -1 SDH-POUCH-ORIG @ Rp 12,000 WAC = Rp 12,000 waste loss
+        StockMovement::create([
+            'product_variant_id' => $pouchOrig->id,
+            'type' => StockMovementType::Waste,
+            'quantity_change' => -1,
+            'performed_by' => $manager->id,
+            'reason' => 'Damaged box during packing',
+        ]);
+
+        // Today window expected numbers:
+        // P&L: Net Product = 50,000 | COGS = 24,000 | Gross Profit = 26,000 | Waste Loss = 12,000 | Operating Profit = 14,000
+        // Cash Flow: Inflow = 62,000 | Outflow = 120,000 (restock) + 12,000 (courier) = 132,000 | Net Cash Flow = -70,000
+        // Inventory Asset Value: Rp 1.760.000 (130 base units on hand) | Net Position = 1.690.000
+        $component = Livewire::actingAs($manager)
+            ->test(SalesSummaryReport::class)
+            ->call('applyPreset', 'today')
+            ->assertSee('Rp 50.000')
+            ->assertSee('Rp 24.000')
+            ->assertSee('Rp 26.000')
+            ->assertSee('Rp 14.000')
+            ->assertSee('Rp 62.000')
+            ->assertSee('Rp 132.000')
+            ->assertSee('-Rp 70.000')
+            ->assertSee('Rp 1.760.000')
+            ->assertSee('RST-TODAY-FIN-01')
+            ->assertSee('Period Total')
+            ->assertSee('Financial Summary')
+            ->assertSee('Rp 1.690.000')
+            ->assertSee('3 units left')
+            ->assertSee('41.7%');
+
+        $csvExport = $component->call('exportCsv');
+        $csvEffect = $csvExport->effects['download'] ?? null;
+        $this->assertNotNull($csvEffect);
+        $csvText = base64_decode((string) $csvEffect['content'], true);
+        $this->assertIsString($csvText);
+        $this->assertStringContainsString('"Net Product Sales (IDR)",50000', $csvText);
+        $this->assertStringContainsString('"Waste Loss (IDR)",12000', $csvText);
+        $this->assertStringContainsString('"Operating Profit (IDR)",14000', $csvText);
+        $this->assertStringContainsString('"Restock Outflow (IDR)",120000', $csvText);
+        $this->assertStringContainsString('"Net Cash Flow (IDR)",-70000', $csvText);
+        $this->assertStringContainsString('RST-TODAY-FIN-01', $csvText);
+        $this->assertStringContainsString('TOTAL,,,,,2,50000,12000,4000,62000,24000,26000', $csvText);
+        $this->assertStringContainsString('TOTAL,,,,10,120000,', $csvText);
+        $this->assertStringContainsString('"--- Financial Summary ---"', $csvText);
+        $this->assertStringContainsString('"P&L Status",PROFIT', $csvText);
+        $this->assertStringContainsString('"Net Position (IDR)",1690000', $csvText);
+        $this->assertStringContainsString('"Cash To BEP (IDR)",70000', $csvText);
+        $this->assertStringContainsString('"BEP Progress (%)",41.7', $csvText);
+        $this->assertStringContainsString('"Units Left to BEP",3', $csvText);
+        $this->assertStringNotContainsString('Conclusion Summary', $csvText);
+    }
+
+    public function test_fresh_seeded_report_with_zero_sales_shows_no_sales_status_and_bep_units_to_recover_opening_stock(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $manager = User::where('email', 'manager@seduh.test')->firstOrFail();
+
+        // Opening stock: 50 cups @ 16k (800k / 20k = 40 units) + 60 orig pouch @ 12k (720k / 27k = 27 units) + 10 less pouch @ 12k (120k / 27k = 5 units) = 72 BEP units
+        $component = Livewire::actingAs($manager)
+            ->test(SalesSummaryReport::class)
+            ->assertSee('Financial Summary')
+            ->assertSee('-Rp 1.640.000')
+            ->assertSee('Rp 1.640.000')
+            ->assertSee('72 units left')
+            ->assertSee('Need Rp 1.640.000 sales to recover restock cost')
+            ->assertSee('40 units')
+            ->assertSee('27 units')
+            ->assertSee('5 units');
+
+        $csvExport = $component->call('exportCsv');
+        $csvEffect = $csvExport->effects['download'] ?? null;
+        $this->assertNotNull($csvEffect);
+        $csvText = base64_decode((string) $csvEffect['content'], true);
+        $this->assertIsString($csvText);
+        $this->assertStringContainsString('"P&L Status","NO SALES"', $csvText);
+        $this->assertStringContainsString('"Cash Flow Status",STOCK-UP', $csvText);
+        $this->assertStringContainsString('"Net Position (IDR)",0', $csvText);
+        $this->assertStringContainsString('"Cash To BEP (IDR)",1640000', $csvText);
+        $this->assertStringContainsString('"BEP Progress (%)",0.0', $csvText);
+        $this->assertStringContainsString('"Units Left to BEP",72', $csvText);
     }
 }

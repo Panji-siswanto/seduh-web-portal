@@ -100,7 +100,7 @@
                             @can('view-sales-reports')
                                 <a href="{{ route('manage.ops.reports') }}"
                                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('manage.ops.reports') ? 'bg-seaweed-600 text-cream-50 shadow-sm' : 'text-cream-200 hover:bg-coffee-900 hover:text-cream-50' }}">
-                                    <span>Sales Reports</span>
+                                    <span>Financial Reports</span>
                                 </a>
                             @endcan
 
