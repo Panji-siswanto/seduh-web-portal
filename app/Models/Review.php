@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLocalizedAttributes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,14 +12,17 @@ class Review extends Model
 {
     /** @use HasFactory<\Database\Factories\ReviewFactory> */
     use HasFactory;
+    use HasLocalizedAttributes;
 
     protected $fillable = [
         'order_item_id',
         'product_id',
         'reviewer_name',
         'reviewer_role',
+        'reviewer_role_id',
         'rating',
         'comment',
+        'comment_id',
         'is_published',
         'is_featured',
     ];
@@ -59,16 +63,16 @@ class Review extends Model
     public function getDisplaySubtitleAttribute(): string
     {
         if ($this->is_verified_purchase) {
-            return $this->orderItem?->variant_label ?: 'Verified Purchase';
+            return $this->orderItem?->variant_label ?: __('seduh.home.verified_purchase');
         }
 
-        return $this->reviewer_role ?: 'Booth Testimonial';
+        return $this->localized('reviewer_role') ?: __('seduh.product.booth_testimonial');
     }
 
     public function getDisplayProductNameAttribute(): string
     {
         return $this->orderItem?->product_name
-            ?? $this->product?->name
+            ?? $this->product?->localized('name')
             ?? 'Seduh';
     }
 

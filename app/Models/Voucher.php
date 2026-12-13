@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\VoucherDiscountType;
+use App\Models\Concerns\HasLocalizedAttributes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,9 +14,12 @@ class Voucher extends Model
 {
     /** @use HasFactory<\Database\Factories\VoucherFactory> */
     use HasFactory;
+    use HasLocalizedAttributes;
+
     protected $fillable = [
         'code',
         'name',
+        'name_id',
         'discount_type',
         'discount_value',
         'max_discount_amount',

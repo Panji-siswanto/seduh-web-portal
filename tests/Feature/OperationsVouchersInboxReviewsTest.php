@@ -7,9 +7,9 @@ use App\Enums\ContactTopic;
 use App\Enums\FulfillmentMethod;
 use App\Enums\OrderStatus;
 use App\Enums\VoucherDiscountType;
+use App\Livewire\Admin\ReviewModerationManager;
+use App\Livewire\Admin\VoucherManager;
 use App\Livewire\Operations\ContactInboxManager;
-use App\Livewire\Operations\ReviewModerationManager;
-use App\Livewire\Operations\VoucherManager;
 use App\Models\ContactMessage;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -28,7 +28,7 @@ class OperationsVouchersInboxReviewsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_vouchers_inbox_and_reviews_routes_allow_manager_and_admin_but_block_customer(): void
+    public function test_vouchers_and_reviews_are_admin_only_while_inbox_allows_manager_and_admin(): void
     {
         $this->seed(DatabaseSeeder::class);
 
@@ -37,22 +37,25 @@ class OperationsVouchersInboxReviewsTest extends TestCase
         $customer = User::where('email', 'customer@seduh.test')->firstOrFail();
 
         foreach ([
-            '/manage/ops/vouchers' => 'Promo Vouchers',
-            '/manage/ops/inbox' => 'Contact Inbox',
-            '/manage/ops/reviews' => 'Review Moderation',
+            '/manage/admin/vouchers' => 'Promo Vouchers',
+            '/manage/admin/reviews' => 'Review Moderation',
         ] as $url => $heading) {
-            $this->actingAs($manager)->get($url)->assertOk()->assertSee($heading);
             $this->actingAs($admin)->get($url)->assertOk()->assertSee($heading);
+            $this->actingAs($manager)->get($url)->assertForbidden();
             $this->actingAs($customer)->get($url)->assertForbidden();
         }
+
+        $this->actingAs($manager)->get('/manage/ops/inbox')->assertOk()->assertSee('Contact Inbox');
+        $this->actingAs($admin)->get('/manage/ops/inbox')->assertOk()->assertSee('Contact Inbox');
+        $this->actingAs($customer)->get('/manage/ops/inbox')->assertForbidden();
     }
 
-    public function test_manager_can_create_edit_toggle_and_delete_unused_voucher(): void
+    public function test_admin_can_create_edit_toggle_and_delete_unused_voucher(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $manager = User::where('email', 'manager@seduh.test')->firstOrFail();
+        $admin = User::where('email', 'admin@seduh.test')->firstOrFail();
 
-        Livewire::actingAs($manager)
+        Livewire::actingAs($admin)
             ->test(VoucherManager::class)
             ->call('openCreateModal')
             ->set('code', 'binus20')
@@ -72,7 +75,7 @@ class OperationsVouchersInboxReviewsTest extends TestCase
         $this->assertSame(12000, $voucher->max_discount_amount);
         $this->assertTrue($voucher->is_active);
 
-        Livewire::actingAs($manager)
+        Livewire::actingAs($admin)
             ->test(VoucherManager::class)
             ->call('openEditModal', $voucher->id)
             ->set('discount_type', VoucherDiscountType::FixedAmount->value)
@@ -87,7 +90,7 @@ class OperationsVouchersInboxReviewsTest extends TestCase
         $this->assertNull($voucher->max_discount_amount);
         $this->assertFalse($voucher->is_active);
 
-        Livewire::actingAs($manager)
+        Livewire::actingAs($admin)
             ->test(VoucherManager::class)
             ->call('deleteVoucher', $voucher->id);
 
@@ -97,12 +100,12 @@ class OperationsVouchersInboxReviewsTest extends TestCase
     public function test_redeemed_voucher_cannot_be_deleted_and_duplicate_code_is_rejected(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $manager = User::where('email', 'manager@seduh.test')->firstOrFail();
+        $admin = User::where('email', 'admin@seduh.test')->firstOrFail();
         $customer = User::where('email', 'customer@seduh.test')->firstOrFail();
         $voucher = Voucher::where('code', 'SEDUH10')->firstOrFail();
 
         // Duplicate code rejected
-        Livewire::actingAs($manager)
+        Livewire::actingAs($admin)
             ->test(VoucherManager::class)
             ->call('openCreateModal')
             ->set('code', 'seduh10')
@@ -131,7 +134,7 @@ class OperationsVouchersInboxReviewsTest extends TestCase
             'discount_amount' => 4000,
         ]);
 
-        Livewire::actingAs($manager)
+        Livewire::actingAs($admin)
             ->test(VoucherManager::class)
             ->call('deleteVoucher', $voucher->id)
             ->assertSee('Cannot delete voucher');
@@ -168,10 +171,10 @@ class OperationsVouchersInboxReviewsTest extends TestCase
         $this->assertSame(ContactStatus::Replied, $msg->fresh()->status);
     }
 
-    public function test_manager_can_toggle_review_published_and_featured_status(): void
+    public function test_admin_can_toggle_review_published_and_featured_status(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $manager = User::where('email', 'manager@seduh.test')->firstOrFail();
+        $admin = User::where('email', 'admin@seduh.test')->firstOrFail();
         $customer = User::where('email', 'customer@seduh.test')->firstOrFail();
         $variant = ProductVariant::firstOrFail();
 
@@ -204,7 +207,7 @@ class OperationsVouchersInboxReviewsTest extends TestCase
             'is_featured' => false,
         ]);
 
-        Livewire::actingAs($manager)
+        Livewire::actingAs($admin)
             ->test(ReviewModerationManager::class)
             ->call('toggleFeatured', $review->id);
 
@@ -212,7 +215,7 @@ class OperationsVouchersInboxReviewsTest extends TestCase
         $this->assertTrue($review->is_published);
         $this->assertTrue($review->is_featured);
 
-        Livewire::actingAs($manager)
+        Livewire::actingAs($admin)
             ->test(ReviewModerationManager::class)
             ->call('togglePublished', $review->id)
             ->call('openEditModal', $review->id)
@@ -223,20 +226,20 @@ class OperationsVouchersInboxReviewsTest extends TestCase
         $this->assertFalse($review->is_featured);
 
         // Staff can permanently delete spam verified reviews
-        Livewire::actingAs($manager)
+        Livewire::actingAs($admin)
             ->test(ReviewModerationManager::class)
             ->call('deleteReview', $review->id);
 
         $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
     }
 
-    public function test_manager_can_create_edit_and_delete_manual_booth_testimonials(): void
+    public function test_admin_can_create_edit_and_delete_manual_booth_testimonials(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $manager = User::where('email', 'manager@seduh.test')->firstOrFail();
+        $admin = User::where('email', 'admin@seduh.test')->firstOrFail();
         $product = Product::where('slug', 'seduh-latte-pouch')->firstOrFail();
 
-        Livewire::actingAs($manager)
+        Livewire::actingAs($admin)
             ->test(ReviewModerationManager::class)
             ->call('openCreateModal')
             ->set('product_id', (string) $product->id)
@@ -256,7 +259,7 @@ class OperationsVouchersInboxReviewsTest extends TestCase
         $this->assertTrue($testimonial->is_published);
         $this->assertTrue($testimonial->is_featured);
 
-        Livewire::actingAs($manager)
+        Livewire::actingAs($admin)
             ->test(ReviewModerationManager::class)
             ->call('openEditModal', $testimonial->id)
             ->set('rating', 4)
@@ -268,33 +271,38 @@ class OperationsVouchersInboxReviewsTest extends TestCase
         $this->assertSame(4, $testimonial->rating);
         $this->assertSame('Updated West Lobby booth feedback — creamy iced latte!', $testimonial->comment);
 
-        $this->actingAs($manager)
+        $this->actingAs($admin)
             ->get(route('catalogue.show', $product->slug))
             ->assertOk()
             ->assertSee('Raka Mahendra')
             ->assertSee('Booth Testimonial');
 
-        Livewire::actingAs($manager)
+        Livewire::actingAs($admin)
             ->test(ReviewModerationManager::class)
             ->call('deleteReview', $testimonial->id);
 
         $this->assertDatabaseMissing('reviews', ['id' => $testimonial->id]);
     }
 
-    public function test_backoffice_overview_shows_vouchers_inbox_and_reviews_cards_to_manager_and_admin(): void
+    public function test_backoffice_overview_shows_vouchers_and_reviews_cards_only_to_admin_and_inbox_to_both(): void
     {
         $this->seed(DatabaseSeeder::class);
         $manager = User::where('email', 'manager@seduh.test')->firstOrFail();
         $admin = User::where('email', 'admin@seduh.test')->firstOrFail();
 
-        foreach ([$manager, $admin] as $staff) {
-            $this->actingAs($staff)
-                ->get('/manage')
-                ->assertOk()
-                ->assertSee('Promo Vouchers')
-                ->assertSee('2 Active')
-                ->assertSee('New Inquiries')
-                ->assertSee('Review Queue');
-        }
+        $this->actingAs($admin)
+            ->get('/manage')
+            ->assertOk()
+            ->assertSee('Promo Vouchers')
+            ->assertSee('2 Active')
+            ->assertSee('New Inquiries')
+            ->assertSee('Review Queue');
+
+        $this->actingAs($manager)
+            ->get('/manage')
+            ->assertOk()
+            ->assertSee('New Inquiries')
+            ->assertDontSee('Promo Vouchers')
+            ->assertDontSee('Review Queue');
     }
 }

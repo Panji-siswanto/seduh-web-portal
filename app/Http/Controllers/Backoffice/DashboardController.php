@@ -50,7 +50,7 @@ class DashboardController extends Controller
         ],
         'vouchers' => [
             'title' => 'Promo Vouchers',
-            'group' => 'Operations',
+            'group' => 'Administration',
             'milestone' => 'M3',
             'description' => 'Configure percentage and fixed-amount discount codes, minimum subtotals, usage limits, and promo windows.',
         ],
@@ -62,7 +62,7 @@ class DashboardController extends Controller
         ],
         'reviews' => [
             'title' => 'Review Moderation',
-            'group' => 'Operations',
+            'group' => 'Administration',
             'milestone' => 'M3',
             'description' => 'Publish or feature verified customer reviews on the Seduh storefront.',
         ],

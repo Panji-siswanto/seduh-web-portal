@@ -508,6 +508,9 @@ class CheckoutForm extends Component
             ->orderByDesc('is_default')
             ->orderByDesc('id')
             ->get();
+        $appliedVoucher = $this->appliedVoucherCode
+            ? Voucher::where('code', $this->appliedVoucherCode)->first()
+            : null;
 
         return view('livewire.customer.checkout-form', [
             'items' => $items,
@@ -518,6 +521,7 @@ class CheckoutForm extends Component
             'grandTotal' => $grandTotal,
             'pickupPoints' => $pickupPoints,
             'addresses' => $addresses,
+            'appliedVoucher' => $appliedVoucher,
         ]);
     }
 }

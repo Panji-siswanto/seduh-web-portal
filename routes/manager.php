@@ -26,15 +26,7 @@ Route::prefix('manage/ops')
             ->middleware('permission:view-sales-reports')
             ->name('reports');
 
-        Route::view('/vouchers', 'backoffice.ops.vouchers')
-            ->middleware('permission:manage-vouchers')
-            ->name('vouchers');
-
         Route::view('/inbox', 'backoffice.ops.inbox')
             ->middleware('permission:manage-contact-inbox')
             ->name('inbox');
-
-        Route::view('/reviews', 'backoffice.ops.reviews')
-            ->middleware('permission:moderate-reviews')
-            ->name('reviews');
     });

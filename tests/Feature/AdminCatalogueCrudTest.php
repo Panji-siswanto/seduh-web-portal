@@ -299,7 +299,8 @@ class AdminCatalogueCrudTest extends TestCase
             ->assertSee('Low-Stock Watchlist')
             ->assertSee('SDH-POUCH-LESS')
             ->assertSee('New Inquiries')
-            ->assertSee('Review Queue')
+            ->assertDontSee('Promo Vouchers')
+            ->assertDontSee('Review Queue')
             ->assertDontSee('Website CMS')
             ->assertDontSee('Users &amp; Roles', false);
     }

@@ -17,4 +17,12 @@ Route::prefix('manage/admin')
         Route::view('/users', 'backoffice.admin.users')
             ->middleware('permission:manage-users-roles')
             ->name('users');
+
+        Route::view('/vouchers', 'backoffice.admin.vouchers')
+            ->middleware('permission:manage-vouchers')
+            ->name('vouchers');
+
+        Route::view('/reviews', 'backoffice.admin.reviews')
+            ->middleware('permission:moderate-reviews')
+            ->name('reviews');
     });

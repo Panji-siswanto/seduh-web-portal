@@ -80,10 +80,14 @@ class SeedersAndBackofficeLayoutTest extends TestCase
         $response->assertSee('Administration');
         $response->assertSee('Inventory &amp; Stock', false);
         $response->assertSee('Website CMS');
+        $response->assertSee('Promo Vouchers');
+        $response->assertSee('Review Moderation');
         $response->assertSee('Users &amp; Roles', false);
 
         $this->actingAs($admin)->get('/manage/admin/catalogue')->assertOk();
         $this->actingAs($admin)->get('/manage/admin/cms')->assertOk();
+        $this->actingAs($admin)->get('/manage/admin/vouchers')->assertOk();
+        $this->actingAs($admin)->get('/manage/admin/reviews')->assertOk();
         $this->actingAs($admin)->get('/manage/admin/users')->assertOk();
         $this->actingAs($admin)->get('/manage/ops/inventory')->assertOk();
         $this->actingAs($admin)->get('/manage/ops/orders')->assertOk();
@@ -100,11 +104,11 @@ class SeedersAndBackofficeLayoutTest extends TestCase
         $response->assertSee('Operations');
         $response->assertSee('Inventory &amp; Stock', false);
         $response->assertSee('Order Queue');
-        $response->assertSee('Promo Vouchers');
         $response->assertSee('Contact Inbox');
-        $response->assertSee('Review Moderation');
         $response->assertDontSee('Administration');
         $response->assertDontSee('Website CMS');
+        $response->assertDontSee('Promo Vouchers');
+        $response->assertDontSee('Review Moderation');
         $response->assertDontSee('Users &amp; Roles', false);
 
         $this->actingAs($manager)->get('/manage/ops/inventory')->assertOk();
@@ -112,12 +116,12 @@ class SeedersAndBackofficeLayoutTest extends TestCase
         $this->actingAs($manager)->get('/manage/ops/orders')->assertOk();
         $this->actingAs($manager)->get('/manage/ops/shipments')->assertOk();
         $this->actingAs($manager)->get('/manage/ops/reports')->assertOk();
-        $this->actingAs($manager)->get('/manage/ops/vouchers')->assertOk();
         $this->actingAs($manager)->get('/manage/ops/inbox')->assertOk();
-        $this->actingAs($manager)->get('/manage/ops/reviews')->assertOk();
 
         $this->actingAs($manager)->get('/manage/admin/catalogue')->assertForbidden();
         $this->actingAs($manager)->get('/manage/admin/cms')->assertForbidden();
+        $this->actingAs($manager)->get('/manage/admin/vouchers')->assertForbidden();
+        $this->actingAs($manager)->get('/manage/admin/reviews')->assertForbidden();
         $this->actingAs($manager)->get('/manage/admin/users')->assertForbidden();
     }
 
