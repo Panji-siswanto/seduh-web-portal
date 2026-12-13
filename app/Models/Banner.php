@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BannerPlacement;
+use App\Models\Concerns\HasLocalizedAttributes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,10 +14,12 @@ use Illuminate\Support\Str;
 class Banner extends Model
 {
     /** @use HasFactory<\Database\Factories\BannerFactory> */
-    use HasFactory;
+    use HasFactory, HasLocalizedAttributes;
     protected $fillable = [
         'title',
+        'title_id',
         'subtitle',
+        'subtitle_id',
         'image_path',
         'link_url',
         'placement',

@@ -35,9 +35,9 @@ class ContactForm extends Component
         $this->validate();
 
         $mappedTopic = match (strtolower(trim($this->topic))) {
-            'product', 'product & seaweed sachet' => ContactTopic::Product,
-            'pickup', 'campus pick-up / bifest booth' => ContactTopic::Pickup,
-            'partnership', 'partnership & bulk orders' => ContactTopic::Partnership,
+            'product', 'product & seaweed sachet', 'produk & sachet rumput laut' => ContactTopic::Product,
+            'pickup', 'campus pick-up / bifest booth', 'ambil di kampus / booth bifest' => ContactTopic::Pickup,
+            'partnership', 'partnership & bulk orders', 'kemitraan & pesanan grosir' => ContactTopic::Partnership,
             default => ContactTopic::Other,
         };
 

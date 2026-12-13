@@ -6,13 +6,13 @@
     @if (! empty($promoBanner))
         <div class="bg-coffee-900 text-cream-50 border-b border-coffee-800">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-center gap-3 text-xs">
-                <span class="px-2.5 py-0.5 rounded-full bg-seaweed-600 text-cream-50 font-bold uppercase tracking-wider">Promo</span>
-                <span class="font-semibold">{{ $promoBanner->title }}</span>
-                @if ($promoBanner->subtitle)
-                    <span class="text-cream-200/80 hidden sm:inline">&mdash; {{ $promoBanner->subtitle }}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-seaweed-600 text-cream-50 font-bold uppercase tracking-wider">{{ __('seduh.home.promo_badge') }}</span>
+                <span class="font-semibold">{{ $promoBanner->localized('title') }}</span>
+                @if ($promoBanner->localized('subtitle'))
+                    <span class="text-cream-200/80 hidden sm:inline">&mdash; {{ $promoBanner->localized('subtitle') }}</span>
                 @endif
                 @if ($promoBanner->link_url)
-                    <a href="{{ $promoBanner->link_url }}" class="font-bold text-seaweed-200 underline hover:text-cream-50">Explore &rarr;</a>
+                    <a href="{{ $promoBanner->link_url }}" class="font-bold text-seaweed-200 underline hover:text-cream-50">{{ __('seduh.home.explore_link') }} &rarr;</a>
                 @endif
             </div>
         </div>
@@ -24,26 +24,26 @@
             <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="rounded-3xl bg-cream-50 border border-coffee-200 p-10 text-center shadow-sm space-y-4">
                     <span class="inline-flex px-3.5 py-1 rounded-full bg-coffee-100 text-coffee-800 text-xs font-bold uppercase tracking-wider">
-                        Empty Storefront Database
+                        {{ __('seduh.home.empty_badge') }}
                     </span>
                     <h1 class="font-serif text-4xl font-bold text-coffee-950">
-                        No Company Profile Content Published Yet
+                        {{ __('seduh.home.empty_title') }}
                     </h1>
                     <p class="text-sm text-coffee-600 leading-relaxed max-w-xl mx-auto">
-                        Every section on this homepage reads dynamically from the database. Publish Banners, Homepage Sections, Catalogue Products, Campus Pickup Points, FAQs, and Reviews from the Back-Office CMS to populate this storefront.
+                        {{ __('seduh.home.empty_body') }}
                     </p>
                     <div class="pt-3 flex flex-wrap justify-center gap-3">
                         @auth
                             @if (Auth::user()->isStaff())
                                 <a href="{{ route('manage.dashboard') }}"
                                    class="px-6 py-3 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-                                    Open Back-Office CMS &rarr;
+                                    {{ __('seduh.home.empty_open_cms') }} &rarr;
                                 </a>
                             @endif
                         @else
                             <a href="{{ route('login') }}"
                                class="px-6 py-3 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-                                Staff / Customer Login &rarr;
+                                {{ __('seduh.home.empty_login') }} &rarr;
                             </a>
                         @endauth
                     </div>
@@ -71,12 +71,12 @@
                         @endif
 
                         <h1 class="font-serif text-5xl sm:text-6xl lg:text-7xl font-bold text-coffee-950 leading-[1.02]">
-                            {{ $heroSection['banner']->title }}
+                            {{ $heroSection['banner']->localized('title') }}
                         </h1>
 
-                        @if ($heroSection['banner']->subtitle)
+                        @if ($heroSection['banner']->localized('subtitle'))
                             <p class="text-base sm:text-lg text-coffee-700 leading-relaxed max-w-xl">
-                                {{ $heroSection['banner']->subtitle }}
+                                {{ $heroSection['banner']->localized('subtitle') }}
                             </p>
                         @endif
 
@@ -84,13 +84,13 @@
                             @if ($heroSection['banner']->link_url)
                                 <a href="{{ $heroSection['banner']->link_url }}"
                                    class="px-7 py-3.5 rounded-2xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 shadow-lg shadow-seaweed-700/20 transition">
-                                    Explore Catalogue
+                                    {{ __('seduh.home.explore_catalogue_cta') }}
                                 </a>
                             @endif
                             @if (! empty($howItWorksSection))
                                 <a href="#how-it-works"
                                    class="px-7 py-3.5 rounded-2xl bg-cream-50 border border-coffee-300 text-coffee-900 text-xs font-bold uppercase tracking-wider hover:bg-cream-200 transition">
-                                    See How It Works
+                                    {{ __('seduh.home.see_how_it_works_cta') }}
                                 </a>
                             @endif
                         </div>
@@ -111,14 +111,14 @@
                         <div class="relative max-w-lg mx-auto">
                             <div class="rounded-[2rem] overflow-hidden border-4 border-cream-50 shadow-2xl shadow-coffee-950/15 aspect-[4/5] bg-cream-200">
                                 <img src="{{ $heroSection['banner']->url }}"
-                                     alt="{{ $heroSection['banner']->title }}"
+                                     alt="{{ $heroSection['banner']->localized('title') }}"
                                      class="w-full h-full object-cover">
                             </div>
 
                             @if ($heroSection['secondary_image_url'])
                                 <div class="hidden sm:block absolute -bottom-8 -left-10 w-48 rounded-2xl overflow-hidden border-4 border-cream-50 shadow-2xl rotate-[-3deg] bg-coffee-900">
                                     <img src="{{ $heroSection['secondary_image_url'] }}"
-                                         alt="{{ $heroSection['banner']->title }}"
+                                         alt="{{ $heroSection['banner']->localized('title') }}"
                                          class="w-full h-56 object-cover">
                                 </div>
                             @endif
@@ -195,14 +195,14 @@
                         </div>
 
                         @if ($aboutSection['sustainability_enabled'])
-                            <div x-data="{ cupsPerWeek: 5, gramsPerSachet: {{ $aboutSection['grams_per_sachet'] }} }"
+                            <div x-data="{ cupsPerWeek: 5, gramsPerSachet: {{ $aboutSection['grams_per_sachet'] }}, unitSuffix: @js(__('seduh.home.cups_per_week_suffix')) }"
                                  class="rounded-3xl bg-coffee-900 text-cream-50 p-6 sm:p-7 shadow-xl space-y-4">
                                 <div class="flex items-center justify-between gap-4">
                                     <div>
-                                        <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-seaweed-200">Interactive Sustainability</span>
-                                        <h3 class="font-serif text-2xl font-bold mt-0.5">Your Yearly Plastic Reduction</h3>
+                                        <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-seaweed-200">{{ __('seduh.home.sustainability_eyebrow') }}</span>
+                                        <h3 class="font-serif text-2xl font-bold mt-0.5">{{ __('seduh.home.sustainability_title') }}</h3>
                                     </div>
-                                    <span class="px-3 py-1 rounded-full bg-seaweed-600 text-xs font-bold" x-text="cupsPerWeek + ' cups / wk'"></span>
+                                    <span class="px-3 py-1 rounded-full bg-seaweed-600 text-xs font-bold" x-text="cupsPerWeek + ' ' + unitSuffix"></span>
                                 </div>
 
                                 <input type="range" min="1" max="21" x-model="cupsPerWeek"
@@ -211,11 +211,11 @@
                                 <div class="grid grid-cols-2 gap-4 pt-2">
                                     <div class="rounded-2xl bg-coffee-800/80 p-4 border border-coffee-700">
                                         <span class="block font-serif text-3xl font-bold text-seaweed-200" x-text="(cupsPerWeek * 52)"></span>
-                                        <span class="text-xs text-cream-200/80">Single-use sachets eliminated / year</span>
+                                        <span class="text-xs text-cream-200/80">{{ __('seduh.home.sachets_eliminated') }}</span>
                                     </div>
                                     <div class="rounded-2xl bg-coffee-800/80 p-4 border border-coffee-700">
                                         <span class="block font-serif text-3xl font-bold text-cream-50" x-text="((cupsPerWeek * 52) * gramsPerSachet).toFixed(0) + 'g'"></span>
-                                        <span class="text-xs text-cream-200/80">Foil-plastic waste avoided annually</span>
+                                        <span class="text-xs text-cream-200/80">{{ __('seduh.home.waste_avoided') }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -231,12 +231,12 @@
         <section id="catalogue" class="py-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="max-w-2xl mb-10">
-                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-seaweed-700">Seduh Lineup</span>
+                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-seaweed-700">{{ __('seduh.home.catalogue_eyebrow') }}</span>
                     <h2 class="font-serif text-4xl sm:text-5xl font-bold text-coffee-950 mt-2">
-                        Explore Our Catalogue
+                        {{ __('seduh.home.catalogue_title') }}
                     </h2>
                     <p class="text-coffee-600 mt-3 leading-relaxed">
-                        Browse live products directly from our database. Sign in whenever you are ready to inspect variants or place an order.
+                        {{ __('seduh.home.catalogue_subtitle') }}
                     </p>
                 </div>
 
@@ -264,13 +264,13 @@
                                 type="button"
                                 class="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition"
                                 :class="method === 'hot' ? 'bg-seaweed-600 text-cream-50 shadow' : 'text-cream-200 hover:text-cream-50'">
-                            Hot Brew
+                            {{ __('seduh.home.how_hot_brew') }}
                         </button>
                         <button @click="method = 'iced'"
                                 type="button"
                                 class="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition"
                                 :class="method === 'iced' ? 'bg-seaweed-600 text-cream-50 shadow' : 'text-cream-200 hover:text-cream-50'">
-                            Iced Latte Style
+                            {{ __('seduh.home.how_iced_latte') }}
                         </button>
                     </div>
                 </div>
@@ -298,7 +298,7 @@
                         <div class="lg:col-span-5">
                             <div class="rounded-3xl overflow-hidden border-2 border-coffee-700 shadow-2xl aspect-[4/3]">
                                 <img :src="method === 'hot' ? @js($hotImg) : @js($icedImg)"
-                                     alt="Brewing preparation"
+                                     alt="{{ __('seduh.home.how_prep_alt') }}"
                                      class="w-full h-full object-cover">
                             </div>
                         </div>
@@ -317,7 +317,7 @@
                         <div class="lg:col-span-5">
                             <div class="rounded-3xl overflow-hidden border border-coffee-200 shadow-xl bg-cream-100">
                                 <img src="{{ $shopSection['banner']->url }}"
-                                     alt="{{ $shopSection['banner']->title }}"
+                                     alt="{{ $shopSection['banner']->localized('title') }}"
                                      class="w-full h-auto object-cover">
                             </div>
                         </div>
@@ -348,18 +348,18 @@
                                 @if ($scrollFeatured)
                                     <div class="flex items-center justify-between gap-3">
                                         <span class="text-xs font-semibold text-coffee-600">
-                                            {{ $featuredCount }} featured items &middot; Scroll sideways
+                                            {{ __('seduh.home.shop_featured_sideways', ['count' => $featuredCount]) }}
                                         </span>
                                         <div class="inline-flex items-center gap-1.5">
                                             <button type="button"
                                                     @click="$refs.shopProductsTrack.scrollBy({ left: -240, behavior: 'smooth' })"
-                                                    aria-label="Scroll featured products left"
+                                                    aria-label="{{ __('seduh.home.shop_scroll_left') }}"
                                                     class="w-8 h-8 rounded-full bg-cream-100 border border-coffee-200 text-coffee-900 hover:bg-seaweed-600 hover:text-cream-50 hover:border-seaweed-600 transition flex items-center justify-center font-bold">
                                                 &lsaquo;
                                             </button>
                                             <button type="button"
                                                     @click="$refs.shopProductsTrack.scrollBy({ left: 240, behavior: 'smooth' })"
-                                                    aria-label="Scroll featured products right"
+                                                    aria-label="{{ __('seduh.home.shop_scroll_right') }}"
                                                     class="w-8 h-8 rounded-full bg-cream-100 border border-coffee-200 text-coffee-900 hover:bg-seaweed-600 hover:text-cream-50 hover:border-seaweed-600 transition flex items-center justify-center font-bold">
                                                 &rsaquo;
                                             </button>
@@ -377,18 +377,18 @@
                                         <div class="{{ $scrollFeatured ? 'snap-start h-full flex flex-col justify-between ' : '' }}rounded-2xl p-4 {{ $highlight ? 'bg-seaweed-600 text-cream-50 shadow-md' : 'bg-cream-100 border border-coffee-200' }}">
                                             <div>
                                                 <span class="text-xs font-bold uppercase {{ $highlight ? 'text-seaweed-100' : 'text-seaweed-700' }}">
-                                                    {{ $featProduct->category?->name ?? 'Featured' }}
+                                                    {{ $featProduct->category?->localized('name') ?? __('seduh.catalogue.featured') }}
                                                 </span>
                                                 <h3 class="font-serif text-2xl font-bold mt-1 {{ $highlight ? 'text-cream-50' : 'text-coffee-950' }}">
-                                                    {{ $featProduct->name }}
+                                                    {{ $featProduct->localized('name') }}
                                                 </h3>
                                                 <p class="font-bold mt-1 {{ $highlight ? 'text-cream-50' : 'text-coffee-900' }}">
                                                     Rp {{ number_format($minPrice, 0, ',', '.') }}
                                                 </p>
                                             </div>
-                                            @if ($featProduct->short_description)
+                                            @if ($featProduct->localized('short_description'))
                                                 <p class="text-xs mt-1 line-clamp-2 {{ $highlight ? 'text-seaweed-100' : 'text-coffee-600' }}">
-                                                    {{ $featProduct->short_description }}
+                                                    {{ $featProduct->localized('short_description') }}
                                                 </p>
                                             @endif
                                         </div>
@@ -399,7 +399,7 @@
 
                         @if ($shopSection['pickup_points']->isNotEmpty())
                             <div class="rounded-2xl bg-cream-100 border border-coffee-200 p-4 space-y-2">
-                                <p class="text-xs font-bold uppercase tracking-wider text-seaweed-700">Active Campus Pick-Up Booths</p>
+                                <p class="text-xs font-bold uppercase tracking-wider text-seaweed-700">{{ __('seduh.home.active_pickup_booths') }}</p>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                                     @foreach ($shopSection['pickup_points'] as $booth)
                                         <div class="rounded-xl bg-cream-50 border border-coffee-200/80 px-3.5 py-2.5">
@@ -420,16 +420,16 @@
                             @auth
                                 <a href="{{ route('shop') }}"
                                    class="px-7 py-3.5 rounded-2xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 shadow-md transition">
-                                    Enter Seduh Shop &rarr;
+                                    {{ __('seduh.home.enter_shop') }} &rarr;
                                 </a>
                             @else
                                 <a href="{{ route('shop') }}"
                                    class="px-7 py-3.5 rounded-2xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 shadow-md transition">
-                                    Login to Shop Now &rarr;
+                                    {{ __('seduh.home.login_shop_now') }} &rarr;
                                 </a>
                                 <a href="{{ route('register') }}"
                                    class="px-6 py-3.5 rounded-2xl border border-coffee-300 bg-cream-100 text-coffee-900 text-xs font-bold uppercase tracking-wider hover:bg-cream-200 transition">
-                                    Register Free Account
+                                    {{ __('seduh.home.register_free_account') }}
                                 </a>
                             @endauth
                         </div>
@@ -449,15 +449,18 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                     <div>
-                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-seaweed-700">Verified Orders</span>
-                        <h2 class="font-serif text-4xl sm:text-5xl font-bold text-coffee-950 mt-2">Customers Review</h2>
+                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-seaweed-700">{{ __('seduh.home.reviews_eyebrow') }}</span>
+                        <h2 class="font-serif text-4xl sm:text-5xl font-bold text-coffee-950 mt-2">{{ __('seduh.home.reviews_title') }}</h2>
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-cream-50 border border-coffee-200">
                             <span class="font-serif text-3xl font-bold text-seaweed-700">{{ number_format($reviewsSection['average_rating'], 1) }}</span>
                             <div class="text-xs text-coffee-700 leading-tight">
-                                <strong class="block text-coffee-950">Average Verified Rating</strong>
-                                Across {{ $reviewsSection['total_count'] }} published {{ $reviewsSection['total_count'] === 1 ? 'review' : 'reviews' }}
+                                <strong class="block text-coffee-950">{{ __('seduh.home.reviews_avg_label') }}</strong>
+                                {{ __('seduh.home.reviews_across_count', [
+                                    'count' => $reviewsSection['total_count'],
+                                    'unit' => $reviewsSection['total_count'] === 1 ? __('seduh.home.review_unit_one') : __('seduh.home.review_unit_many'),
+                                ]) }}
                             </div>
                         </div>
 
@@ -465,13 +468,13 @@
                             <div class="inline-flex items-center gap-1.5">
                                 <button type="button"
                                         @click="$refs.reviewsTrack.scrollBy({ left: -400, behavior: 'smooth' })"
-                                        aria-label="Scroll reviews left"
+                                        aria-label="{{ __('seduh.home.reviews_scroll_left') }}"
                                         class="w-10 h-10 rounded-full bg-cream-50 border border-coffee-200 text-coffee-900 hover:bg-seaweed-600 hover:text-cream-50 hover:border-seaweed-600 transition flex items-center justify-center font-bold">
                                     &lsaquo;
                                 </button>
                                 <button type="button"
                                         @click="$refs.reviewsTrack.scrollBy({ left: 400, behavior: 'smooth' })"
-                                        aria-label="Scroll reviews right"
+                                        aria-label="{{ __('seduh.home.reviews_scroll_right') }}"
                                         class="w-10 h-10 rounded-full bg-cream-50 border border-coffee-200 text-coffee-900 hover:bg-seaweed-600 hover:text-cream-50 hover:border-seaweed-600 transition flex items-center justify-center font-bold">
                                     &rsaquo;
                                 </button>
@@ -491,14 +494,14 @@
                                     @endfor
                                 </div>
                                 <p class="text-sm text-coffee-800 leading-relaxed">
-                                    &ldquo;{{ $review->comment }}&rdquo;
+                                    &ldquo;{{ $review->localized('comment') }}&rdquo;
                                 </p>
                             </div>
                             <footer class="pt-4 border-t border-coffee-200/80 flex items-center justify-between gap-2">
                                 <div>
                                     <div class="font-bold text-sm text-coffee-950">{{ $review->display_author }}</div>
                                     <div class="text-xs text-coffee-500">
-                                        {{ $review->is_verified_purchase ? 'Verified Purchase' : $review->display_subtitle }}
+                                        {{ $review->is_verified_purchase ? __('seduh.home.verified_purchase') : $review->display_subtitle }}
                                     </div>
                                 </div>
                                 <span class="px-2.5 py-1 rounded-full bg-seaweed-100 text-seaweed-800 text-[10px] font-bold shrink-0">
@@ -519,8 +522,8 @@
                 @if (! empty($cmsFaqs) && $cmsFaqs->isNotEmpty())
                     <div class="lg:col-span-6 space-y-4" x-data="{ openFaq: 0 }">
                         <div class="mb-6">
-                            <span class="text-xs font-bold uppercase tracking-[0.2em] text-seaweed-700">Frequently Asked Questions</span>
-                            <h2 class="font-serif text-4xl font-bold text-coffee-950 mt-2">Frequently Asked Questions</h2>
+                            <span class="text-xs font-bold uppercase tracking-[0.2em] text-seaweed-700">{{ __('seduh.home.faq_eyebrow') }}</span>
+                            <h2 class="font-serif text-4xl font-bold text-coffee-950 mt-2">{{ __('seduh.home.faq_title') }}</h2>
                         </div>
 
                         @foreach ($cmsFaqs as $idx => $faq)
@@ -528,11 +531,11 @@
                                 <button @click="openFaq = openFaq === {{ $idx }} ? null : {{ $idx }}"
                                         type="button"
                                         class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm text-coffee-950 hover:bg-cream-100/70 transition">
-                                    <span>{{ $faq->question }}</span>
+                                    <span>{{ $faq->localized('question') }}</span>
                                     <span class="text-seaweed-700 text-lg font-bold shrink-0" x-text="openFaq === {{ $idx }} ? '−' : '+'"></span>
                                 </button>
                                 <div x-show="openFaq === {{ $idx }}" x-transition x-cloak class="px-6 pb-5 text-sm text-coffee-600 leading-relaxed border-t border-coffee-200/60 pt-3">
-                                    {{ $faq->answer }}
+                                    {{ $faq->localized('answer') }}
                                 </div>
                             </div>
                         @endforeach

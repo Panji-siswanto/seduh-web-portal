@@ -1,18 +1,18 @@
-<x-layouts.app title="Track Order — Seduh">
+<x-layouts.app :title="__('seduh.track.page_title')">
     <x-slot:header>
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-seaweed-700">Order Tracking</p>
-                <h1 class="font-serif text-4xl font-bold text-coffee-950 mt-1">Track Your Seduh Order</h1>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-seaweed-700">{{ __('seduh.track.eyebrow') }}</p>
+                <h1 class="font-serif text-4xl font-bold text-coffee-950 mt-1">{{ __('seduh.track.title') }}</h1>
             </div>
 
             @auth
                 <a href="{{ route('orders.index') }}" class="text-xs font-bold uppercase tracking-wider text-seaweed-700 hover:underline">
-                    My Orders &rarr;
+                    {{ __('seduh.nav.my_orders') }} &rarr;
                 </a>
             @else
                 <a href="{{ route('home') }}" class="text-xs font-bold uppercase tracking-wider text-seaweed-700 hover:underline">
-                    &larr; Back to Home
+                    &larr; {{ __('seduh.track.back_home') }}
                 </a>
             @endauth
         </div>

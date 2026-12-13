@@ -17,22 +17,23 @@
                 <x-application-logo class="h-11 w-11 transition-transform duration-300 group-hover:scale-105" />
                 <div class="leading-tight">
                     <span class="block font-serif text-2xl font-bold tracking-wide text-coffee-900">SEDUH</span>
-                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-seaweed-700">Seaweed Coffee Milk</span>
+                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-seaweed-700">{{ __('seduh.nav.brand_subtitle') }}</span>
                 </div>
             </a>
 
-            <nav class="hidden lg:flex items-center gap-6 xl:gap-7 text-sm font-semibold text-coffee-800 whitespace-nowrap">
-                <a href="{{ $anchorPrefix }}#home" class="hover:text-seaweed-600 transition-colors">Home</a>
-                <a href="{{ $anchorPrefix }}#about" class="hover:text-seaweed-600 transition-colors">About</a>
-                <a href="{{ $anchorPrefix }}#catalogue" class="hover:text-seaweed-600 transition-colors">Catalogue</a>
-                <a href="{{ $anchorPrefix }}#how-it-works" class="hover:text-seaweed-600 transition-colors">How It Works</a>
-                <a href="{{ $anchorPrefix }}#shop" class="hover:text-seaweed-600 transition-colors">Shop</a>
-                <a href="{{ $anchorPrefix }}#reviews" class="hover:text-seaweed-600 transition-colors">Reviews</a>
-                <a href="{{ route('track.index') }}" class="hover:text-seaweed-600 transition-colors {{ request()->routeIs('track.*') ? 'text-seaweed-700' : '' }}">Track Order</a>
-                <a href="{{ $anchorPrefix }}#contact-faq" class="hover:text-seaweed-600 transition-colors">Contact &amp; FAQ</a>
+            <nav class="hidden lg:flex items-center gap-5 xl:gap-6 text-sm font-semibold text-coffee-800 whitespace-nowrap">
+                <a href="{{ $anchorPrefix }}#home" class="hover:text-seaweed-600 transition-colors">{{ __('seduh.nav.home') }}</a>
+                <a href="{{ $anchorPrefix }}#about" class="hover:text-seaweed-600 transition-colors">{{ __('seduh.nav.about') }}</a>
+                <a href="{{ $anchorPrefix }}#catalogue" class="hover:text-seaweed-600 transition-colors">{{ __('seduh.nav.catalogue') }}</a>
+                <a href="{{ $anchorPrefix }}#how-it-works" class="hover:text-seaweed-600 transition-colors">{{ __('seduh.nav.how_it_works') }}</a>
+                <a href="{{ $anchorPrefix }}#shop" class="hover:text-seaweed-600 transition-colors">{{ __('seduh.nav.shop') }}</a>
+                <a href="{{ $anchorPrefix }}#reviews" class="hover:text-seaweed-600 transition-colors">{{ __('seduh.nav.reviews') }}</a>
+                <a href="{{ $anchorPrefix }}#contact-faq" class="hover:text-seaweed-600 transition-colors">{{ __('seduh.nav.contact_faq') }}</a>
             </nav>
 
             <div class="flex items-center gap-2.5 shrink-0">
+                <x-locale-switcher size="xs" class="hidden sm:inline-flex" />
+
                 @auth
                     <livewire:customer.cart-badge />
 
@@ -59,30 +60,33 @@
                             </div>
 
                             <a href="{{ route('catalogue') }}" class="block px-4 py-2 text-sm text-coffee-800 hover:bg-cream-200/70 hover:text-seaweed-700 transition">
-                                Catalogue &amp; Shop
+                                {{ __('seduh.nav.catalogue_shop') }}
                             </a>
                             <a href="{{ route('cart') }}" class="block px-4 py-2 text-sm text-coffee-800 hover:bg-cream-200/70 hover:text-seaweed-700 transition">
-                                Shopping Cart (<span x-text="cartCount">{{ $cartItemCount }}</span>)
+                                {{ __('seduh.nav.shopping_cart') }} (<span x-text="cartCount">{{ $cartItemCount }}</span>)
                             </a>
                             <a href="{{ route('orders.index') }}" class="block px-4 py-2 text-sm text-coffee-800 hover:bg-cream-200/70 hover:text-seaweed-700 transition">
-                                My Orders
+                                {{ __('seduh.nav.my_orders') }}
+                            </a>
+                            <a href="{{ route('track.index') }}" class="block px-4 py-2 text-sm text-coffee-800 hover:bg-cream-200/70 hover:text-seaweed-700 transition {{ request()->routeIs('track.*') ? 'font-semibold text-seaweed-700' : '' }}">
+                                {{ __('seduh.nav.track_order') }}
                             </a>
                             <a href="{{ route('addresses') }}" class="block px-4 py-2 text-sm text-coffee-800 hover:bg-cream-200/70 hover:text-seaweed-700 transition">
-                                Saved Addresses
+                                {{ __('seduh.nav.saved_addresses') }}
                             </a>
                             @if (Auth::user()->isStaff())
                                 <a href="{{ route('manage.dashboard') }}" class="block px-4 py-2 text-sm font-semibold text-seaweed-700 hover:bg-cream-200/70 transition">
-                                    Back-Office
+                                    {{ __('seduh.nav.backoffice') }}
                                 </a>
                             @endif
                             <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm text-coffee-800 hover:bg-cream-200/70 hover:text-seaweed-700 transition">
-                                Profile Settings
+                                {{ __('seduh.nav.profile_settings') }}
                             </a>
 
                             <form method="POST" action="{{ route('logout') }}" class="border-t border-coffee-200/70 mt-1 pt-1">
                                 @csrf
                                 <button type="submit" class="w-full text-left px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 transition">
-                                    Log Out
+                                    {{ __('seduh.nav.log_out') }}
                                 </button>
                             </form>
                         </div>
@@ -91,11 +95,11 @@
                     <div class="hidden lg:flex items-center gap-3">
                         <a href="{{ route('login') }}"
                            class="px-4 py-2.5 rounded-xl text-sm font-semibold text-coffee-900 hover:bg-cream-200 transition">
-                            Log in
+                            {{ __('seduh.nav.log_in') }}
                         </a>
                         <a href="{{ route('register') }}"
                            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-seaweed-600 text-cream-50 hover:bg-seaweed-700 shadow-sm transition">
-                            Register
+                            {{ __('seduh.nav.register') }}
                         </a>
                     </div>
                 @endauth
@@ -103,7 +107,7 @@
                 <button @click="mobileOpen = !mobileOpen"
                         type="button"
                         class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-coffee-900 border border-coffee-200 bg-cream-50 hover:bg-cream-200 focus:outline-none transition"
-                        aria-label="Toggle Menu">
+                        aria-label="{{ __('seduh.nav.toggle_menu') }}">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path x-show="!mobileOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                         <path x-show="mobileOpen" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -115,14 +119,17 @@
 
     <div x-show="mobileOpen" x-cloak x-transition class="lg:hidden border-t border-coffee-200 bg-cream-50">
         <div class="px-4 py-4 space-y-2 text-sm font-semibold text-coffee-900">
-            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#home" class="block px-3 py-2 rounded-lg hover:bg-cream-200">Home</a>
-            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#about" class="block px-3 py-2 rounded-lg hover:bg-cream-200">About Seduh</a>
-            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#catalogue" class="block px-3 py-2 rounded-lg hover:bg-cream-200">Catalogue</a>
-            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#how-it-works" class="block px-3 py-2 rounded-lg hover:bg-cream-200">How It Works</a>
-            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#shop" class="block px-3 py-2 rounded-lg hover:bg-cream-200">Shop</a>
-            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#reviews" class="block px-3 py-2 rounded-lg hover:bg-cream-200">Customers Review</a>
-            <a @click="mobileOpen = false" href="{{ route('track.index') }}" class="block px-3 py-2 rounded-lg hover:bg-cream-200">Track Order</a>
-            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#contact-faq" class="block px-3 py-2 rounded-lg hover:bg-cream-200">Contact &amp; FAQ</a>
+            <div class="flex items-center justify-between px-3 py-1.5 pb-2 border-b border-coffee-200/70">
+                <span class="text-xs font-bold uppercase tracking-wider text-coffee-600">{{ __('seduh.nav.language') }}</span>
+                <x-locale-switcher size="xs" />
+            </div>
+            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#home" class="block px-3 py-2 rounded-lg hover:bg-cream-200">{{ __('seduh.nav.home') }}</a>
+            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#about" class="block px-3 py-2 rounded-lg hover:bg-cream-200">{{ __('seduh.nav.about_full') }}</a>
+            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#catalogue" class="block px-3 py-2 rounded-lg hover:bg-cream-200">{{ __('seduh.nav.catalogue') }}</a>
+            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#how-it-works" class="block px-3 py-2 rounded-lg hover:bg-cream-200">{{ __('seduh.nav.how_it_works') }}</a>
+            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#shop" class="block px-3 py-2 rounded-lg hover:bg-cream-200">{{ __('seduh.nav.shop') }}</a>
+            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#reviews" class="block px-3 py-2 rounded-lg hover:bg-cream-200">{{ __('seduh.nav.reviews_full') }}</a>
+            <a @click="mobileOpen = false" href="{{ $anchorPrefix }}#contact-faq" class="block px-3 py-2 rounded-lg hover:bg-cream-200">{{ __('seduh.nav.contact_faq') }}</a>
         </div>
 
         <div class="px-4 py-4 border-t border-coffee-200 space-y-2">
@@ -131,22 +138,23 @@
                     <div class="font-bold text-sm text-coffee-950">{{ Auth::user()->name }}</div>
                     <div class="text-xs text-coffee-500">{{ Auth::user()->email }}</div>
                 </div>
-                <a href="{{ route('catalogue') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold bg-seaweed-100 text-seaweed-800">Catalogue &amp; Shop</a>
-                <a href="{{ route('cart') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">Shopping Cart (<span x-text="cartCount">{{ $cartItemCount }}</span>)</a>
-                <a href="{{ route('orders.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">My Orders</a>
-                <a href="{{ route('addresses') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">Saved Addresses</a>
+                <a href="{{ route('catalogue') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold bg-seaweed-100 text-seaweed-800">{{ __('seduh.nav.catalogue_shop') }}</a>
+                <a href="{{ route('cart') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">{{ __('seduh.nav.shopping_cart') }} (<span x-text="cartCount">{{ $cartItemCount }}</span>)</a>
+                <a href="{{ route('orders.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">{{ __('seduh.nav.my_orders') }}</a>
+                <a href="{{ route('track.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">{{ __('seduh.nav.track_order') }}</a>
+                <a href="{{ route('addresses') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">{{ __('seduh.nav.saved_addresses') }}</a>
                 @if (Auth::user()->isStaff())
-                    <a href="{{ route('manage.dashboard') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold text-seaweed-700 hover:bg-cream-200">Back-Office</a>
+                    <a href="{{ route('manage.dashboard') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold text-seaweed-700 hover:bg-cream-200">{{ __('seduh.nav.backoffice') }}</a>
                 @endif
-                <a href="{{ route('profile.edit') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">Profile</a>
+                <a href="{{ route('profile.edit') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-coffee-800 hover:bg-cream-200">{{ __('seduh.nav.profile') }}</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-red-700 hover:bg-red-50">Log Out</button>
+                    <button type="submit" class="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-red-700 hover:bg-red-50">{{ __('seduh.nav.log_out') }}</button>
                 </form>
             @else
                 <div class="grid grid-cols-2 gap-3">
-                    <a href="{{ route('login') }}" class="text-center py-2.5 rounded-xl border border-coffee-300 text-sm font-semibold text-coffee-900 bg-cream-100">Log in</a>
-                    <a href="{{ route('register') }}" class="text-center py-2.5 rounded-xl text-sm font-semibold bg-seaweed-600 text-cream-50">Register</a>
+                    <a href="{{ route('login') }}" class="text-center py-2.5 rounded-xl border border-coffee-300 text-sm font-semibold text-coffee-900 bg-cream-100">{{ __('seduh.nav.log_in') }}</a>
+                    <a href="{{ route('register') }}" class="text-center py-2.5 rounded-xl text-sm font-semibold bg-seaweed-600 text-cream-50">{{ __('seduh.nav.register') }}</a>
                 </div>
             @endauth
         </div>

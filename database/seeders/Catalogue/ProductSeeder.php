@@ -36,8 +36,11 @@ class ProductSeeder extends Seeder
                 'slug' => 'seduh-latte-pouch',
                 'category_slug' => 'sachet-pouches',
                 'name' => 'Seduh Latte Pouch',
+                'name_id' => 'Seduh Latte Pouch',
                 'short_description' => '20 edible seaweed coffee milk sachets made with Indonesian Robusta.',
+                'short_description_id' => '20 sachet kopi susu rumput laut edibel dari biji Robusta Indonesia.',
                 'description' => 'Contains 20 dissolvable coffee milk bags wrapped in a natural food-grade seaweed membrane. Drop straight into hot water and dissolve in ~20 seconds with zero plastic waste.',
+                'description_id' => 'Berisi 20 kantung kopi susu larut air yang dibungkus membran rumput laut alami food-grade. Cukup celupkan ke air panas dan larut sempurna dalam ~20 detik tanpa sampah plastik.',
                 'is_featured' => true,
                 'images' => [
                     ['path' => 'seduh-assets/seduh-pouch.jpg', 'alt' => 'Seduh Latte 20-bag edible seaweed pouch', 'primary' => true],
@@ -66,8 +69,11 @@ class ProductSeeder extends Seeder
                 'slug' => 'seduh-signature-cup',
                 'category_slug' => 'ready-to-drink',
                 'name' => 'Seduh Signature Cup',
+                'name_id' => 'Seduh Signature Cup',
                 'short_description' => 'Freshly brewed 350 ml Seduh coffee milk cup for campus pick-up.',
+                'short_description_id' => 'Gelas kopi susu Seduh 350 ml seduhan segar untuk diambil di kampus.',
                 'description' => 'Our signature cafe-grade cup prepared fresh from our dissolvable Robusta-milk matrix. Available steaming hot or shaken over crystal ice at BINUS campus booths.',
+                'description_id' => 'Kopi susu khas kualitas kafe yang diseduh segar dari racikan Robusta dan susu larut kami. Tersedia hangat maupun dingin dengan es batu di booth kampus BINUS.',
                 'is_featured' => true,
                 'images' => [
                     ['path' => 'seduh-assets/seduh-cup-balcony.jpg', 'alt' => 'Seduh Signature Cup ready to drink', 'primary' => true],
@@ -118,8 +124,11 @@ class ProductSeeder extends Seeder
                 'slug' => 'seduh-duo-bundling',
                 'category_slug' => 'campus-bundling',
                 'name' => 'Seduh Bundling (Duo Pack)',
+                'name_id' => 'Seduh Bundling (Paket Duo)',
                 'short_description' => 'Two freshly brewed Seduh signature cups made for study sessions.',
+                'short_description_id' => 'Dua gelas Seduh Signature seduhan segar untuk menemani sesi belajar.',
                 'description' => 'Built for BINUS study partners and group sprints. Two freshly brewed 350 ml Seduh Latte cups bundled at our campus share deal rate.',
+                'description_id' => 'Dirancang untuk teman belajar dan kerja kelompok di BINUS. Dua gelas Seduh Latte 350 ml seduhan segar dengan harga hemat paket kampus.',
                 'is_featured' => true,
                 'images' => [
                     ['path' => 'seduh-assets/seduh-cup-swirl.jpg', 'alt' => 'Seduh Duo Pack campus bundling', 'primary' => true],
@@ -180,9 +189,12 @@ class ProductSeeder extends Seeder
                     'category_id' => $categories[$item['category_slug']],
                     'created_by' => $adminId,
                     'name' => $item['name'],
+                    'name_id' => $item['name_id'] ?? null,
                     'slug' => $item['slug'],
                     'short_description' => $item['short_description'],
+                    'short_description_id' => $item['short_description_id'] ?? null,
                     'description' => $item['description'],
+                    'description_id' => $item['description_id'] ?? null,
                 ])
             );
 

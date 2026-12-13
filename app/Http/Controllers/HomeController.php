@@ -26,7 +26,7 @@ class HomeController extends Controller
         $hasFaqs = Schema::hasTable('faqs');
 
         $storeName = $hasSettings ? (string) SiteSetting::getValue('store.name', 'Seduh') : 'Seduh';
-        $storeTagline = $hasSettings ? (string) SiteSetting::getValue('store.tagline', '') : '';
+        $storeTagline = $hasSettings ? (string) SiteSetting::getLocalizedValue('store.tagline', '') : '';
 
         $promoBanner = $hasBanners
             ? Banner::visible()->where('placement', BannerPlacement::PromoStrip)->first()
@@ -43,12 +43,12 @@ class HomeController extends Controller
         // Section 1: Hero (only renders when a visible Hero banner exists in DB)
         $heroSection = null;
         if ($heroBanner) {
-            $metrics = $hasSettings ? SiteSetting::getValue('hero.metrics', []) : [];
+            $metrics = $hasSettings ? SiteSetting::getLocalizedValue('hero.metrics', []) : [];
             $heroSection = [
                 'banner' => $heroBanner,
-                'badge' => $hasSettings ? (string) SiteSetting::getValue('hero.badge', '') : '',
-                'innovation_label' => $hasSettings ? (string) SiteSetting::getValue('hero.innovation_label', '') : '',
-                'innovation_title' => $hasSettings ? (string) SiteSetting::getValue('hero.innovation_title', '') : '',
+                'badge' => $hasSettings ? (string) SiteSetting::getLocalizedValue('hero.badge', '') : '',
+                'innovation_label' => $hasSettings ? (string) SiteSetting::getLocalizedValue('hero.innovation_label', '') : '',
+                'innovation_title' => $hasSettings ? (string) SiteSetting::getLocalizedValue('hero.innovation_title', '') : '',
                 'secondary_image_url' => $hasSettings
                     ? self::resolveAssetUrl((string) SiteSetting::getValue('hero.secondary_image', ''))
                     : null,
@@ -58,9 +58,9 @@ class HomeController extends Controller
 
         // Section 2: About & Brand Gallery (only renders when about.title is set in DB)
         $aboutSection = null;
-        $aboutTitle = $hasSettings ? trim((string) SiteSetting::getValue('about.title', '')) : '';
+        $aboutTitle = $hasSettings ? trim((string) SiteSetting::getLocalizedValue('about.title', '')) : '';
         if ($aboutTitle !== '') {
-            $rawGallery = SiteSetting::getValue('about.gallery', []);
+            $rawGallery = SiteSetting::getLocalizedValue('about.gallery', []);
             $gallery = [];
             if (is_array($rawGallery)) {
                 foreach ($rawGallery as $item) {
@@ -75,10 +75,10 @@ class HomeController extends Controller
             }
 
             $aboutSection = [
-                'eyebrow' => (string) SiteSetting::getValue('about.eyebrow', 'About Seduh'),
+                'eyebrow' => (string) SiteSetting::getLocalizedValue('about.eyebrow', 'About Seduh'),
                 'title' => $aboutTitle,
-                'body_1' => (string) SiteSetting::getValue('about.body_1', ''),
-                'body_2' => (string) SiteSetting::getValue('about.body_2', ''),
+                'body_1' => (string) SiteSetting::getLocalizedValue('about.body_1', ''),
+                'body_2' => (string) SiteSetting::getLocalizedValue('about.body_2', ''),
                 'gallery' => $gallery,
                 'sustainability_enabled' => (bool) SiteSetting::getValue('about.sustainability_enabled', false),
                 'grams_per_sachet' => (float) SiteSetting::getValue('about.grams_per_sachet', 4.5),
@@ -91,13 +91,13 @@ class HomeController extends Controller
 
         // Section 4: How It Works (only renders when how_it_works.title is set in DB)
         $howItWorksSection = null;
-        $howTitle = $hasSettings ? trim((string) SiteSetting::getValue('how_it_works.title', '')) : '';
+        $howTitle = $hasSettings ? trim((string) SiteSetting::getLocalizedValue('how_it_works.title', '')) : '';
         if ($howTitle !== '') {
-            $rawSteps = SiteSetting::getValue('how_it_works.steps', []);
+            $rawSteps = SiteSetting::getLocalizedValue('how_it_works.steps', []);
             $howItWorksSection = [
-                'eyebrow' => (string) SiteSetting::getValue('how_it_works.eyebrow', 'How It Works'),
+                'eyebrow' => (string) SiteSetting::getLocalizedValue('how_it_works.eyebrow', 'How It Works'),
                 'title' => $howTitle,
-                'subtitle' => (string) SiteSetting::getValue('how_it_works.subtitle', ''),
+                'subtitle' => (string) SiteSetting::getLocalizedValue('how_it_works.subtitle', ''),
                 'hot_image_url' => self::resolveAssetUrl((string) SiteSetting::getValue('how_it_works.hot_image', '')),
                 'iced_image_url' => self::resolveAssetUrl((string) SiteSetting::getValue('how_it_works.iced_image', '')),
                 'steps' => is_array($rawSteps) ? array_values($rawSteps) : [],
@@ -121,12 +121,12 @@ class HomeController extends Controller
             ? PickupPoint::active()->orderBy('name')->get()
             : collect();
 
-        $shopTitle = $hasSettings ? trim((string) SiteSetting::getValue('shop.title', '')) : '';
+        $shopTitle = $hasSettings ? trim((string) SiteSetting::getLocalizedValue('shop.title', '')) : '';
         $shopSection = ($shopTitle !== '' || $shopBanner !== null || $featuredProducts->isNotEmpty() || $pickupPoints->isNotEmpty())
             ? [
-                'eyebrow' => $hasSettings ? (string) SiteSetting::getValue('shop.eyebrow', 'Shop & Pick-Up') : 'Shop & Pick-Up',
+                'eyebrow' => $hasSettings ? (string) SiteSetting::getLocalizedValue('shop.eyebrow', 'Shop & Pick-Up') : 'Shop & Pick-Up',
                 'title' => $shopTitle,
-                'subtitle' => $hasSettings ? (string) SiteSetting::getValue('shop.subtitle', '') : '',
+                'subtitle' => $hasSettings ? (string) SiteSetting::getLocalizedValue('shop.subtitle', '') : '',
                 'banner' => $shopBanner,
                 'featured_products' => $featuredProducts,
                 'pickup_points' => $pickupPoints,
