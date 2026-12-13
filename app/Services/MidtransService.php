@@ -31,6 +31,27 @@ class MidtransService
         return app()->environment('local') && ! (bool) config('midtrans.is_production', false);
     }
 
+    public function snapJsUrl(): string
+    {
+        return (bool) config('midtrans.is_production', false)
+            ? 'https://app.midtrans.com/snap/snap.js'
+            : 'https://app.sandbox.midtrans.com/snap/snap.js';
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function enabledPayments(): array
+    {
+        $configured = config('midtrans.enabled_payments', []);
+        $items = is_string($configured) ? explode(',', $configured) : (array) $configured;
+
+        return array_values(array_unique(array_filter(
+            array_map(static fn (mixed $item): string => strtolower(trim((string) $item)), $items),
+            static fn (string $item): bool => $item !== ''
+        )));
+    }
+
     private function resolveSignatureKey(?string $override = null): string
     {
         if ($override !== null) {
@@ -435,6 +456,11 @@ class MidtransService
         // Midtrans rejects Snap requests if sum(item_details) != gross_amount.
         if ($runningSum === (int) $order->grand_total && count($itemDetails) > 0) {
             $payload['item_details'] = $itemDetails;
+        }
+
+        $enabledPayments = $this->enabledPayments();
+        if ($enabledPayments !== []) {
+            $payload['enabled_payments'] = $enabledPayments;
         }
 
         return $payload;
