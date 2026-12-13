@@ -2,9 +2,14 @@
 
 use App\Http\Controllers\Backoffice\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MidtransWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])
+    ->middleware('throttle:120,1')
+    ->name('webhooks.midtrans');
 
 Route::middleware(['auth', 'verified', 'role:admin|manager'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
