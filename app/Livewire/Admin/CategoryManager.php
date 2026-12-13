@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Category;
+use App\Services\TranslationHelperService;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
@@ -25,9 +26,13 @@ class CategoryManager extends Component
 
     public string $name = '';
 
+    public string $name_id = '';
+
     public string $slug = '';
 
     public string $description = '';
+
+    public string $description_id = '';
 
     public int $sort_order = 0;
 
@@ -36,6 +41,8 @@ class CategoryManager extends Component
     public ?string $statusMessage = null;
 
     public ?string $errorMessage = null;
+
+    public ?string $translationNotice = null;
 
     #[On('catalogue-updated')]
     public function refreshCatalogue(): void
@@ -89,17 +96,47 @@ class CategoryManager extends Component
 
         $this->editingId = $category->id;
         $this->name = $category->name;
+        $this->name_id = (string) ($category->name_id ?? '');
         $this->slug = $category->slug;
         $this->description = (string) ($category->description ?? '');
+        $this->description_id = (string) ($category->description_id ?? '');
         $this->sort_order = $category->sort_order;
         $this->is_active = $category->is_active;
+        $this->translationNotice = null;
         $this->showModal = true;
     }
 
     public function closeModal(): void
     {
         $this->showModal = false;
+        $this->translationNotice = null;
         $this->resetValidation();
+    }
+
+    public function autoFillIndonesian(TranslationHelperService $translator): void
+    {
+        $this->translationNotice = null;
+
+        $result = $translator->translateFields([
+            'name_id' => $this->name,
+            'description_id' => $this->description,
+        ]);
+
+        if ($result['filled'] === 0 && $result['failed'] === 0) {
+            $this->translationNotice = 'Enter the English Name or Description first before clicking Auto-fill ID.';
+
+            return;
+        }
+
+        foreach ($result['translated'] as $field => $value) {
+            $this->{$field} = $value;
+        }
+
+        $this->translationNotice = $result['failed'] > 0
+            ? ($result['filled'] > 0
+                ? 'Partially filled Indonesian fields. Translation service could not reach all fields — review and edit before saving.'
+                : 'Translation helper is currently unreachable/offline. You can type the Indonesian fields manually and click Save.')
+            : 'Pre-filled Indonesian fields (unsaved). Review brand terms and click Save to persist.';
     }
 
     public function save(): void
@@ -108,11 +145,16 @@ class CategoryManager extends Component
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('categories', 'name')->ignore($this->editingId)],
+            'name_id' => ['nullable', 'string', 'max:100'],
             'slug' => ['required', 'string', 'max:120', Rule::unique('categories', 'slug')->ignore($this->editingId)],
             'description' => ['nullable', 'string', 'max:1000'],
+            'description_id' => ['nullable', 'string', 'max:1000'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
             'is_active' => ['boolean'],
         ]);
+
+        $validated['name_id'] = trim((string) ($validated['name_id'] ?? '')) !== '' ? trim((string) $validated['name_id']) : null;
+        $validated['description_id'] = trim((string) ($validated['description_id'] ?? '')) !== '' ? trim((string) $validated['description_id']) : null;
 
         if ($this->editingId) {
             $category = Category::findOrFail($this->editingId);
@@ -163,10 +205,13 @@ class CategoryManager extends Component
         $this->resetValidation();
         $this->editingId = null;
         $this->name = '';
+        $this->name_id = '';
         $this->slug = '';
         $this->description = '';
+        $this->description_id = '';
         $this->sort_order = 0;
         $this->is_active = true;
+        $this->translationNotice = null;
     }
 
     public function render()

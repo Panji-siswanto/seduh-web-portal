@@ -6,6 +6,13 @@
         </div>
     @endif
 
+    @if ($translationNotice)
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 px-5 py-3.5 text-sm font-medium text-amber-900 flex items-center justify-between gap-4">
+            <span>{{ $translationNotice }}</span>
+            <button type="button" wire:click="$set('translationNotice', null)" class="text-xs font-bold uppercase tracking-wider text-amber-800 hover:underline">Dismiss</button>
+        </div>
+    @endif
+
     <div class="rounded-2xl bg-cream-200/70 border border-coffee-200 px-5 py-3.5 text-xs text-coffee-800">
         <strong>100% Dynamic Company Profile:</strong> Every section on the public homepage (<span class="font-mono">/</span>) reads directly from the database. Sections left empty stay hidden until populated here (or via Banners, Catalogue, Pickup Points, FAQs, and Reviews).
     </div>
@@ -17,12 +24,19 @@
                 <h3 class="font-serif text-2xl font-bold text-coffee-950">Promo Strip: Top Announcement Bar</h3>
                 <p class="text-xs text-coffee-600">Text-only announcement bar displayed above the homepage hero. No image upload required.</p>
             </div>
-            <button type="button"
-                    wire:click="clearPromoStrip"
-                    wire:confirm="Remove the Promo Strip from the homepage?"
-                    class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition">
-                Clear Promo
-            </button>
+            <div class="flex items-center gap-2">
+                <button type="button"
+                        wire:click="autoFillPromoIndonesian"
+                        class="px-3.5 py-1.5 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition">
+                    Auto-fill ID
+                </button>
+                <button type="button"
+                        wire:click="clearPromoStrip"
+                        wire:confirm="Remove the Promo Strip from the homepage?"
+                        class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition">
+                    Clear Promo
+                </button>
+            </div>
         </div>
 
         <div class="p-6 space-y-4">
@@ -49,9 +63,20 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Supporting Copy (Optional)</label>
+                <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Supporting Copy (Optional · EN)</label>
                 <input type="text" wire:model="promoSubtitle" placeholder="Pre-order online and skip the queue at our BINUS Anggrek West Lobby booth." class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 @error('promoSubtitle') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-2xl border border-seaweed-200 bg-seaweed-50/50 p-4">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-seaweed-800 mb-1">Promo Headline (ID)</label>
+                    <input type="text" wire:model="promoTitleId" placeholder="Paket Duo BiFest Kampus - Rp 34.000" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-seaweed-800 mb-1">Supporting Copy (ID)</label>
+                    <input type="text" wire:model="promoSubtitleId" placeholder="Terjemahan subjudul opsional..." class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -86,12 +111,19 @@
                 <h3 class="font-serif text-2xl font-bold text-coffee-950">Section 1: Hero Details &amp; Metrics</h3>
                 <p class="text-xs text-coffee-600">Pairs with your active <span class="font-mono">hero</span> banner from the Banners tab.</p>
             </div>
-            <button type="button"
-                    wire:click="clearHeroSection"
-                    wire:confirm="Clear all Hero section settings?"
-                    class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition">
-                Clear Section
-            </button>
+            <div class="flex items-center gap-2">
+                <button type="button"
+                        wire:click="autoFillHeroIndonesian"
+                        class="px-3.5 py-1.5 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition">
+                    Auto-fill ID
+                </button>
+                <button type="button"
+                        wire:click="clearHeroSection"
+                        wire:confirm="Clear all Hero section settings?"
+                        class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition">
+                    Clear Section
+                </button>
+            </div>
         </div>
 
         <div class="p-6 space-y-4">
@@ -108,6 +140,21 @@
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Innovation Tag Title</label>
                     <input type="text" wire:model="heroInnovationTitle" placeholder="Edible Seaweed Bag" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-2xl border border-seaweed-200 bg-seaweed-50/50 p-4">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-seaweed-800 mb-1">Eyebrow Badge (ID)</label>
+                    <input type="text" wire:model="heroBadgeId" placeholder="Indonesian badge..." class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-seaweed-800 mb-1">Innovation Label (ID)</label>
+                    <input type="text" wire:model="heroInnovationLabelId" placeholder="Inovasi Utama" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-seaweed-800 mb-1">Innovation Title (ID)</label>
+                    <input type="text" wire:model="heroInnovationTitleId" placeholder="Kantung Rumput Laut Edibel" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
             </div>
 
@@ -134,10 +181,17 @@
                 </div>
 
                 @foreach ($heroMetrics as $idx => $metric)
-                    <div wire:key="hero-metric-{{ $idx }}" class="grid grid-cols-12 gap-3 items-center">
-                        <input type="text" wire:model="heroMetrics.{{ $idx }}.value" placeholder="20s" class="col-span-4 rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                        <input type="text" wire:model="heroMetrics.{{ $idx }}.label" placeholder="Clean Dissolve" class="col-span-7 rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                        <button type="button" wire:click="removeHeroMetric({{ $idx }})" class="col-span-1 py-2 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100">X</button>
+                    <div wire:key="hero-metric-{{ $idx }}" class="space-y-1.5">
+                        <div class="grid grid-cols-12 gap-3 items-center">
+                            <input type="text" wire:model="heroMetrics.{{ $idx }}.value" placeholder="20s" class="col-span-4 rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                            <input type="text" wire:model="heroMetrics.{{ $idx }}.label" placeholder="Clean Dissolve (EN)" class="col-span-7 rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                            <button type="button" wire:click="removeHeroMetric({{ $idx }})" class="col-span-1 py-2 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100">X</button>
+                        </div>
+                        <div class="grid grid-cols-12 gap-3 items-center">
+                            <input type="text" wire:model="heroMetrics.{{ $idx }}.value_id" placeholder="Nilai (ID, opsional)" class="col-span-4 rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                            <input type="text" wire:model="heroMetrics.{{ $idx }}.label_id" placeholder="Label Bahasa Indonesia (opsional)" class="col-span-7 rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                            <div class="col-span-1"></div>
+                        </div>
                     </div>
                 @endforeach
             </div>
@@ -157,12 +211,19 @@
                 <h3 class="font-serif text-2xl font-bold text-coffee-950">Section 2: About Seduh &amp; Brand Gallery</h3>
                 <p class="text-xs text-coffee-600">Controls brand story copy, interactive sustainability calculator, and gallery photos.</p>
             </div>
-            <button type="button"
-                    wire:click="clearAboutSection"
-                    wire:confirm="Clear the entire About section?"
-                    class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition">
-                Clear Section
-            </button>
+            <div class="flex items-center gap-2">
+                <button type="button"
+                        wire:click="autoFillAboutIndonesian"
+                        class="px-3.5 py-1.5 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition">
+                    Auto-fill ID
+                </button>
+                <button type="button"
+                        wire:click="clearAboutSection"
+                        wire:confirm="Clear the entire About section?"
+                        class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition">
+                    Clear Section
+                </button>
+            </div>
         </div>
 
         <div class="p-6 space-y-6">
@@ -188,6 +249,24 @@
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Paragraph 2</label>
                         <textarea rows="3" wire:model="aboutBody2" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/50 p-4 space-y-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (About ID)</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-coffee-700 mb-1">Eyebrow (ID)</label>
+                            <input type="text" wire:model="aboutEyebrowId" placeholder="Tentang Seduh" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[11px] font-bold uppercase text-coffee-700 mb-1">Section Heading (ID)</label>
+                            <input type="text" wire:model="aboutTitleId" placeholder="Judul About dalam Bahasa Indonesia..." class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <textarea rows="2" wire:model="aboutBody1Id" placeholder="Paragraf 1 (ID)..." class="w-full rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                        <textarea rows="2" wire:model="aboutBody2Id" placeholder="Paragraf 2 (ID)..." class="w-full rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
                     </div>
                 </div>
 
@@ -232,10 +311,14 @@
                         <input type="file" wire:model="newGalleryUpload" accept="image/*" class="w-full text-xs text-coffee-700" />
                         @error('newGalleryUpload') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
-                    <div class="md:col-span-6">
-                        <label class="block text-[11px] font-bold uppercase text-coffee-600 mb-1">Caption *</label>
-                        <input type="text" wire:model="newGalleryCaption" placeholder="Caption shown over the gallery photo..." class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <div class="md:col-span-3">
+                        <label class="block text-[11px] font-bold uppercase text-coffee-600 mb-1">Caption (EN) *</label>
+                        <input type="text" wire:model="newGalleryCaption" placeholder="Caption (EN)..." class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                         @error('newGalleryCaption') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-[11px] font-bold uppercase text-seaweed-700 mb-1">Caption (ID)</label>
+                        <input type="text" wire:model="newGalleryCaptionId" placeholder="Keterangan (ID, opsional)..." class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     </div>
                     <div class="md:col-span-2">
                         <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition">
@@ -254,12 +337,19 @@
                 <h3 class="font-serif text-2xl font-bold text-coffee-950">Section 4: How It Works (Hot &amp; Iced Steps)</h3>
                 <p class="text-xs text-coffee-600">Interactive brewing guide with customizable Hot Brew and Iced Latte steps and photos.</p>
             </div>
-            <button type="button"
-                    wire:click="clearHowItWorksSection"
-                    wire:confirm="Clear the entire How It Works section?"
-                    class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition">
-                Clear Section
-            </button>
+            <div class="flex items-center gap-2">
+                <button type="button"
+                        wire:click="autoFillHowItWorksIndonesian"
+                        class="px-3.5 py-1.5 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition">
+                    Auto-fill ID
+                </button>
+                <button type="button"
+                        wire:click="clearHowItWorksSection"
+                        wire:confirm="Clear the entire How It Works section?"
+                        class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition">
+                    Clear Section
+                </button>
+            </div>
         </div>
 
         <div class="p-6 space-y-4">
@@ -276,8 +366,17 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Subtitle</label>
+                <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Subtitle (EN)</label>
                 <input type="text" wire:model="howSubtitle" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+            </div>
+
+            <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/50 p-4 space-y-3">
+                <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (How It Works ID)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input type="text" wire:model="howEyebrowId" placeholder="Eyebrow (ID)" class="rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="howTitleId" placeholder="Heading (ID)" class="md:col-span-2 rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                </div>
+                <input type="text" wire:model="howSubtitleId" placeholder="Subtitle (ID)" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -314,12 +413,16 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div class="space-y-2">
-                                <input type="text" wire:model="howSteps.{{ $idx }}.title_hot" placeholder="Hot Brew Title" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_hot" placeholder="Hot Brew Description" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                                <input type="text" wire:model="howSteps.{{ $idx }}.title_hot" placeholder="Hot Brew Title (EN)" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_hot" placeholder="Hot Brew Description (EN)" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                                <input type="text" wire:model="howSteps.{{ $idx }}.title_hot_id" placeholder="Hot Brew Title (ID)" class="w-full rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_hot_id" placeholder="Hot Brew Description (ID)" class="w-full rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
                             </div>
                             <div class="space-y-2">
-                                <input type="text" wire:model="howSteps.{{ $idx }}.title_iced" placeholder="Iced Latte Title" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_iced" placeholder="Iced Latte Description" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                                <input type="text" wire:model="howSteps.{{ $idx }}.title_iced" placeholder="Iced Latte Title (EN)" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_iced" placeholder="Iced Latte Description (EN)" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                                <input type="text" wire:model="howSteps.{{ $idx }}.title_iced_id" placeholder="Iced Latte Title (ID)" class="w-full rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_iced_id" placeholder="Iced Latte Description (ID)" class="w-full rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
                             </div>
                         </div>
                     </div>
@@ -341,12 +444,19 @@
                 <h3 class="font-serif text-2xl font-bold text-coffee-950">Section 5: Shop &amp; Official Menu Intro</h3>
                 <p class="text-xs text-coffee-600">Featured product cards auto-populate from Catalogue, menu board from the <span class="font-mono">catalogue_top</span> banner, and booths from Pickup Points.</p>
             </div>
-            <button type="button"
-                    wire:click="clearShopSection"
-                    wire:confirm="Clear Shop section intro copy?"
-                    class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition">
-                Clear Shop Copy
-            </button>
+            <div class="flex items-center gap-2">
+                <button type="button"
+                        wire:click="autoFillShopIndonesian"
+                        class="px-3.5 py-1.5 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition">
+                    Auto-fill ID
+                </button>
+                <button type="button"
+                        wire:click="clearShopSection"
+                        wire:confirm="Clear Shop section intro copy?"
+                        class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition">
+                    Clear Shop Copy
+                </button>
+            </div>
         </div>
 
         <div class="p-6 space-y-4">
@@ -364,9 +474,18 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Shop Subtitle</label>
+                <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Shop Subtitle (EN)</label>
                 <textarea rows="2" wire:model="shopSubtitle" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
                 @error('shopSubtitle') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/50 p-4 space-y-3">
+                <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (Shop Intro ID)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input type="text" wire:model="shopEyebrowId" placeholder="Shop Eyebrow (ID)" class="rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="shopTitleId" placeholder="Shop Heading (ID)" class="md:col-span-2 rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                </div>
+                <textarea rows="2" wire:model="shopSubtitleId" placeholder="Shop Subtitle (ID)" class="w-full rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
             </div>
 
             <div class="pt-3 border-t border-coffee-200 flex justify-end">
@@ -384,12 +503,19 @@
                 <h3 class="font-serif text-2xl font-bold text-coffee-950">Footer &amp; Brand Identity</h3>
                 <p class="text-xs text-coffee-600">Controls global store name, tagline, campus address, contact email, sustainability badge, and footer description.</p>
             </div>
-            <button type="button"
-                    wire:click="clearFooterSection"
-                    wire:confirm="Clear Footer & Brand Identity settings?"
-                    class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition">
-                Clear Footer Copy
-            </button>
+            <div class="flex items-center gap-2">
+                <button type="button"
+                        wire:click="autoFillFooterIndonesian"
+                        class="px-3.5 py-1.5 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition">
+                    Auto-fill ID
+                </button>
+                <button type="button"
+                        wire:click="clearFooterSection"
+                        wire:confirm="Clear Footer & Brand Identity settings?"
+                        class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition">
+                    Clear Footer Copy
+                </button>
+            </div>
         </div>
 
         <div class="p-6 space-y-4">
@@ -425,9 +551,19 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Footer Description</label>
+                <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Footer Description (EN)</label>
                 <textarea rows="2" wire:model="storeFooterDescription" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
                 @error('storeFooterDescription') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/50 p-4 space-y-3">
+                <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (Footer &amp; Brand ID)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input type="text" wire:model="storeTaglineId" placeholder="Store Tagline (ID)" class="rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="storeLocationId" placeholder="Campus / Location (ID)" class="rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="storeFooterBadgeId" placeholder="Sustainability Badge (ID)" class="rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                </div>
+                <textarea rows="2" wire:model="storeFooterDescriptionId" placeholder="Footer Description (ID)" class="w-full rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
             </div>
 
             <div class="pt-3 border-t border-coffee-200 flex justify-end">
