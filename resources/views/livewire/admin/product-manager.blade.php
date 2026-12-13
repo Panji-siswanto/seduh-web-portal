@@ -281,7 +281,6 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (ID)</p>
-                                <p class="text-[11px] text-coffee-600">Optional — falls back to English if blank. Edit freely after auto-fill.</p>
                             </div>
                             <button type="button"
                                     wire:click="autoFillIndonesian"

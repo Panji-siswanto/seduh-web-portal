@@ -1,1 +1,0 @@
-@include('customer.bag-and-orders', ['initialStage' => 'cart'])

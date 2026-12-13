@@ -268,7 +268,7 @@
                 </div>
 
                 <p class="text-xs text-cream-200/75 leading-relaxed">
-                    {{ __('seduh.checkout.hold_notice_prefix') }} <strong>{{ __('seduh.checkout.hold_minutes') }}</strong> {{ __('seduh.checkout.hold_notice_mid') }} <span class="font-mono">pending_payment</span> {{ __('seduh.checkout.hold_notice_suffix') }}
+                    {{ __('seduh.checkout.hold_notice_prefix') }} <strong>{{ __('seduh.checkout.hold_minutes') }}</strong> {{ __('seduh.checkout.hold_notice_suffix') }}
                 </p>
 
                 <button type="submit"

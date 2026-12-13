@@ -13,8 +13,7 @@
         </div>
     @endif
 
-    <div class="flex items-center justify-between gap-4">
-        <p class="text-sm text-coffee-700">Configure BINUS campus pick-up booths and daily operating hours.</p>
+    <div class="flex items-center justify-end gap-4">
         <button type="button"
                 wire:click="openCreateModal"
                 class="px-5 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 shadow-sm transition shrink-0">

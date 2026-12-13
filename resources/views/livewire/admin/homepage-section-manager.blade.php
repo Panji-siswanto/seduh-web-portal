@@ -13,16 +13,11 @@
         </div>
     @endif
 
-    <div class="rounded-2xl bg-cream-200/70 border border-coffee-200 px-5 py-3.5 text-xs text-coffee-800">
-        <strong>100% Dynamic Company Profile:</strong> Every section on the public homepage (<span class="font-mono">/</span>) reads directly from the database. Sections left empty stay hidden until populated here (or via Banners, Catalogue, Pickup Points, FAQs, and Reviews).
-    </div>
-
     {{-- 0. PROMO STRIP (TEXT-ONLY TOP ANNOUNCEMENT BAR) --}}
     <form wire:submit="savePromoStrip" class="rounded-3xl bg-cream-50 border border-coffee-200 shadow-sm overflow-hidden">
         <div class="px-6 py-4 bg-cream-200/70 border-b border-coffee-200 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h3 class="font-serif text-2xl font-bold text-coffee-950">Promo Strip: Top Announcement Bar</h3>
-                <p class="text-xs text-coffee-600">Text-only announcement bar displayed above the homepage hero. No image upload required.</p>
             </div>
             <div class="flex items-center gap-2">
                 <button type="button"
@@ -109,7 +104,6 @@
         <div class="px-6 py-4 bg-cream-200/70 border-b border-coffee-200 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h3 class="font-serif text-2xl font-bold text-coffee-950">Section 1: Hero Details &amp; Metrics</h3>
-                <p class="text-xs text-coffee-600">Pairs with your active <span class="font-mono">hero</span> banner from the Banners tab.</p>
             </div>
             <div class="flex items-center gap-2">
                 <button type="button"
@@ -209,7 +203,6 @@
         <div class="px-6 py-4 bg-cream-200/70 border-b border-coffee-200 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h3 class="font-serif text-2xl font-bold text-coffee-950">Section 2: About Seduh &amp; Brand Gallery</h3>
-                <p class="text-xs text-coffee-600">Controls brand story copy, interactive sustainability calculator, and gallery photos.</p>
             </div>
             <div class="flex items-center gap-2">
                 <button type="button"
@@ -335,7 +328,6 @@
         <div class="px-6 py-4 bg-cream-200/70 border-b border-coffee-200 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h3 class="font-serif text-2xl font-bold text-coffee-950">Section 4: How It Works (Hot &amp; Iced Steps)</h3>
-                <p class="text-xs text-coffee-600">Interactive brewing guide with customizable Hot Brew and Iced Latte steps and photos.</p>
             </div>
             <div class="flex items-center gap-2">
                 <button type="button"
@@ -442,7 +434,6 @@
         <div class="px-6 py-4 bg-cream-200/70 border-b border-coffee-200 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h3 class="font-serif text-2xl font-bold text-coffee-950">Section 5: Shop &amp; Official Menu Intro</h3>
-                <p class="text-xs text-coffee-600">Featured product cards auto-populate from Catalogue, menu board from the <span class="font-mono">catalogue_top</span> banner, and booths from Pickup Points.</p>
             </div>
             <div class="flex items-center gap-2">
                 <button type="button"
@@ -501,7 +492,6 @@
         <div class="px-6 py-4 bg-cream-200/70 border-b border-coffee-200 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h3 class="font-serif text-2xl font-bold text-coffee-950">Footer &amp; Brand Identity</h3>
-                <p class="text-xs text-coffee-600">Controls global store name, tagline, campus address, contact email, sustainability badge, and footer description.</p>
             </div>
             <div class="flex items-center gap-2">
                 <button type="button"
