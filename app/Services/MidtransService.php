@@ -267,7 +267,7 @@ class MidtransService
                         'from_status' => OrderStatus::PendingPayment,
                         'to_status' => OrderStatus::Paid,
                         'changed_by' => null,
-                        'note' => "Payment confirmed via Midtrans ({$payment->paymentTypeLabel()} · {$payment->midtrans_order_id}).",
+                        'note' => "Payment confirmed via {$payment->paymentTypeLabel()}.",
                     ]);
                 } elseif (in_array($order->status, [OrderStatus::Expired, OrderStatus::Cancelled], true)) {
                     OrderStatusHistory::create([
@@ -275,7 +275,7 @@ class MidtransService
                         'from_status' => $order->status,
                         'to_status' => $order->status,
                         'changed_by' => null,
-                        'note' => "Late Midtrans settlement received ({$payment->midtrans_order_id}) after order was {$order->status->label()} — manual staff review required.",
+                        'note' => "Late payment received after order was {$order->status->label()} — review required.",
                     ]);
                 }
             } elseif ($paymentStatus === PaymentStatus::Expire && $isLatestAttempt && $order->status === OrderStatus::PendingPayment) {
@@ -289,7 +289,7 @@ class MidtransService
                     'from_status' => OrderStatus::PendingPayment,
                     'to_status' => OrderStatus::Expired,
                     'changed_by' => null,
-                    'note' => "Midtrans payment expired ({$payment->midtrans_order_id}) and reserved stock was released.",
+                    'note' => 'Payment expired.',
                 ]);
             }
 

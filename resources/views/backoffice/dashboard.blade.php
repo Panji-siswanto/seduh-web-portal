@@ -9,9 +9,6 @@
                 <h2 class="font-serif text-3xl sm:text-4xl font-bold">
                     Welcome back, {{ Auth::user()->name }}
                 </h2>
-                <p class="text-sm text-cream-200/85 max-w-2xl">
-                    Unified permission-gated workspace for Seduh operations, inventory tracking, and platform management. Sidebar sections automatically adapt to your Spatie role permissions.
-                </p>
             </div>
 
             <div class="flex flex-wrap gap-3 shrink-0">
@@ -64,7 +61,7 @@
             <div class="rounded-3xl bg-cream-50 border border-coffee-200 p-6 shadow-sm">
                 <p class="text-xs font-bold uppercase tracking-wider text-coffee-500">Registered Users</p>
                 <p class="font-serif text-4xl font-bold text-coffee-950 mt-2">{{ $stats['users'] }}</p>
-                <p class="text-xs text-coffee-600 mt-1">{{ $stats['provinces'] }} provinces / {{ $stats['cities'] }} cities seeded</p>
+                <p class="text-xs text-coffee-600 mt-1">{{ $stats['provinces'] }} provinces &middot; {{ $stats['cities'] }} cities</p>
             </div>
         </section>
 
@@ -145,7 +142,7 @@
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-coffee-500">Website CMS</p>
                             <p class="font-serif text-2xl font-bold text-coffee-950 mt-1">Company Profile</p>
-                            <p class="text-xs text-coffee-600 mt-0.5">Homepage feeders, banners, FAQs &amp; booths</p>
+                            <p class="text-xs text-coffee-600 mt-0.5">Homepage sections, banners, FAQs &amp; booths</p>
                         </div>
                         <span class="text-sm font-bold text-seaweed-700">&rarr;</span>
                     </a>
@@ -181,7 +178,7 @@
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-coffee-500">Users &amp; Roles</p>
                             <p class="font-serif text-2xl font-bold text-coffee-950 mt-1">{{ $stats['users'] }} Accounts</p>
-                            <p class="text-xs text-coffee-600 mt-0.5">Manage status &amp; Spatie RBAC roles</p>
+                            <p class="text-xs text-coffee-600 mt-0.5">Manage account status &amp; roles</p>
                         </div>
                         <span class="text-sm font-bold text-seaweed-700">&rarr;</span>
                     </a>

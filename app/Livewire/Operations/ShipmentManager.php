@@ -124,7 +124,7 @@ class ShipmentManager extends Component
                     'from_status' => $oldStatus,
                     'to_status' => OrderStatus::Shipped,
                     'changed_by' => $userId,
-                    'note' => "Dispatched via {$shipment->courier} (Resi: {$shipment->tracking_number})",
+                    'note' => "Dispatched via {$shipment->courier} · Resi {$shipment->tracking_number}",
                 ]);
             }
         });
@@ -177,7 +177,7 @@ class ShipmentManager extends Component
                     'from_status' => OrderStatus::Shipped,
                     'to_status' => OrderStatus::Finished,
                     'changed_by' => $userId,
-                    'note' => 'Shipment delivered (Resi: '.($shipment->tracking_number ?: '-').')',
+                    'note' => $shipment->tracking_number ? "Shipment delivered · Resi {$shipment->tracking_number}" : 'Shipment delivered.',
                 ]);
             }
         });

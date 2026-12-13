@@ -402,7 +402,7 @@ class CheckoutForm extends Component
                 'from_status' => null,
                 'to_status' => OrderStatus::PendingPayment,
                 'changed_by' => $userId,
-                'note' => 'Order placed (30-minute stock reservation active).',
+                'note' => 'Order placed.',
             ]);
 
             $checkedOutIds = array_map(fn (array $entry): int => (int) $entry['cart_item']->id, $resolvedRows);
@@ -448,7 +448,7 @@ class CheckoutForm extends Component
             }
         }
 
-        session()->flash('order_placed', "Order {$createdOrderNumber} placed! Your stock is reserved for 30 minutes while awaiting payment confirmation.");
+        session()->flash('order_placed', "Order {$createdOrderNumber} placed. Please complete payment within 30 minutes.");
 
         if (Route::has('orders.index')) {
             $this->redirectRoute('orders.index', ['order' => $createdOrderNumber]);

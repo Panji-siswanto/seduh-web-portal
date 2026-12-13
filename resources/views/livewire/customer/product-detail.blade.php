@@ -166,7 +166,6 @@
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-coffee-200 pb-4">
             <div>
                 <h3 class="font-serif text-3xl font-bold text-coffee-950">{{ __('seduh.product.reviews_title') }}</h3>
-                <p class="text-xs text-coffee-600 mt-0.5">{{ __('seduh.product.reviews_subtitle') }}</p>
             </div>
             @if ($averageRating !== null)
                 <div class="px-4 py-2 rounded-2xl bg-seaweed-100 text-seaweed-900 text-sm font-bold">

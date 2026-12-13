@@ -3,9 +3,6 @@
         <div class="space-y-1">
             <p class="text-xs font-bold uppercase tracking-[0.2em] text-seaweed-700">{{ __('seduh.track.lookup_eyebrow') }}</p>
             <h2 class="font-serif text-3xl font-bold text-coffee-950">{{ __('seduh.track.lookup_title') }}</h2>
-            <p class="text-sm text-coffee-600">
-                {{ __('seduh.track.lookup_subtitle_prefix') }} <span class="font-mono font-semibold">SDH-20261213-ABCD</span>{{ __('seduh.track.lookup_subtitle_suffix') }}
-            </p>
         </div>
 
         <form wire:submit="track" class="flex flex-col sm:flex-row gap-3">
@@ -125,8 +122,8 @@
                                     <p class="font-bold text-coffee-950">
                                         {{ $history->from_status?->label() ?? __('seduh.orders.order_created') }} &rarr; {{ $history->to_status->label() }}
                                     </p>
-                                    @if ($history->note)
-                                        <p class="text-coffee-600 mt-0.5">{{ $history->note }}</p>
+                                    @if ($historyNote = $history->displayNote())
+                                        <p class="text-coffee-600 mt-0.5">{{ $historyNote }}</p>
                                     @endif
                                 </div>
                                 <span class="text-coffee-500 shrink-0">{{ $history->created_at?->format('d M, H:i') }}</span>

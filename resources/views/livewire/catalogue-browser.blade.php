@@ -110,7 +110,6 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-coffee-700 pb-4">
                 <div>
                     <h3 class="font-serif text-2xl font-bold">{{ __('seduh.catalogue.mini_cart_title') }}</h3>
-                    <p class="text-xs text-cream-200/75">{{ __('seduh.catalogue.mini_cart_notice') }}</p>
                 </div>
                 <div class="text-right">
                     <span class="text-xs uppercase tracking-wider text-seaweed-200 block">{{ __('seduh.catalogue.estimated_subtotal') }}</span>

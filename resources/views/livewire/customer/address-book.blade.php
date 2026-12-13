@@ -11,11 +11,7 @@
         </div>
     @endif
 
-    <div class="flex flex-wrap items-center justify-between gap-4">
-        <p class="text-sm text-coffee-600">
-            {{ __('Manage delivery addresses across Indonesia (38 provinces & 514 Kabupaten/Kota) for faster courier checkout.') }}
-        </p>
-
+    <div class="flex flex-wrap items-center justify-end gap-4">
         <button type="button"
                 wire:click="openCreateModal"
                 class="px-5 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">

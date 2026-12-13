@@ -57,7 +57,7 @@ class AdminWebsiteCmsTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('No Company Profile Content Published Yet')
+            ->assertSee('Storefront Coming Soon')
             ->assertDontSee('Custom About Story');
 
         Banner::create([

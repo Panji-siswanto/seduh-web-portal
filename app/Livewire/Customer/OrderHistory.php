@@ -131,7 +131,7 @@ class OrderHistory extends Component
 
         if (! $midtrans->isConfigured()) {
             $this->statusMessage = null;
-            $this->errorMessage = 'Midtrans is not configured yet. Add MIDTRANS_SERVER_KEY and MIDTRANS_CLIENT_KEY in .env (or use the local simulator below in local dev).';
+            $this->errorMessage = 'Online payment is currently unavailable. Please try again shortly.';
 
             return;
         }
@@ -153,8 +153,8 @@ class OrderHistory extends Component
         $this->selectedOrderId = $order->id;
         $this->errorMessage = null;
         $this->statusMessage = $forceNewAttempt
-            ? "New payment attempt ready ({$payment->midtrans_order_id}). Choose your payment method in the window."
-            : "Payment window ready ({$payment->midtrans_order_id}). Complete your payment to confirm the order.";
+            ? 'Payment window ready. Choose your preferred payment method.'
+            : 'Payment window ready. Complete your payment to confirm your order.';
 
         $this->dispatch(
             'midtrans-open-snap',
@@ -182,7 +182,7 @@ class OrderHistory extends Component
 
         if (! $midtrans->isConfigured()) {
             $this->statusMessage = null;
-            $this->errorMessage = 'Midtrans API keys are not configured.';
+            $this->errorMessage = 'Online payment is currently unavailable.';
 
             return;
         }
@@ -216,11 +216,11 @@ class OrderHistory extends Component
         if ($freshOrder && $freshOrder->status === OrderStatus::Paid) {
             $this->statusMessage = "Payment confirmed! Order {$freshOrder->order_number} is now Paid.";
         } elseif ($freshOrder && $freshOrder->status === OrderStatus::Expired) {
-            $this->statusMessage = "Payment for {$freshOrder->order_number} expired and reserved stock was released.";
+            $this->statusMessage = "Payment for {$freshOrder->order_number} has expired.";
         } elseif ($freshOrder?->latestPayment?->isOngoing()) {
             $this->statusMessage = "Payment in progress ({$freshOrder->latestPayment->paymentTypeLabel()}). Click Continue Payment to resume or Restart Payment to choose another method.";
         } else {
-            $this->statusMessage = "Payment status checked ({$result['message']}): order is still {$freshOrder?->status->label()}.";
+            $this->statusMessage = "Order {$freshOrder?->order_number} is still {$freshOrder?->status->label()}.";
         }
 
         $this->dispatch('orders-updated');
@@ -259,7 +259,7 @@ class OrderHistory extends Component
 
         if ($freshOrder && $freshOrder->status === OrderStatus::Expired) {
             $this->errorMessage = null;
-            $this->statusMessage = "Payment for {$freshOrder->order_number} expired and reserved stock was released.";
+            $this->statusMessage = "Payment for {$freshOrder->order_number} has expired.";
             $this->dispatch('orders-updated');
 
             return;
@@ -320,7 +320,7 @@ class OrderHistory extends Component
             $this->dispatch('orders-updated');
         } elseif ($freshOrder && $freshOrder->status === OrderStatus::Expired) {
             $this->errorMessage = null;
-            $this->statusMessage = "Payment for {$freshOrder->order_number} expired and reserved stock was released.";
+            $this->statusMessage = "Payment for {$freshOrder->order_number} has expired.";
             $this->dispatch('orders-updated');
         } elseif ($freshOrder?->latestPayment?->isOngoing()) {
             $this->errorMessage = null;
@@ -385,7 +385,7 @@ class OrderHistory extends Component
 
         if ($released > 0) {
             $this->errorMessage = null;
-            $this->statusMessage = 'An unpaid order passed its 30-minute window and was automatically expired; reserved stock has been released.';
+            $this->statusMessage = 'An unpaid order has expired.';
             $this->dispatch('orders-updated');
         }
     }
@@ -438,7 +438,7 @@ class OrderHistory extends Component
                 'from_status' => OrderStatus::PendingPayment,
                 'to_status' => OrderStatus::Cancelled,
                 'changed_by' => $userId,
-                'note' => 'Cancelled by customer prior to payment.',
+                'note' => 'Cancelled by customer.',
             ]);
         });
 
@@ -455,7 +455,7 @@ class OrderHistory extends Component
         }
 
         $this->errorMessage = null;
-        $this->statusMessage = "Order {$orderNumber} cancelled and reserved stock released.";
+        $this->statusMessage = "Order {$orderNumber} has been cancelled.";
         $this->dispatch('orders-updated');
     }
 

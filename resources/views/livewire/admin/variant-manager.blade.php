@@ -442,9 +442,6 @@
                                        placeholder="0"
                                        class="w-full border-0 bg-transparent py-2 pr-3 pl-0.5 text-sm font-semibold tabular-nums text-right text-coffee-950 focus:ring-0">
                             </div>
-                            @if ($editingId)
-                                <p class="text-[11px] text-coffee-500 mt-1">Applies to new orders only; pending &amp; past orders keep their locked total.</p>
-                            @endif
                             @error('price') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
 
@@ -476,7 +473,6 @@
                     <div class="rounded-2xl bg-cream-100 border border-coffee-200 p-4 space-y-3">
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-coffee-700">Stock Pool &amp; Bundle Multiplier</p>
-                            <p class="text-[11px] text-coffee-500 mt-0.5">Leave on Own Independent Stock for pre-packed items, or link to a shared base pool (e.g., Hot Cup 1&times; or Duo Pack 2&times; of Signature Cup).</p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div class="sm:col-span-2">

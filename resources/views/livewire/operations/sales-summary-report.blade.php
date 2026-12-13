@@ -55,7 +55,7 @@
 
     @if ($summary['missing_cost_items'] > 0)
         <div class="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900">
-            <strong>Cost Basis Notice:</strong> {{ $summary['missing_cost_items'] }} sold line item(s) currently have no restock cost batch on record (<span class="font-mono">Rp 0</span> cost assumed). Record a restock batch in <strong>Suppliers &amp; Restocks</strong> so Weighted Average Cost (WAC) populates automatically.
+            <strong>Cost Basis Notice:</strong> {{ $summary['missing_cost_items'] }} sold item(s) have no restock cost batch on record. Add a restock batch in <strong>Suppliers &amp; Restocks</strong> to update unit cost.
         </div>
     @endif
 
@@ -80,7 +80,7 @@
             <div class="rounded-3xl bg-cream-50 border border-coffee-200 p-6 shadow-sm">
                 <p class="text-xs font-bold uppercase tracking-wider text-coffee-500">Estimated COGS (HPP)</p>
                 <p class="font-serif text-3xl font-bold text-coffee-950 mt-2">{{ $formatIdr((int) $summary['cogs']) }}</p>
-                <p class="text-xs text-coffee-600 mt-1">Weighted Avg Cost across restocks</p>
+                <p class="text-xs text-coffee-600 mt-1">Average restock cost</p>
             </div>
 
             <div class="rounded-3xl bg-cream-50 border border-coffee-200 p-6 shadow-sm">
@@ -134,7 +134,7 @@
                 <p class="text-xs font-bold uppercase tracking-wider text-coffee-500">Inventory Asset Value</p>
                 <p class="font-serif text-3xl font-bold text-coffee-950 mt-2">{{ $formatIdr((int) $summary['inventory_asset_value']) }}</p>
                 <p class="text-xs text-coffee-600 mt-1">
-                    {{ number_format((int) $summary['inventory_units']) }} base units on hand @ WAC
+                    {{ number_format((int) $summary['inventory_units']) }} units on hand
                 </p>
             </div>
         </div>
@@ -153,7 +153,7 @@
                         <th class="px-5 py-3.5">Stock Pool (SKU)</th>
                         <th class="px-4 py-3.5 text-center">On Hand</th>
                         <th class="px-4 py-3.5 text-right">Sell Price</th>
-                        <th class="px-4 py-3.5 text-right">Unit Cost (WAC)</th>
+                        <th class="px-4 py-3.5 text-right">Unit Cost</th>
                         <th class="px-4 py-3.5 text-right">Unit Margin</th>
                         <th class="px-4 py-3.5 text-right">Asset Value</th>
                         <th class="px-5 py-3.5 text-right">BEP Left</th>
@@ -169,7 +169,7 @@
                             <td class="px-4 py-3.5 text-center font-bold text-coffee-950">{{ number_format((int) $pool['on_hand']) }}</td>
                             <td class="px-4 py-3.5 text-right text-coffee-900">{{ $formatIdr((int) $pool['price']) }}</td>
                             <td class="px-4 py-3.5 text-right text-coffee-900">
-                                {{ $pool['wac'] !== null ? $formatIdr((int) $pool['wac']) : 'Not seeded' }}
+                                {{ $pool['wac'] !== null ? $formatIdr((int) $pool['wac']) : '—' }}
                             </td>
                             <td class="px-4 py-3.5 text-right">
                                 @if ($pool['unit_margin'] !== null)
@@ -208,7 +208,7 @@
                         <tr>
                             <td class="px-5 py-3.5 uppercase tracking-wider">Total Inventory &amp; BEP</td>
                             <td class="px-4 py-3.5 text-center">{{ number_format((int) $summary['inventory_units']) }}</td>
-                            <td colspan="3" class="px-4 py-3.5 text-right text-coffee-600 font-normal">Valued at pool WAC</td>
+                            <td colspan="3" class="px-4 py-3.5 text-right text-coffee-600 font-normal">Total Asset Value</td>
                             <td class="px-4 py-3.5 text-right">{{ $formatIdr((int) $summary['inventory_asset_value']) }}</td>
                             <td class="px-5 py-3.5 text-right {{ $summary['pool_bep_units_total'] > 0 ? 'text-amber-800' : 'text-seaweed-700' }}">
                                 {{ number_format((int) $summary['pool_bep_units_total']) }} units

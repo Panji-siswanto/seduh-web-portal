@@ -3,7 +3,7 @@
 
 Hi {{ $order->user?->name ?? 'there' }},
 
-Thank you for ordering from **Seduh**. Your stock is reserved for **30 minutes** while awaiting payment confirmation.
+Thank you for ordering from **Seduh**. Please complete your payment within **30 minutes**.
 
 **Fulfillment:** {{ $order->fulfillment_method->label() }}
 @if ($order->pickupPoint)

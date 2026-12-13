@@ -18,7 +18,7 @@
         </div>
 
         <div class="rounded-2xl bg-cream-50 border border-coffee-200 p-4 shadow-sm">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-coffee-500">Reserved (30m Hold)</p>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-coffee-500">Reserved</p>
             <p class="font-serif text-3xl font-bold text-amber-700 mt-1">{{ number_format($summary['reserved']) }}</p>
         </div>
 
@@ -153,7 +153,7 @@
                         <p class="mt-1">
                             Available: <strong>{{ max(0, $adjustingOnHand - $adjustingReserved) }}</strong>
                             @if ($adjustingReserved > 0)
-                                &middot; Reserved (30m): <strong class="text-amber-800">{{ $adjustingReserved }}</strong>
+                                &middot; Reserved: <strong class="text-amber-800">{{ $adjustingReserved }}</strong>
                                 &middot; Total: <strong>{{ $adjustingOnHand }}</strong>
                             @endif
                         </p>
@@ -183,10 +183,10 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Audit Reason *</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Reason *</label>
                         <input type="text"
                                wire:model="adjustmentReason"
-                               placeholder="e.g., Weekly physical stock opname recount or damaged seal"
+                               placeholder="e.g., Stock count adjustment or damaged item"
                                class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                         @error('adjustmentReason') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>

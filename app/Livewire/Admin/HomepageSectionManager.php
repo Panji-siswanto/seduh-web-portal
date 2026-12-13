@@ -425,7 +425,7 @@ class HomepageSectionManager extends Component
             Banner::create($payload);
         }
 
-        $this->statusMessage = 'Promo strip saved to database.';
+        $this->statusMessage = 'Promo strip saved.';
     }
 
     public function clearPromoStrip(): void
@@ -438,7 +438,7 @@ class HomepageSectionManager extends Component
         }
 
         $this->loadFromDatabase();
-        $this->statusMessage = 'Promo strip cleared from database.';
+        $this->statusMessage = 'Promo strip cleared.';
     }
 
     public function addHeroMetric(): void
@@ -506,7 +506,7 @@ class HomepageSectionManager extends Component
         $this->heroMetrics = count($filteredMetrics) > 0
             ? $filteredMetrics
             : [['value' => '', 'label' => '', 'value_id' => '', 'label_id' => '']];
-        $this->statusMessage = 'Hero section settings saved to database.';
+        $this->statusMessage = 'Hero section settings saved.';
     }
 
     public function clearHeroSection(): void
@@ -576,7 +576,7 @@ class HomepageSectionManager extends Component
         $this->upsertSetting('about.grams_per_sachet', trim($this->aboutGramsPerSachet) ?: '4.5', SettingType::String, 'about');
         $this->persistAboutGallery();
 
-        $this->statusMessage = 'About section saved to database.';
+        $this->statusMessage = 'About section saved.';
     }
 
     public function clearAboutSection(): void
@@ -586,7 +586,7 @@ class HomepageSectionManager extends Component
         }
         SiteSetting::where('group', 'about')->delete();
         $this->loadFromDatabase();
-        $this->statusMessage = 'About section cleared from database.';
+        $this->statusMessage = 'About section cleared.';
     }
 
     public function addHowStep(): void
@@ -693,7 +693,7 @@ class HomepageSectionManager extends Component
         );
 
         $this->loadFromDatabase();
-        $this->statusMessage = 'How It Works section saved to database.';
+        $this->statusMessage = 'How It Works section saved.';
     }
 
     public function clearHowItWorksSection(): void
@@ -702,7 +702,7 @@ class HomepageSectionManager extends Component
         $this->deleteStoredFile($this->howIcedImage);
         SiteSetting::where('group', 'how_it_works')->delete();
         $this->loadFromDatabase();
-        $this->statusMessage = 'How It Works section cleared from database.';
+        $this->statusMessage = 'How It Works section cleared.';
     }
 
     public function saveShopSection(): void
@@ -720,14 +720,14 @@ class HomepageSectionManager extends Component
         $this->upsertSetting('shop.title', trim($this->shopTitle), SettingType::String, 'shop', $this->shopTitleId);
         $this->upsertSetting('shop.subtitle', trim($this->shopSubtitle), SettingType::Text, 'shop', $this->shopSubtitleId);
 
-        $this->statusMessage = 'Shop section intro saved to database.';
+        $this->statusMessage = 'Shop section intro saved.';
     }
 
     public function clearShopSection(): void
     {
         SiteSetting::where('group', 'shop')->delete();
         $this->loadFromDatabase();
-        $this->statusMessage = 'Shop intro copy cleared from database.';
+        $this->statusMessage = 'Shop intro copy cleared.';
     }
 
     public function saveFooterSection(): void
@@ -752,7 +752,7 @@ class HomepageSectionManager extends Component
         $this->upsertSetting('store.location', trim($this->storeLocation), SettingType::String, 'general', $this->storeLocationId);
         $this->upsertSetting('store.contact_email', trim($this->storeContactEmail), SettingType::String, 'contact');
 
-        $this->statusMessage = 'Footer & brand identity saved to database.';
+        $this->statusMessage = 'Footer & brand identity saved.';
     }
 
     public function clearFooterSection(): void
@@ -767,7 +767,7 @@ class HomepageSectionManager extends Component
         ])->delete();
 
         $this->loadFromDatabase();
-        $this->statusMessage = 'Footer & brand identity settings cleared from database.';
+        $this->statusMessage = 'Footer & brand identity settings cleared.';
     }
 
     public function resolveImageUrl(?string $path): ?string

@@ -152,7 +152,7 @@ class ShoppingCart extends Component
 
             if ($poolUsed[$poolId] > $poolAvailable) {
                 $this->statusMessage = null;
-                $this->errorMessage = 'Combined selected items sharing a stock pool exceed available stock.';
+                $this->errorMessage = 'Selected items exceed available stock.';
 
                 return;
             }

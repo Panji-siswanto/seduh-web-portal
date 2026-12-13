@@ -15,6 +15,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Models\PickupPoint;
 use App\Models\ProductVariant;
@@ -405,5 +406,46 @@ class InvoicesQrTrackingEmailsCsvTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertSame(OrderStatus::Finished, $deliveryShipped->fresh()->status);
+    }
+
+    public function test_order_status_history_display_note_normalizes_legacy_verbose_notes_on_tracking_views(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $customer = User::where('email', 'customer@seduh.test')->firstOrFail();
+        $order = $this->createPaidOrder($customer, FulfillmentMethod::Pickup, OrderStatus::Paid);
+
+        $legacyPlaced = OrderStatusHistory::create([
+            'order_id' => $order->id,
+            'from_status' => null,
+            'to_status' => OrderStatus::PendingPayment,
+            'changed_by' => $customer->id,
+            'note' => 'Order placed (30-minute stock reservation active).',
+        ]);
+
+        $legacyPaid = OrderStatusHistory::create([
+            'order_id' => $order->id,
+            'from_status' => OrderStatus::PendingPayment,
+            'to_status' => OrderStatus::Paid,
+            'changed_by' => null,
+            'note' => 'Payment confirmed via Midtrans (QRIS · SDH-20261213-ABCD-A1).',
+        ]);
+
+        $this->assertSame('Order placed.', $legacyPlaced->displayNote());
+        $this->assertSame('Payment confirmed via QRIS.', $legacyPaid->displayNote());
+
+        Livewire::actingAs($customer)
+            ->test(OrderHistory::class)
+            ->call('selectOrder', $order->id)
+            ->assertSee('Order placed.')
+            ->assertSee('Payment confirmed via QRIS.')
+            ->assertDontSee('30-minute stock reservation active');
+
+        Livewire::test(PublicOrderTracker::class)
+            ->set('orderCode', $order->order_number)
+            ->call('track')
+            ->assertSee('Order placed.')
+            ->assertSee('Payment confirmed via QRIS.')
+            ->assertDontSee('30-minute stock reservation active');
     }
 }

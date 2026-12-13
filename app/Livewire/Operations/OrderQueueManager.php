@@ -190,7 +190,7 @@ class OrderQueueManager extends Component
                 'from_status' => OrderStatus::ReadyForPickup,
                 'to_status' => OrderStatus::Finished,
                 'changed_by' => $userId,
-                'note' => 'Pickup verified and handed over via QR/code lookup.',
+                'note' => 'Pickup verified and completed.',
             ]);
         });
 

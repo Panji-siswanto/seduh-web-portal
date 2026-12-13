@@ -85,7 +85,7 @@ class ExpiredOrderReleaser
                     'from_status' => OrderStatus::PendingPayment,
                     'to_status' => OrderStatus::Expired,
                     'changed_by' => null,
-                    'note' => 'Automatically expired after 30-minute payment hold.',
+                    'note' => 'Payment window expired.',
                 ]);
 
                 $releasedCount++;

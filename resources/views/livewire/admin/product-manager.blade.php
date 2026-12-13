@@ -653,9 +653,6 @@
                                 <p class="text-xs font-bold uppercase tracking-wider text-coffee-700">
                                     {{ $managedVariantsProduct->variants->isEmpty() ? 'Assign Variants to Publish on Shop' : 'Assign Additional Variants' }}
                                 </p>
-                                <p class="text-[11px] text-coffee-500 mt-0.5">
-                                    Pick options below (or leave unchecked for 1 standard variant). Existing combinations are skipped automatically.
-                                </p>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">

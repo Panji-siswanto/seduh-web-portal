@@ -83,7 +83,7 @@
                                     @if ($order->pickupPoint)
                                         <p class="text-coffee-600">{{ $order->pickupPoint->name }}</p>
                                     @elseif ($order->shipment)
-                                        <p class="font-mono text-coffee-600">{{ $order->shipment->courier }} {{ $order->shipment->tracking_number ?: '(no resi)' }}</p>
+                                        <p class="font-mono text-coffee-600">{{ $order->shipment->courier }} {{ $order->shipment->tracking_number ?: 'Pending' }}</p>
                                     @endif
                                 </td>
                                 <td class="px-4 py-4 text-right font-bold text-coffee-950 whitespace-nowrap">
@@ -160,7 +160,7 @@
                             <p class="text-coffee-500 uppercase font-bold">Current Status</p>
                             <p class="font-bold text-seaweed-700 mt-0.5">{{ $selectedOrder->status->label() }}</p>
                             @if ($selectedOrder->expires_at && $selectedOrder->status->value === 'pending_payment')
-                                <p class="text-coffee-600">Hold until {{ $selectedOrder->expires_at->format('H:i') }}</p>
+                                <p class="text-coffee-600">Pay before {{ $selectedOrder->expires_at->format('H:i') }}</p>
                             @endif
                         </div>
                     </div>
@@ -168,7 +168,7 @@
                     @if ($selectedOrder->latestPayment)
                         <div class="text-xs rounded-2xl bg-cream-100 border border-coffee-200 p-3.5 flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <p class="font-bold uppercase text-coffee-600">Midtrans Payment</p>
+                                <p class="font-bold uppercase text-coffee-600">Payment</p>
                                 <p class="font-semibold text-coffee-950 mt-0.5">
                                     {{ $selectedOrder->latestPayment->paymentTypeLabel() }}
                                     &middot;
@@ -232,15 +232,12 @@
                         <p class="text-xs font-bold uppercase tracking-wider text-coffee-600">Update Fulfillment Status</p>
 
                         @if ($selectedOrder->fulfillment_method === \App\Enums\FulfillmentMethod::Pickup && $selectedOrder->status === \App\Enums\OrderStatus::ReadyForPickup)
-                            <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/70 p-4 space-y-2.5">
+                            <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/70 p-4">
                                 <button type="button"
                                         wire:click="openPickupModal({{ $selectedOrder->id }})"
                                         class="w-full px-4 py-2.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition shadow-sm">
                                     Verify Pickup QR &amp; Finish
                                 </button>
-                                <p class="text-[11px] text-seaweed-800 text-center">
-                                    Scan the customer's Pickup QR or enter the order code to confirm handover.
-                                </p>
                             </div>
                         @endif
 
@@ -259,7 +256,7 @@
                                 <div>
                                     <input type="text"
                                            wire:model="transitionNote"
-                                           placeholder="Optional status note for audit log..."
+                                           placeholder="Optional note..."
                                            class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                                     @error('transitionNote') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                                 </div>
@@ -271,7 +268,7 @@
                             </form>
                         @else
                             <p class="text-xs text-coffee-600 italic">
-                                This order is in a terminal state ({{ $selectedOrder->status->label() }}) and can no longer be transitioned.
+                                Order {{ strtolower($selectedOrder->status->label()) }}.
                             </p>
                         @endif
                     </div>
@@ -287,13 +284,14 @@
                                         </span>
                                         <span class="text-coffee-500">{{ $history->created_at?->format('d M, H:i') }}</span>
                                     </div>
+                                    @php $historyNote = $history->displayNote(); @endphp
                                     <p class="text-coffee-600 mt-0.5">
                                         By {{ $history->changer?->name ?? 'System' }}
-                                        @if ($history->note) &middot; {{ $history->note }} @endif
+                                        @if ($historyNote) &middot; {{ $historyNote }} @endif
                                     </p>
                                 </div>
                             @empty
-                                <p class="text-coffee-500">No status transitions logged yet.</p>
+                                <p class="text-coffee-500">No status updates yet.</p>
                             @endforelse
                         </div>
                     </div>

@@ -143,7 +143,7 @@
                                    }
                                }"
                                x-init="tick(); const t = setInterval(() => tick(), 1000); $cleanup(() => clearInterval(t));">
-                                <span x-text="label">Stock reserved until {{ $order->expires_at->format('d M Y, H:i') }}</span>
+                                <span x-text="label">Pay before {{ $order->expires_at->format('d M Y, H:i') }}</span>
                             </p>
                         @endif
                     </div>
@@ -234,7 +234,7 @@
                                                }
                                            }"
                                            x-init="tick(); const t = setInterval(() => tick(), 1000); $cleanup(() => clearInterval(t));">
-                                            <span x-text="label">Hold until {{ $selectedOrder->expires_at->format('d M Y, H:i') }}</span>
+                                            <span x-text="label">Pay before {{ $selectedOrder->expires_at->format('d M Y, H:i') }}</span>
                                         </p>
                                     @endif
                                 </div>
@@ -290,7 +290,7 @@
 
                                 @if (! $midtransConfigured)
                                     <p class="text-[11px] text-amber-900/90">
-                                        Configure <code>MIDTRANS_SERVER_KEY</code> and <code>MIDTRANS_CLIENT_KEY</code> in <code>.env</code> to enable live Midtrans Snap popup.
+                                        Online payment is currently unavailable.
                                     </p>
                                 @endif
 
@@ -479,8 +479,8 @@
                                         </span>
                                         <span class="text-coffee-500">{{ $history->created_at?->format('d M, H:i') }}</span>
                                     </div>
-                                    @if ($history->note)
-                                        <p class="text-coffee-600 mt-0.5">{{ $history->note }}</p>
+                                    @if ($historyNote = $history->displayNote())
+                                        <p class="text-coffee-600 mt-0.5">{{ $historyNote }}</p>
                                     @endif
                                 </div>
                             @empty

@@ -59,7 +59,6 @@
                        max="{{ now()->subDay()->format('Y-m-d') }}"
                        wire:model="birth_date"
                        class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                <p class="mt-1 text-xs text-coffee-500">{{ __('seduh.user_info.birth_date_help') }}</p>
                 @error('birth_date') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
             </div>
         </div>

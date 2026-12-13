@@ -24,7 +24,7 @@ class HomepageAndCatalogueTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('No Company Profile Content Published Yet');
+        $response->assertSee('Storefront Coming Soon');
         $response->assertSee('Contact Seduh Team');
         $response->assertDontSee('Easier Way to Drink');
         $response->assertDontSee('id="about"', false);
