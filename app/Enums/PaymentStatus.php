@@ -16,7 +16,7 @@ enum PaymentStatus: string
     {
         return match ($this) {
             self::Pending => 'Pending',
-            self::Settlement => 'Settled',
+            self::Settlement => 'Paid',
             self::Capture => 'Captured',
             self::Deny => 'Denied',
             self::Cancel => 'Cancelled',

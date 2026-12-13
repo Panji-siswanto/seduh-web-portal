@@ -1,5 +1,10 @@
 @props(['title' => 'Back-Office — Seduh', 'heading' => 'Operations Overview'])
 
+@php
+    $navBadges = app(\App\Services\BackofficeBadgeService::class)->countsFor(Auth::user());
+    $formatBadge = static fn (int $count): string => $count > 99 ? '99+' : (string) $count;
+@endphp
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
@@ -74,8 +79,13 @@
 
                             @can('manage-inventory')
                                 <a href="{{ route('manage.ops.inventory') }}"
-                                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('manage.ops.inventory') ? 'bg-seaweed-600 text-cream-50 shadow-sm' : 'text-cream-200 hover:bg-coffee-900 hover:text-cream-50' }}">
+                                   class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('manage.ops.inventory') ? 'bg-seaweed-600 text-cream-50 shadow-sm' : 'text-cream-200 hover:bg-coffee-900 hover:text-cream-50' }}">
                                     <span>{{ __('seduh.backoffice.inventory') }}</span>
+                                    @if ($navBadges['inventory'] > 0)
+                                        <span class="ml-auto min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full text-[11px] font-bold leading-none {{ request()->routeIs('manage.ops.inventory') ? 'bg-cream-50/20 text-cream-50' : 'bg-amber-500 text-coffee-950' }}">
+                                            {{ $formatBadge($navBadges['inventory']) }}
+                                        </span>
+                                    @endif
                                 </a>
                             @endcan
 
@@ -88,15 +98,25 @@
 
                             @can('manage-orders')
                                 <a href="{{ route('manage.ops.orders') }}"
-                                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('manage.ops.orders') ? 'bg-seaweed-600 text-cream-50 shadow-sm' : 'text-cream-200 hover:bg-coffee-900 hover:text-cream-50' }}">
+                                   class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('manage.ops.orders') ? 'bg-seaweed-600 text-cream-50 shadow-sm' : 'text-cream-200 hover:bg-coffee-900 hover:text-cream-50' }}">
                                     <span>{{ __('seduh.backoffice.order_queue') }}</span>
+                                    @if ($navBadges['orders'] > 0)
+                                        <span class="ml-auto min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full text-[11px] font-bold leading-none {{ request()->routeIs('manage.ops.orders') ? 'bg-cream-50/20 text-cream-50' : 'bg-seaweed-500 text-cream-50' }}">
+                                            {{ $formatBadge($navBadges['orders']) }}
+                                        </span>
+                                    @endif
                                 </a>
                             @endcan
 
                             @can('manage-shipments')
                                 <a href="{{ route('manage.ops.shipments') }}"
-                                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('manage.ops.shipments') ? 'bg-seaweed-600 text-cream-50 shadow-sm' : 'text-cream-200 hover:bg-coffee-900 hover:text-cream-50' }}">
+                                   class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('manage.ops.shipments') ? 'bg-seaweed-600 text-cream-50 shadow-sm' : 'text-cream-200 hover:bg-coffee-900 hover:text-cream-50' }}">
                                     <span>{{ __('seduh.backoffice.shipments') }}</span>
+                                    @if ($navBadges['shipments'] > 0)
+                                        <span class="ml-auto min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full text-[11px] font-bold leading-none {{ request()->routeIs('manage.ops.shipments') ? 'bg-cream-50/20 text-cream-50' : 'bg-seaweed-500 text-cream-50' }}">
+                                            {{ $formatBadge($navBadges['shipments']) }}
+                                        </span>
+                                    @endif
                                 </a>
                             @endcan
 
@@ -109,8 +129,13 @@
 
                             @can('manage-contact-inbox')
                                 <a href="{{ route('manage.ops.inbox') }}"
-                                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('manage.ops.inbox') ? 'bg-seaweed-600 text-cream-50 shadow-sm' : 'text-cream-200 hover:bg-coffee-900 hover:text-cream-50' }}">
+                                   class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('manage.ops.inbox') ? 'bg-seaweed-600 text-cream-50 shadow-sm' : 'text-cream-200 hover:bg-coffee-900 hover:text-cream-50' }}">
                                     <span>{{ __('seduh.backoffice.inbox') }}</span>
+                                    @if ($navBadges['inbox'] > 0)
+                                        <span class="ml-auto min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full text-[11px] font-bold leading-none {{ request()->routeIs('manage.ops.inbox') ? 'bg-cream-50/20 text-cream-50' : 'bg-amber-500 text-coffee-950' }}">
+                                            {{ $formatBadge($navBadges['inbox']) }}
+                                        </span>
+                                    @endif
                                 </a>
                             @endcan
                         </div>
@@ -146,8 +171,13 @@
 
                             @can('moderate-reviews')
                                 <a href="{{ route('manage.admin.reviews') }}"
-                                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('manage.admin.reviews') ? 'bg-seaweed-600 text-cream-50 shadow-sm' : 'text-cream-200 hover:bg-coffee-900 hover:text-cream-50' }}">
+                                   class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('manage.admin.reviews') ? 'bg-seaweed-600 text-cream-50 shadow-sm' : 'text-cream-200 hover:bg-coffee-900 hover:text-cream-50' }}">
                                     <span>{{ __('seduh.backoffice.reviews') }}</span>
+                                    @if ($navBadges['reviews'] > 0)
+                                        <span class="ml-auto min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full text-[11px] font-bold leading-none {{ request()->routeIs('manage.admin.reviews') ? 'bg-cream-50/20 text-cream-50' : 'bg-amber-500 text-coffee-950' }}">
+                                            {{ $formatBadge($navBadges['reviews']) }}
+                                        </span>
+                                    @endif
                                 </a>
                             @endcan
 
