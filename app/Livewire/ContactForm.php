@@ -6,6 +6,7 @@ use App\Enums\ContactStatus;
 use App\Enums\ContactTopic;
 use App\Models\ContactMessage;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -32,7 +33,17 @@ class ContactForm extends Component
 
     public function submit(): void
     {
+        $rateKey = 'contact-form:'.(Auth::id() ? 'u:'.Auth::id() : 'ip:'.request()->ip());
+
+        if (RateLimiter::tooManyAttempts($rateKey, 5)) {
+            $seconds = max(1, RateLimiter::availableIn($rateKey));
+            $this->addError('message', __('seduh.contact.rate_limited', ['seconds' => $seconds]));
+
+            return;
+        }
+
         $this->validate();
+        RateLimiter::hit($rateKey, 60);
 
         $mappedTopic = match (strtolower(trim($this->topic))) {
             'product', 'product & seaweed sachet', 'produk & sachet rumput laut' => ContactTopic::Product,

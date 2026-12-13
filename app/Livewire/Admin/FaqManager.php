@@ -5,11 +5,17 @@ namespace App\Livewire\Admin;
 use App\Models\Faq;
 use App\Models\FaqCategory;
 use App\Services\TranslationHelperService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 class FaqManager extends Component
 {
+    public function boot(): void
+    {
+        abort_unless(Auth::user()?->can('manage-cms'), 403);
+    }
+
     public string $newCategoryName = '';
 
     public string $newCategoryNameId = '';

@@ -159,6 +159,7 @@ return [
         'message_placeholder' => 'Tell us how we can brew for you...',
         'send_button' => 'Send Message',
         'sending' => 'Sending...',
+        'rate_limited' => 'Too many inquiries sent. Please wait :seconds seconds before submitting again.',
     ],
 
     'cart' => [
@@ -258,8 +259,7 @@ return [
         'grand_total' => 'Grand Total',
         'hold_notice_prefix' => 'Placing your order reserves stock for',
         'hold_minutes' => '30 minutes',
-        'hold_notice_mid' => 'in',
-        'hold_notice_suffix' => 'status. Unpaid orders expire automatically after 30 minutes.',
+        'hold_notice_suffix' => 'while awaiting payment. Unpaid orders expire automatically after 30 minutes.',
         'place_order_btn' => 'Place Order & Reserve Stock',
     ],
 

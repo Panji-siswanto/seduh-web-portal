@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SiteSetting extends Model
 {
+    private const REQUEST_CACHE_ATTRIBUTE = 'seduh.site_settings_map';
+
     protected $primaryKey = 'key';
 
     public $incrementing = false;
@@ -35,9 +37,39 @@ class SiteSetting extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => static::flushRequestCache());
+        static::deleted(fn () => static::flushRequestCache());
+    }
+
+    public static function flushRequestCache(): void
+    {
+        if (app()->bound('request')) {
+            request()->attributes->remove(self::REQUEST_CACHE_ATTRIBUTE);
+        }
+    }
+
+    protected static function findCached(string $key): ?self
+    {
+        if (! app()->bound('request')) {
+            return static::find($key);
+        }
+
+        $attributes = request()->attributes;
+        $map = $attributes->get(self::REQUEST_CACHE_ATTRIBUTE);
+
+        if (! $map instanceof \Illuminate\Support\Collection) {
+            $map = static::query()->get()->keyBy('key');
+            $attributes->set(self::REQUEST_CACHE_ATTRIBUTE, $map);
+        }
+
+        return $map->get($key);
+    }
+
     public static function getValue(string $key, mixed $default = null): mixed
     {
-        $setting = static::find($key);
+        $setting = static::findCached($key);
 
         if (! $setting) {
             return $default;
@@ -53,7 +85,7 @@ class SiteSetting extends Model
 
     public static function getLocalizedValue(string $key, mixed $default = null, ?string $locale = null): mixed
     {
-        $setting = static::find($key);
+        $setting = static::findCached($key);
 
         if (! $setting) {
             return $default;

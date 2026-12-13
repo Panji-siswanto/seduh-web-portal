@@ -3,12 +3,18 @@
 namespace App\Livewire\Operations;
 
 use App\Models\Supplier;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class SupplierManager extends Component
 {
     use WithPagination;
+
+    public function boot(): void
+    {
+        abort_unless(Auth::user()?->can('manage-suppliers-restocks'), 403);
+    }
 
     public string $search = '';
 

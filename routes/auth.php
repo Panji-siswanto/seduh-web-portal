@@ -18,16 +18,20 @@ Route::prefix('auth/google')->name('google.')->group(function () {
 // Guest Authentication & Password Recovery Routes
 Route::middleware('guest')->group(function () {
     Route::get('register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('register', [AuthController::class, 'register']);
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('login', [AuthController::class, 'login']);
 
     Route::get('forgot-password', [PasswordController::class, 'showForgotPassword'])->name('password.request');
-    Route::post('forgot-password', [PasswordController::class, 'sendResetLink'])->name('password.email');
+    Route::post('forgot-password', [PasswordController::class, 'sendResetLink'])
+        ->middleware('throttle:10,1')
+        ->name('password.email');
 
     Route::get('reset-password/{token}', [PasswordController::class, 'showResetPassword'])->name('password.reset');
-    Route::post('reset-password', [PasswordController::class, 'resetPassword'])->name('password.store');
+    Route::post('reset-password', [PasswordController::class, 'resetPassword'])
+        ->middleware('throttle:10,1')
+        ->name('password.store');
 });
 
 // Signed Email Verification Link (works across devices & browsers without requiring an active session)

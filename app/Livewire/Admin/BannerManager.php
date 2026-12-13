@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Enums\BannerPlacement;
 use App\Models\Banner;
 use App\Services\TranslationHelperService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -14,6 +15,11 @@ use Livewire\WithFileUploads;
 class BannerManager extends Component
 {
     use WithFileUploads;
+
+    public function boot(): void
+    {
+        abort_unless(Auth::user()?->can('manage-cms'), 403);
+    }
 
     public bool $showModal = false;
 
