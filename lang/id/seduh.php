@@ -32,6 +32,9 @@ return [
         'visit_account' => 'Kunjungi & Akun',
         'open_catalogue' => 'Buka Katalog',
         'sign_in_shop' => 'Masuk untuk Belanja',
+        'terms' => 'Syarat & Ketentuan',
+        'privacy' => 'Kebijakan Privasi',
+        'refund_policy' => 'Kebijakan Pengembalian Dana',
     ],
 
     'home' => [
@@ -280,10 +283,12 @@ return [
         'simulate_paid' => 'Simulasi Lunas (QRIS)',
         'simulate_expired' => 'Simulasi Kedaluwarsa',
         'payment_verified' => 'Pembayaran Terverifikasi',
-        'settled' => 'Lunas pada',
+        'settled' => 'Dibayar pada',
         'scheduled_pickup' => 'Jadwal Pengambilan',
         'pickup_qr_title' => 'Kode QR Pengambilan',
         'pickup_qr_hint' => 'Tunjukkan di booth saat ambil',
+        'pickup_qr_tap_zoom' => 'Ketuk QR untuk perbesar',
+        'close' => 'Tutup',
         'pending_dispatch' => 'Menunggu pengiriman',
         'ordered_items' => 'Item Dipesan',
         'reviewed' => 'Diulas (:rating/5)',
@@ -467,6 +472,86 @@ return [
             'badge' => 'Kesalahan Server',
             'title' => 'Terjadi gangguan tak terduga saat memuat halaman ini.',
             'message' => 'Sistem kami mengalami sedikit kendala. Silakan tunggu sejenak dan coba lagi, atau kembali ke beranda Seduh.',
+        ],
+    ],
+
+    'policies' => [
+        'eyebrow' => 'Legal & Kepatuhan',
+        'last_updated' => 'Terakhir Diperbarui',
+        'contact_title' => 'Kontak Merchant & Dukungan Booth',
+        'contact_subtitle' => 'Hubungi tim BINUS Kampus Anggrek kami secara langsung untuk pertanyaan pesanan, pembayaran, atau privasi.',
+        'contact_us_btn' => 'Hubungi Kami',
+        'terms' => [
+            'page_title' => 'Syarat & Ketentuan — Seduh',
+            'meta_description' => 'Syarat dan ketentuan layanan Seduh Web Portal terkait pemesanan, reservasi stok 30 menit, Midtrans, pickup kampus, dan pengiriman.',
+            'title' => 'Syarat & Ketentuan',
+            'intro' => 'Selamat datang di Seduh. Dengan menelusuri menu, membuat pesanan, atau menyelesaikan checkout di BINUS Kampus Anggrek maupun online, Anda menyetujui ketentuan berikut.',
+            'sections' => [
+                [
+                    'heading' => '1. Penawaran Produk & Harga',
+                    'body' => 'Seduh menjual pouch kopi susu rumput laut edibel larut air, gelas signature seduhan segar, serta paket bundling kampus dalam Rupiah Indonesia (IDR). Harga dan ketersediaan stok tersinkronisasi langsung dengan inventori kami.',
+                ],
+                [
+                    'heading' => '2. Pemesanan & Reservasi Stok 30 Menit',
+                    'body' => 'Membuat pesanan akan mereservasi stok secara sementara selama 30 menit sambil menunggu konfirmasi pembayaran. Pesanan yang belum dibayar otomatis kedaluwarsa setelah 30 menit dan stok kembali dilepas.',
+                ],
+                [
+                    'heading' => '3. Pemrosesan Pembayaran Midtrans',
+                    'body' => 'Pembayaran online diproses dengan aman melalui Midtrans (QRIS, e-wallet, Virtual Account, atau kanal pembayaran aktif). Pesanan lunas otomatis terverifikasi dan menghasilkan faktur PDF resmi beserta QR verifikasi.',
+                ],
+                [
+                    'heading' => '4. Ambil di Kampus & Pengiriman Kurir',
+                    'body' => 'Pengambilan di Kampus (Campus Pickup) gratis dan dilakukan di booth Universitas BINUS pada jadwal pilihan Anda. Pengiriman kurir dikirim dari BINUS Kampus Anggrek (Jl. Kebon Jeruk Raya No. 27, Jakarta Barat 11530) dengan tarif dinamis berdasarkan zona tujuan dan berat.',
+                ],
+            ],
+        ],
+        'privacy' => [
+            'page_title' => 'Kebijakan Privasi — Seduh',
+            'meta_description' => 'Cara Seduh mengumpulkan, menggunakan, dan melindungi data akun, info telepon/ulang tahun opsional, alamat pengiriman, dan transaksi Midtrans.',
+            'title' => 'Kebijakan Privasi',
+            'intro' => 'Seduh menghormati privasi Anda dan membatasi pengumpulan data pribadi hanya untuk memproses pesanan minuman, koordinasi pickup kampus, dan pengiriman paket.',
+            'sections' => [
+                [
+                    'heading' => '1. Informasi yang Kami Kumpulkan',
+                    'body' => 'Kami menyimpan nama dan email akun (termasuk login Google OAuth opsional), alamat pengiriman Indonesia tersimpan, riwayat pesanan, serta data kontak profil opsional (nomor telepon/WhatsApp, jenis kelamin, tanggal lahir) yang dapat Anda hapus kapan saja.',
+                ],
+                [
+                    'heading' => '2. Keamanan Kredensial Pembayaran',
+                    'body' => 'Seduh tidak pernah menyimpan PIN bank, kredensial e-wallet, atau nomor kartu penuh. Input pembayaran sensitif berlangsung aman di Midtrans Snap, dan kami hanya menyimpan status transaksi, metode pembayaran, serta kode referensi pesanan.',
+                ],
+                [
+                    'heading' => '3. Privasi Halaman Lacak Pesanan Publik',
+                    'body' => 'Halaman publik /track hanya menampilkan linimasa status pesanan berdasarkan kode pesanan yang tepat. Alamat lengkap, nama penerima, nomor telepon, dan email tetap disamarkan demi privasi.',
+                ],
+                [
+                    'heading' => '4. Permintaan Data & Penghapusan Akun',
+                    'body' => 'Anda dapat memperbarui detail opsional, mengelola alamat tersimpan, atau menghapus akun secara permanen melalui Pengaturan Profil, maupun menghubungi tim kami melalui kontak merchant di bawah.',
+                ],
+            ],
+        ],
+        'refund' => [
+            'page_title' => 'Kebijakan Pengembalian Dana & Pembatalan — Seduh',
+            'meta_description' => 'Aturan pembatalan pesanan Seduh, batas kedaluwarsa 30 menit, refund sebelum peracikan, dan penggantian item rusak.',
+            'title' => 'Kebijakan Pengembalian Dana & Pembatalan',
+            'intro' => 'Karena Seduh menyajikan minuman kopi segar sekaligus produk kemasan pouch, kebijakan pembatalan dan refund kami menyeimbangkan kenyamanan pelanggan serta standar keamanan pangan.',
+            'sections' => [
+                [
+                    'heading' => '1. Pembatalan Pesanan Belum Dibayar & Batas 30 Menit',
+                    'body' => 'Pesanan berstatus Menunggu Pembayaran dapat dibatalkan langsung dari halaman Pesanan Saya tanpa biaya, atau otomatis kedaluwarsa setelah 30 menit dengan pelepasan stok otomatis.',
+                ],
+                [
+                    'heading' => '2. Permintaan Refund Sebelum Persiapan',
+                    'body' => 'Pesanan lunas yang belum masuk tahap peracikan maupun pengiriman kurir dapat dibatalkan dengan pengembalian dana penuh melalui layanan dukungan WhatsApp atau email dengan menyertakan nomor pesanan Seduh.',
+                ],
+                [
+                    'heading' => '3. Minuman Segar & Kendala Pengiriman',
+                    'body' => 'Setelah pesanan minuman segar mulai diracik, pembatalan tidak dapat dilakukan kecuali terjadi kesalahan dari pihak booth. Jika pouch atau paket yang dikirim rusak/tumpah/salah, laporkan dalam 24 jam dengan foto dan kode pesanan untuk penggantian atau refund.',
+                ],
+                [
+                    'heading' => '4. Estimasi Proses Pengembalian Dana',
+                    'body' => 'Pengembalian dana yang disetujui untuk transaksi Midtrans (QRIS/e-wallet/transfer bank) diproses kembali ke rekening/dompet pelanggan dalam estimasi 3–7 hari kerja tergantung penyedia pembayaran.',
+                ],
+            ],
         ],
     ],
 ];

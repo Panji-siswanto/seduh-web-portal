@@ -4,6 +4,7 @@ use App\Http\Controllers\Backoffice\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\PolicyController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -19,6 +20,10 @@ Route::get('/track/{orderNumber}', fn (string $orderNumber) => view('track', ['o
 Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])
     ->middleware('throttle:120,1')
     ->name('webhooks.midtrans');
+
+Route::get('/terms', [PolicyController::class, 'terms'])->name('policy.terms');
+Route::get('/privacy', [PolicyController::class, 'privacy'])->name('policy.privacy');
+Route::get('/refund-policy', [PolicyController::class, 'refund'])->name('policy.refund');
 
 Route::middleware(['auth', 'verified', 'role:admin|manager'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

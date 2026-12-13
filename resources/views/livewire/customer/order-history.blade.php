@@ -354,14 +354,47 @@
                             </div>
 
                             @if (in_array($selectedOrder->status->value, ['paid', 'processing', 'ready_for_pickup'], true))
-                                <div class="flex items-center gap-3 rounded-xl bg-white border border-seaweed-200 px-3 py-2.5 shrink-0">
-                                    <img src="{{ app(\App\Services\OrderQrCodeService::class)->dataUri($selectedOrder, 96) }}"
-                                         alt="Pickup Verification QR"
-                                         class="w-16 h-16 rounded border border-coffee-200" />
-                                    <div>
-                                        <p class="text-[10px] font-bold uppercase tracking-wider text-seaweed-800">{{ __('seduh.orders.pickup_qr_title') }}</p>
-                                        <p class="font-mono text-[11px] font-bold text-coffee-950 mt-0.5">{{ $selectedOrder->order_number }}</p>
-                                        <p class="text-[10px] text-coffee-600">{{ __('seduh.orders.pickup_qr_hint') }}</p>
+                                <div x-data="{ qrZoomOpen: false }" class="shrink-0">
+                                    <button type="button"
+                                            @click="qrZoomOpen = true"
+                                            class="group flex items-center gap-3 rounded-xl bg-white border border-seaweed-200 px-3 py-2.5 text-left hover:border-seaweed-500 hover:shadow-sm transition cursor-pointer">
+                                        <img src="{{ app(\App\Services\OrderQrCodeService::class)->dataUri($selectedOrder, 96) }}"
+                                             alt="Pickup Verification QR"
+                                             class="w-16 h-16 rounded border border-coffee-200 group-hover:scale-105 transition" />
+                                        <div>
+                                            <p class="text-[10px] font-bold uppercase tracking-wider text-seaweed-800">{{ __('seduh.orders.pickup_qr_title') }}</p>
+                                            <p class="font-mono text-[11px] font-bold text-coffee-950 mt-0.5">{{ $selectedOrder->order_number }}</p>
+                                            <p class="text-[10px] text-coffee-600">{{ __('seduh.orders.pickup_qr_hint') }}</p>
+                                            <p class="text-[10px] font-semibold text-seaweed-700 mt-0.5">{{ __('seduh.orders.pickup_qr_tap_zoom') }} &rarr;</p>
+                                        </div>
+                                    </button>
+
+                                    <div x-show="qrZoomOpen"
+                                         x-cloak
+                                         @keydown.escape.window="qrZoomOpen = false"
+                                         @click.self="qrZoomOpen = false"
+                                         class="fixed inset-0 z-[70] flex items-center justify-center bg-coffee-950/75 backdrop-blur-sm p-4">
+                                        <div class="w-full max-w-sm rounded-3xl bg-cream-50 border border-coffee-200 shadow-2xl p-6 text-center space-y-4">
+                                            <div>
+                                                <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-seaweed-700">{{ __('seduh.orders.pickup_qr_title') }}</p>
+                                                <h4 class="font-serif text-2xl font-bold text-coffee-950 mt-0.5">{{ $selectedOrder->order_number }}</h4>
+                                                <p class="text-xs text-coffee-600 mt-0.5">{{ $selectedOrder->pickupPoint->name }}</p>
+                                            </div>
+
+                                            <div class="inline-flex p-4 rounded-2xl bg-white border border-coffee-200 shadow-inner">
+                                                <img src="{{ app(\App\Services\OrderQrCodeService::class)->dataUri($selectedOrder, 260) }}"
+                                                     alt="Enlarged Pickup Verification QR"
+                                                     class="w-60 h-60" />
+                                            </div>
+
+                                            <p class="text-xs text-coffee-600">{{ __('seduh.orders.pickup_qr_hint') }}</p>
+
+                                            <button type="button"
+                                                    @click="qrZoomOpen = false"
+                                                    class="w-full px-5 py-2.5 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition">
+                                                {{ __('seduh.orders.close') }}
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             @endif

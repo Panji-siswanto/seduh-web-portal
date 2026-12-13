@@ -24,7 +24,7 @@
 
     @if (filled(config('midtrans.client_key')))
         @push('scripts')
-            <script src="{{ config('midtrans.snap_js_url') }}" data-client-key="{{ config('midtrans.client_key') }}"></script>
+            <script src="{{ app(\App\Services\MidtransService::class)->snapJsUrl() }}" data-client-key="{{ config('midtrans.client_key') }}"></script>
         @endpush
     @endif
 </x-layouts.app>
