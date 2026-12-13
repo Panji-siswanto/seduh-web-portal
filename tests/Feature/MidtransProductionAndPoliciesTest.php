@@ -15,14 +15,18 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\PickupPoint;
 use App\Models\ProductVariant;
+use App\Models\Restock;
+use App\Models\RestockItem;
 use App\Models\Review;
 use App\Models\Shipment;
 use App\Models\User;
 use App\Services\BackofficeBadgeService;
 use App\Services\MidtransService;
+use Database\Seeders\Catalogue\DemoProductSeeder;
 use Database\Seeders\Catalogue\LiveDemoPricingSeeder;
 use Database\Seeders\Catalogue\ProductSeeder;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\Operations\OpeningRestockSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
@@ -163,21 +167,51 @@ class MidtransProductionAndPoliciesTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
+        $openingCostFor = function (string $sku): int {
+            $restockId = Restock::where('reference_no', 'RST-OPENING-001')->value('id');
+            $variantId = ProductVariant::where('sku', $sku)->value('id');
+
+            return (int) RestockItem::query()
+                ->where('restock_id', $restockId)
+                ->where('product_variant_id', $variantId)
+                ->value('unit_cost');
+        };
+
         $this->assertSame(20000, ProductVariant::where('sku', 'SDH-CUP-ICED')->value('price'));
         $this->assertSame(27000, ProductVariant::where('sku', 'SDH-POUCH-ORIG')->value('price'));
         $this->assertSame(34000, ProductVariant::where('sku', 'SDH-DUO-PACK')->value('price'));
+        $this->assertSame(16000, $openingCostFor('SDH-CUP-ICED'));
+        $this->assertSame(12000, $openingCostFor('SDH-POUCH-ORIG'));
+        $this->assertSame(12000, $openingCostFor('SDH-POUCH-LESS'));
 
+        $this->seed(DemoProductSeeder::class);
+
+        $this->assertSame(1000, ProductVariant::where('sku', 'SDH-CUP-ICED')->value('price'));
+        $this->assertSame(1500, ProductVariant::where('sku', 'SDH-POUCH-ORIG')->value('price'));
+        $this->assertSame(2000, ProductVariant::where('sku', 'SDH-DUO-PACK')->value('price'));
+        $this->assertSame(800, $openingCostFor('SDH-CUP-ICED'));
+        $this->assertSame(600, $openingCostFor('SDH-POUCH-ORIG'));
+        $this->assertSame(600, $openingCostFor('SDH-POUCH-LESS'));
+
+        $this->seed(ProductSeeder::class);
+        $this->seed(OpeningRestockSeeder::class);
+
+        $this->assertSame(20000, ProductVariant::where('sku', 'SDH-CUP-ICED')->value('price'));
+        $this->assertSame(27000, ProductVariant::where('sku', 'SDH-POUCH-ORIG')->value('price'));
+        $this->assertSame(34000, ProductVariant::where('sku', 'SDH-DUO-PACK')->value('price'));
+        $this->assertSame(16000, $openingCostFor('SDH-CUP-ICED'));
+        $this->assertSame(12000, $openingCostFor('SDH-POUCH-ORIG'));
+        $this->assertSame(12000, $openingCostFor('SDH-POUCH-LESS'));
+
+        // Backward-compatible alias continues applying the same demo prices & scaled costs
         $this->seed(LiveDemoPricingSeeder::class);
 
         $this->assertSame(1000, ProductVariant::where('sku', 'SDH-CUP-ICED')->value('price'));
         $this->assertSame(1500, ProductVariant::where('sku', 'SDH-POUCH-ORIG')->value('price'));
         $this->assertSame(2000, ProductVariant::where('sku', 'SDH-DUO-PACK')->value('price'));
-
-        $this->seed(ProductSeeder::class);
-
-        $this->assertSame(20000, ProductVariant::where('sku', 'SDH-CUP-ICED')->value('price'));
-        $this->assertSame(27000, ProductVariant::where('sku', 'SDH-POUCH-ORIG')->value('price'));
-        $this->assertSame(34000, ProductVariant::where('sku', 'SDH-DUO-PACK')->value('price'));
+        $this->assertSame(800, $openingCostFor('SDH-CUP-ICED'));
+        $this->assertSame(600, $openingCostFor('SDH-POUCH-ORIG'));
+        $this->assertSame(600, $openingCostFor('SDH-POUCH-LESS'));
     }
 
     public function test_force_https_flag_forces_https_generated_urls_when_enabled(): void
