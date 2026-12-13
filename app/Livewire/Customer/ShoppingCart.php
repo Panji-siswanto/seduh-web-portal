@@ -11,8 +11,13 @@ use Livewire\Component;
 
 class ShoppingCart extends Component
 {
+    private const SELECTION_SESSION_KEY = 'checkout.selected_cart_item_ids';
+
     /** @var array<int, string> */
     public array $itemNotes = [];
+
+    /** @var array<int, int> */
+    public array $selectedItemIds = [];
 
     public ?string $statusMessage = null;
 
@@ -20,7 +25,144 @@ class ShoppingCart extends Component
 
     public function mount(): void
     {
-        $this->syncItemNotes();
+        $cart = Cart::where('user_id', Auth::id())
+            ->with('items.productVariant.product')
+            ->first();
+
+        if (! $cart) {
+            $this->itemNotes = [];
+            $this->selectedItemIds = [];
+
+            return;
+        }
+
+        $sellableIds = [];
+        foreach ($cart->items as $item) {
+            $this->itemNotes[$item->id] = $item->notes ?? '';
+            if ($this->isVariantSellable($item->productVariant)) {
+                $sellableIds[] = (int) $item->id;
+            }
+        }
+
+        if (session()->has(self::SELECTION_SESSION_KEY)) {
+            $savedIds = array_map('intval', (array) session(self::SELECTION_SESSION_KEY, []));
+            $this->selectedItemIds = array_values(array_intersect($sellableIds, $savedIds));
+        } else {
+            $this->selectedItemIds = $sellableIds;
+        }
+    }
+
+    public function toggleItem(int $itemId): void
+    {
+        $item = $this->findOwnedItem($itemId);
+        $id = (int) $item->id;
+
+        if (in_array($id, $this->selectedItemIds, true)) {
+            $this->selectedItemIds = array_values(array_filter(
+                $this->selectedItemIds,
+                fn (int $selectedId): bool => $selectedId !== $id
+            ));
+        } else {
+            if (! $this->isVariantSellable($item->productVariant)) {
+                $this->statusMessage = null;
+                $this->errorMessage = 'Unavailable items cannot be selected for checkout. Remove them first.';
+
+                return;
+            }
+
+            $this->selectedItemIds[] = $id;
+            $this->selectedItemIds = array_values(array_unique(array_map('intval', $this->selectedItemIds)));
+        }
+
+        $this->errorMessage = null;
+        session()->put(self::SELECTION_SESSION_KEY, $this->selectedItemIds);
+    }
+
+    public function toggleSelectAll(): void
+    {
+        $cart = Cart::where('user_id', Auth::id())
+            ->with('items.productVariant.product')
+            ->first();
+
+        $sellableIds = $cart
+            ? $cart->items
+                ->filter(fn (CartItem $item): bool => $this->isVariantSellable($item->productVariant))
+                ->pluck('id')
+                ->map(fn ($id): int => (int) $id)
+                ->values()
+                ->all()
+            : [];
+
+        $allSelected = count($sellableIds) > 0 && count(array_diff($sellableIds, $this->selectedItemIds)) === 0;
+
+        $this->selectedItemIds = $allSelected ? [] : $sellableIds;
+        $this->errorMessage = null;
+        session()->put(self::SELECTION_SESSION_KEY, $this->selectedItemIds);
+    }
+
+    public function proceedToCheckout(): void
+    {
+        $cart = Cart::where('user_id', Auth::id())
+            ->with([
+                'items.productVariant.product',
+                'items.productVariant.optionValues',
+                'items.productVariant.inventory',
+                'items.productVariant.stockSource.inventory',
+            ])
+            ->first();
+
+        if (! $cart || $cart->items->isEmpty()) {
+            $this->statusMessage = null;
+            $this->errorMessage = 'Your shopping cart is empty.';
+
+            return;
+        }
+
+        $selectedLookup = array_flip(array_map('intval', $this->selectedItemIds));
+        $selectedItems = $cart->items->filter(fn (CartItem $ci): bool => isset($selectedLookup[(int) $ci->id]))->values();
+
+        if ($selectedItems->isEmpty()) {
+            $this->statusMessage = null;
+            $this->errorMessage = 'Please select at least one item to checkout.';
+
+            return;
+        }
+
+        $poolUsed = [];
+        foreach ($selectedItems as $ci) {
+            $variant = $ci->productVariant;
+            if (! $this->isVariantSellable($variant)) {
+                $this->statusMessage = null;
+                $this->errorMessage = 'One or more selected items are unavailable. Uncheck or remove them before checkout.';
+
+                return;
+            }
+
+            $available = $variant->available_stock;
+            if ($available <= 0 || $ci->quantity > $available) {
+                $this->statusMessage = null;
+                $this->errorMessage = "Insufficient stock for {$variant->product?->name} ({$variant->label}). Adjust quantity before checkout.";
+
+                return;
+            }
+
+            $poolId = $variant->effectiveStockVariantId();
+            $poolUsed[$poolId] = ($poolUsed[$poolId] ?? 0) + ($ci->quantity * $variant->effectiveMultiplier());
+            $poolAvailable = $variant->effectiveInventory()?->available ?? 0;
+
+            if ($poolUsed[$poolId] > $poolAvailable) {
+                $this->statusMessage = null;
+                $this->errorMessage = 'Combined selected items sharing a stock pool exceed available stock.';
+
+                return;
+            }
+        }
+
+        $validIds = $selectedItems->pluck('id')->map(fn ($id): int => (int) $id)->values()->all();
+        $this->selectedItemIds = $validIds;
+        session()->put(self::SELECTION_SESSION_KEY, $validIds);
+
+        $this->redirectRoute('checkout', ['items' => implode(',', $validIds)]);
     }
 
     public function incrementItem(int $itemId): void
@@ -101,8 +243,15 @@ class ShoppingCart extends Component
     {
         $item = $this->findOwnedItem($itemId);
         $variantId = $item->product_variant_id;
+        $removedId = (int) $item->id;
         $item->delete();
         unset($this->itemNotes[$itemId]);
+
+        $this->selectedItemIds = array_values(array_filter(
+            $this->selectedItemIds,
+            fn (int $id): bool => $id !== $removedId
+        ));
+        session()->put(self::SELECTION_SESSION_KEY, $this->selectedItemIds);
 
         Cache::forget('seduh.catalogue.cart_membership');
         Cache::forget('seduh.variant.other_carts.'.$variantId);
@@ -126,6 +275,9 @@ class ShoppingCart extends Component
         }
 
         $this->itemNotes = [];
+        $this->selectedItemIds = [];
+        session()->forget(self::SELECTION_SESSION_KEY);
+
         $this->errorMessage = null;
         $this->statusMessage = 'Your cart has been cleared.';
         $this->dispatch('cart-updated');
@@ -155,21 +307,6 @@ class ShoppingCart extends Component
             && $variant->product->is_active;
     }
 
-    private function syncItemNotes(): void
-    {
-        $cart = Cart::where('user_id', Auth::id())->with('items')->first();
-
-        if (! $cart) {
-            $this->itemNotes = [];
-
-            return;
-        }
-
-        foreach ($cart->items as $item) {
-            $this->itemNotes[$item->id] = $item->notes ?? '';
-        }
-    }
-
     public function render()
     {
         app(ExpiredOrderReleaser::class)->release();
@@ -185,18 +322,33 @@ class ShoppingCart extends Component
             ->first();
 
         $rows = collect();
-        $subtotal = 0;
         $totalQty = 0;
-        $totalWeightGrams = 0;
-        $hasIssues = false;
+        $selectedCount = 0;
+        $selectedQty = 0;
+        $selectedSubtotal = 0;
+        $selectedWeightGrams = 0;
+        $hasSelectedIssues = false;
+        $sellableIds = [];
 
         if ($cart) {
-            $poolBaseUsed = [];
+            foreach ($cart->items as $ci) {
+                if ($this->isVariantSellable($ci->productVariant)) {
+                    $sellableIds[] = (int) $ci->id;
+                }
+            }
+
+            $this->selectedItemIds = array_values(array_intersect(
+                $sellableIds,
+                array_map('intval', $this->selectedItemIds)
+            ));
+            $selectedLookup = array_flip($this->selectedItemIds);
+
+            $selectedPoolBaseUsed = [];
             foreach ($cart->items as $ci) {
                 $v = $ci->productVariant;
-                if ($this->isVariantSellable($v)) {
+                if (isset($selectedLookup[(int) $ci->id]) && $this->isVariantSellable($v)) {
                     $pid = $v->effectiveStockVariantId();
-                    $poolBaseUsed[$pid] = ($poolBaseUsed[$pid] ?? 0) + ($ci->quantity * $v->effectiveMultiplier());
+                    $selectedPoolBaseUsed[$pid] = ($selectedPoolBaseUsed[$pid] ?? 0) + ($ci->quantity * $v->effectiveMultiplier());
                 }
             }
 
@@ -208,22 +360,27 @@ class ShoppingCart extends Component
                 $variant = $item->productVariant;
                 $product = $variant?->product;
                 $sellable = $this->isVariantSellable($variant);
+                $isSelected = $sellable && isset($selectedLookup[(int) $item->id]);
                 $available = $variant?->available_stock ?? 0;
                 $poolId = $variant?->effectiveStockVariantId();
                 $poolAvailable = $variant?->effectiveInventory()?->available ?? 0;
-                $poolTotalUsed = $poolId !== null ? ($poolBaseUsed[$poolId] ?? 0) : 0;
-                $sharedPoolExceeded = $sellable && $poolTotalUsed > $poolAvailable;
+                $selectedPoolTotalUsed = $poolId !== null ? ($selectedPoolBaseUsed[$poolId] ?? 0) : 0;
+                $sharedPoolExceeded = $sellable && $isSelected && $selectedPoolTotalUsed > $poolAvailable;
                 $exceedsStock = $sellable && ($available <= 0 || $item->quantity > $available || $sharedPoolExceeded);
-
-                if (! $sellable || $exceedsStock) {
-                    $hasIssues = true;
-                }
 
                 $price = $variant?->price ?? 0;
                 $lineTotal = $price * $item->quantity;
-                $subtotal += $lineTotal;
                 $totalQty += $item->quantity;
-                $totalWeightGrams += ($variant?->weight_grams ?? 0) * $item->quantity;
+
+                if ($isSelected) {
+                    $selectedCount++;
+                    $selectedQty += $item->quantity;
+                    $selectedSubtotal += $lineTotal;
+                    $selectedWeightGrams += ($variant?->weight_grams ?? 0) * $item->quantity;
+                    if ($exceedsStock) {
+                        $hasSelectedIssues = true;
+                    }
+                }
 
                 $image = $product?->primaryImage ?? $product?->images->first();
                 $imageUrl = $image ? $image->url : asset('seduh-assets/seduh-pouch.jpg');
@@ -234,20 +391,30 @@ class ShoppingCart extends Component
                     'product' => $product,
                     'image_url' => $imageUrl,
                     'sellable' => $sellable,
+                    'selected' => $isSelected,
                     'available' => $available,
                     'exceeds_stock' => $exceedsStock,
                     'shared_pool_exceeded' => $sharedPoolExceeded && $item->quantity <= $available,
                     'line_total' => $lineTotal,
                 ]);
             }
+        } else {
+            $this->selectedItemIds = [];
         }
+
+        $sellableCount = count($sellableIds);
+        $allSellableSelected = $sellableCount > 0 && count(array_diff($sellableIds, $this->selectedItemIds)) === 0;
 
         return view('livewire.customer.shopping-cart', [
             'rows' => $rows,
-            'subtotal' => $subtotal,
             'totalQty' => $totalQty,
-            'totalWeightGrams' => $totalWeightGrams,
-            'hasIssues' => $hasIssues,
+            'selectedCount' => $selectedCount,
+            'sellableCount' => $sellableCount,
+            'allSellableSelected' => $allSellableSelected,
+            'selectedQty' => $selectedQty,
+            'selectedSubtotal' => $selectedSubtotal,
+            'selectedWeightGrams' => $selectedWeightGrams,
+            'hasSelectedIssues' => $hasSelectedIssues,
         ]);
     }
 }

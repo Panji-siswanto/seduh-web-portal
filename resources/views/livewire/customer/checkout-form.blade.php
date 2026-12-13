@@ -15,7 +15,11 @@
         <div class="rounded-3xl bg-cream-50 border border-coffee-200 p-12 text-center space-y-4 shadow-sm">
             <h2 class="font-serif text-3xl font-bold text-coffee-950">Nothing to Check Out Yet</h2>
             <p class="text-sm text-coffee-600">Add items from the Seduh catalogue before proceeding to checkout.</p>
-            <div>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <a href="{{ route('cart') }}"
+                   class="inline-flex px-6 py-3 rounded-xl border border-coffee-300 bg-white text-coffee-900 text-xs font-bold uppercase tracking-wider hover:bg-cream-100 transition">
+                    &larr; Back to Cart
+                </a>
                 <a href="{{ route('catalogue') }}"
                    class="inline-flex px-6 py-3 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
                     Browse Catalogue &rarr;
@@ -159,6 +163,11 @@
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-seaweed-200">Checkout Summary</p>
                     <h3 class="font-serif text-3xl font-bold mt-1">Review &amp; Place Order</h3>
+                    @if (($unselectedCount ?? 0) > 0)
+                        <p class="mt-2 rounded-xl bg-coffee-800/80 border border-coffee-700 px-3 py-2 text-xs text-cream-200/90">
+                            Checking out {{ $items->count() }} selected item(s) &mdash; {{ $unselectedCount }} unselected item(s) will stay in your cart.
+                        </p>
+                    @endif
                 </div>
 
                 <div class="divide-y divide-coffee-800 text-sm">

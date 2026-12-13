@@ -27,10 +27,19 @@
     @else
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div class="lg:col-span-8 space-y-4">
-                <div class="flex items-center justify-between">
-                    <p class="text-xs font-bold uppercase tracking-wider text-coffee-600">
-                        {{ $rows->count() }} Line Item(s) &middot; {{ $totalQty }} Unit(s)
-                    </p>
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-cream-50 border border-coffee-200 px-4 py-3">
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox"
+                               wire:key="cart-select-all-{{ $allSellableSelected ? '1' : '0' }}"
+                               wire:click="toggleSelectAll"
+                               @checked($allSellableSelected)
+                               @disabled($sellableCount === 0)
+                               class="w-4 h-4 rounded border-coffee-300 text-seaweed-600 focus:ring-seaweed-500 cursor-pointer" />
+                        <span class="text-xs font-bold uppercase tracking-wider text-coffee-800">
+                            Select All ({{ $selectedCount }}/{{ $rows->count() }} selected &middot; {{ $totalQty }} total units)
+                        </span>
+                    </label>
+
                     <button type="button"
                             wire:click="clearCart"
                             wire:confirm="Remove all items from your cart?"
@@ -44,13 +53,27 @@
                         $item = $row['item'];
                         $variant = $row['variant'];
                         $product = $row['product'];
+                        $isSelected = (bool) $row['selected'];
+                        $cardBorderClass = (! $row['sellable'] || $row['exceeds_stock'])
+                            ? 'border-red-300'
+                            : ($isSelected ? 'border-seaweed-500/70 ring-1 ring-seaweed-500/20' : 'border-coffee-200 opacity-85');
                     @endphp
                     <div wire:key="cart-item-{{ $item->id }}"
-                         class="rounded-3xl bg-cream-50 border {{ (! $row['sellable'] || $row['exceeds_stock']) ? 'border-red-300' : 'border-coffee-200' }} p-5 shadow-sm space-y-4">
-                        <div class="flex flex-col sm:flex-row gap-4">
-                            <img src="{{ $row['image_url'] }}"
-                                 alt="{{ $product?->name ?? 'Product' }}"
-                                 class="w-24 h-24 rounded-2xl object-cover border border-coffee-200 shrink-0" />
+                         class="rounded-3xl bg-cream-50 border {{ $cardBorderClass }} p-5 shadow-sm space-y-4 transition">
+                        <div class="flex flex-col sm:flex-row sm:items-start gap-4">
+                            <div class="flex items-start gap-3 shrink-0">
+                                <input type="checkbox"
+                                       wire:key="cart-check-{{ $item->id }}-{{ $isSelected ? '1' : '0' }}"
+                                       wire:click="toggleItem({{ $item->id }})"
+                                       @checked($isSelected)
+                                       @disabled(! $row['sellable'])
+                                       aria-label="Select {{ $product?->name ?? 'item' }}"
+                                       class="mt-1 w-5 h-5 rounded border-coffee-300 text-seaweed-600 focus:ring-seaweed-500 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" />
+
+                                <img src="{{ $row['image_url'] }}"
+                                     alt="{{ $product?->name ?? 'Product' }}"
+                                     class="w-24 h-24 rounded-2xl object-cover border border-coffee-200 shrink-0" />
+                            </div>
 
                             <div class="flex-1 min-w-0 space-y-1">
                                 <div class="flex flex-wrap items-start justify-between gap-2">
@@ -75,7 +98,7 @@
                                     </p>
                                 @elseif ($row['shared_pool_exceeded'] ?? false)
                                     <p class="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-1.5 inline-block mt-1">
-                                        Combined items sharing this stock pool exceed available stock — lower quantity to proceed.
+                                        Combined selected items sharing this stock pool exceed available stock — lower quantity or uncheck one to proceed.
                                     </p>
                                 @elseif ($row['exceeds_stock'])
                                     <p class="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-1.5 inline-block mt-1">
@@ -136,32 +159,43 @@
 
                 <div class="space-y-2.5 text-sm border-y border-coffee-700 py-4">
                     <div class="flex justify-between">
+                        <span class="text-cream-200/80">Selected Items</span>
+                        <span class="font-bold">{{ $selectedCount }} of {{ $rows->count() }}</span>
+                    </div>
+                    <div class="flex justify-between">
                         <span class="text-cream-200/80">Total Units</span>
-                        <span class="font-bold">{{ $totalQty }}</span>
+                        <span class="font-bold">{{ $selectedQty }}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-cream-200/80">Estimated Weight</span>
-                        <span class="font-semibold">{{ number_format($totalWeightGrams) }} g</span>
+                        <span class="font-semibold">{{ number_format($selectedWeightGrams) }} g</span>
                     </div>
                     <div class="flex justify-between text-base pt-2 border-t border-coffee-800">
                         <span class="font-bold">Subtotal</span>
-                        <span class="font-bold text-seaweed-200">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
+                        <span class="font-bold text-seaweed-200">Rp {{ number_format($selectedSubtotal, 0, ',', '.') }}</span>
                     </div>
                 </div>
 
                 <p class="text-xs text-cream-200/75 leading-relaxed">
-                    Items in your cart are not reserved. Stock is held for 30 minutes once you place your order at checkout.
+                    Items in your cart are not reserved. Stock is held for 30 minutes once you place your order at checkout. Unselected items stay in your cart.
                 </p>
 
-                @if ($hasIssues)
+                @if ($hasSelectedIssues)
                     <div class="rounded-xl bg-red-900/60 border border-red-400/50 px-4 py-3 text-xs text-red-100">
-                        Resolve unavailable or out-of-stock items above before proceeding to checkout.
+                        Resolve unavailable or out-of-stock selected items above (or uncheck them) before proceeding to checkout.
                     </div>
+                @elseif ($selectedCount === 0)
+                    <button type="button"
+                            disabled
+                            class="block w-full text-center px-5 py-3.5 rounded-xl bg-coffee-800 text-cream-200/60 text-xs font-bold uppercase tracking-wider cursor-not-allowed">
+                        Select Items to Checkout
+                    </button>
                 @elseif (\Illuminate\Support\Facades\Route::has('checkout'))
-                    <a href="{{ route('checkout') }}"
-                       class="block w-full text-center px-5 py-3.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
-                        Proceed to Checkout &rarr;
-                    </a>
+                    <button type="button"
+                            wire:click="proceedToCheckout"
+                            class="block w-full text-center px-5 py-3.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
+                        Proceed to Checkout ({{ $selectedCount }}) &rarr;
+                    </button>
                 @else
                     <a href="{{ route('catalogue') }}"
                        class="block w-full text-center px-5 py-3.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">
