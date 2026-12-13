@@ -1,4 +1,12 @@
-<x-layouts.app :title="$product->localized('name').' — '.__('seduh.product.page_title_suffix')">
+@php
+    $seoDescription = $product->localized('short_description') ?: $product->localized('description');
+    $seoImage = $product->primaryImage?->url ?? $product->images()->first()?->url;
+@endphp
+
+<x-layouts.app :title="$product->localized('name').' — '.__('seduh.product.page_title_suffix')"
+               :meta-description="$seoDescription"
+               :meta-image="$seoImage"
+               og-type="product">
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>

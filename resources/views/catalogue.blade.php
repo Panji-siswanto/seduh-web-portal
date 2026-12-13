@@ -1,4 +1,4 @@
-<x-layouts.app :title="__('seduh.catalogue.page_title')">
+<x-layouts.app :title="__('seduh.catalogue.page_title')" :meta-description="__('seduh.catalogue.header_subtitle')">
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>

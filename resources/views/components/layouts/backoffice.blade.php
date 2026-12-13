@@ -7,7 +7,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        <x-theme-init />
+
         <title>{{ $title }}</title>
+        <x-seo-meta :title="$title" :noindex="true" />
 
         {{-- Typography --}}
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +21,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body x-data="{ sidebarOpen: false }" class="min-h-screen bg-cream-100 text-coffee-950 font-sans antialiased">
+    <body x-data="{ sidebarOpen: false }" class="min-h-screen bg-cream-100 dark:bg-espresso-950 text-coffee-950 dark:text-cream-50 font-sans antialiased">
         <div class="min-h-screen flex">
             {{-- Mobile Sidebar Backdrop --}}
             <div x-show="sidebarOpen"
@@ -206,6 +209,7 @@
                     </div>
 
                     <div class="flex items-center gap-2.5 shrink-0">
+                        <x-theme-switcher size="xs" />
                         <x-locale-switcher size="xs" />
                         <a href="{{ route('catalogue') }}"
                            class="hidden sm:inline-flex px-4 py-2 rounded-xl border border-coffee-200 bg-cream-100 text-xs font-bold uppercase tracking-wider text-coffee-900 hover:bg-cream-200 transition">
