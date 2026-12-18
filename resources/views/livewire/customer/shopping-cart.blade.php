@@ -116,7 +116,6 @@
                             <div class="flex items-center gap-2 flex-1">
                                 <input type="text"
                                        wire:model="itemNotes.{{ $item->id }}"
-                                       placeholder="{{ __('seduh.cart.item_note_placeholder') }}"
                                        class="flex-1 rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                                 <button type="button"
                                         wire:click="saveNote({{ $item->id }})"

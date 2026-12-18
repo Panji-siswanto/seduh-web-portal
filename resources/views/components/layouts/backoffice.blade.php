@@ -221,6 +221,7 @@
 
             {{-- Main Content Column --}}
             <div class="flex-1 flex flex-col min-w-0">
+                <x-academic-notice />
                 {{-- Top Bar --}}
                 <header class="h-20 bg-cream-50 border-b border-coffee-200 px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
                     <div class="flex items-center gap-3 min-w-0">

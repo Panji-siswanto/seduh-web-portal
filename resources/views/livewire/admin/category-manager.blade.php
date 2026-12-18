@@ -22,7 +22,6 @@
         <div class="w-full sm:max-w-sm">
             <input type="search"
                    wire:model.live.debounce.300ms="search"
-                   placeholder="Search category name or slug..."
                    class="w-full rounded-xl border-coffee-200 bg-cream-50 text-sm text-coffee-950 placeholder-coffee-400 focus:border-seaweed-600 focus:ring-seaweed-600">
         </div>
 
@@ -191,7 +190,6 @@
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Name (ID)</label>
                             <input type="text"
                                    wire:model="name_id"
-                                   placeholder="Nama kategori dalam Bahasa Indonesia..."
                                    class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('name_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -200,7 +198,6 @@
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Description (ID)</label>
                             <textarea wire:model="description_id"
                                       rows="2"
-                                      placeholder="Deskripsi kategori dalam Bahasa Indonesia..."
                                       class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
                             @error('description_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>

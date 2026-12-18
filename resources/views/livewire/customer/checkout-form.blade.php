@@ -170,7 +170,6 @@
                     <div class="flex flex-col sm:flex-row gap-2">
                         <input type="text"
                                wire:model="voucherCode"
-                               placeholder="{{ __('seduh.checkout.voucher_placeholder') }}"
                                class="flex-1 rounded-xl border-coffee-300 bg-white font-mono text-sm uppercase text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                         <button type="button"
                                 wire:click="applyVoucher"
@@ -190,7 +189,6 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('seduh.checkout.order_note_label') }}</label>
                         <input type="text"
                                wire:model="customer_note"
-                               placeholder="{{ __('seduh.checkout.order_note_placeholder') }}"
                                class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                         @error('customer_note') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
@@ -270,6 +268,11 @@
                 <p class="text-xs text-cream-200/75 leading-relaxed">
                     {{ __('seduh.checkout.hold_notice_prefix') }} <strong>{{ __('seduh.checkout.hold_minutes') }}</strong> {{ __('seduh.checkout.hold_notice_suffix') }}
                 </p>
+
+                <div role="note" class="rounded-xl bg-amber-500/15 border border-amber-400/40 px-4 py-3 text-xs text-amber-100 leading-relaxed">
+                    <span class="font-semibold text-amber-200">{{ __('seduh.academic_notice.checkout_title') }}:</span>
+                    {{ __('seduh.academic_notice.checkout_body') }}
+                </div>
 
                 <button type="submit"
                         class="w-full px-6 py-3.5 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition">

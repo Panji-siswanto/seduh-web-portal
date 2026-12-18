@@ -10,7 +10,6 @@
     <div class="flex flex-col sm:flex-row sm:items-center gap-3">
         <input type="search"
                wire:model.live.debounce.300ms="search"
-               placeholder="Search sender name, email, or message..."
                class="flex-1 rounded-xl border-coffee-200 bg-cream-50 text-sm text-coffee-950 placeholder-coffee-400 focus:border-seaweed-600 focus:ring-seaweed-600">
 
         <select wire:model.live="statusFilter"

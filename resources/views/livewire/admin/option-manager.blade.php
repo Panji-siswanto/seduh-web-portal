@@ -25,7 +25,6 @@
             </label>
             <input type="text"
                    wire:model="newTypeName"
-                   placeholder="Enter option type name..."
                    class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 placeholder-coffee-400 focus:border-seaweed-600 focus:ring-seaweed-600">
             @error('newTypeName') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
         </div>
@@ -124,7 +123,6 @@
                                                 </label>
                                                 <input type="text"
                                                        wire:model="editingValueName"
-                                                       placeholder="e.g., Iced, Hot, Less Sugar"
                                                        class="w-full rounded-lg border-coffee-300 bg-cream-50 text-xs font-semibold text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                                             </div>
                                             <div class="sm:col-span-5">
@@ -236,7 +234,6 @@
                         <div class="flex items-center gap-2">
                             <input type="text"
                                    wire:model="newValueNames.{{ $type->id }}"
-                                   placeholder="Add value to {{ $type->name }}..."
                                    class="flex-1 rounded-xl border-coffee-200 bg-cream-100 text-xs text-coffee-950 placeholder-coffee-400 focus:border-seaweed-600 focus:ring-seaweed-600">
                             <button type="submit"
                                     class="px-3.5 py-2 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition shrink-0">

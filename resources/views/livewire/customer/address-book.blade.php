@@ -92,7 +92,6 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('Address Label') }} *</label>
                             <input type="text"
                                    wire:model="label"
-                                   placeholder="{{ __('e.g., Kos BINUS Anggrek, Home') }}"
                                    class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                             @error('label') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -101,7 +100,6 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('Recipient Phone') }} *</label>
                             <input type="text"
                                    wire:model="recipient_phone"
-                                   placeholder="0812-xxxx-xxxx"
                                    class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                             @error('recipient_phone') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -147,7 +145,6 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('District (Kecamatan)') }} *</label>
                             <input type="text"
                                    wire:model="district"
-                                   placeholder="{{ __('e.g., Kebon Jeruk') }}"
                                    class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                             @error('district') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -156,7 +153,6 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('Postal Code') }} *</label>
                             <input type="text"
                                    wire:model="postal_code"
-                                   placeholder="{{ __('e.g., 11530') }}"
                                    class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                             @error('postal_code') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -166,7 +162,6 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('Street Address') }} *</label>
                         <textarea rows="2"
                                   wire:model="street_line"
-                                  placeholder="{{ __('Street name, house/kos number, landmarks...') }}"
                                   class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
                         @error('street_line') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>

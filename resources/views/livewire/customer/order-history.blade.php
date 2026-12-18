@@ -288,6 +288,10 @@
                                     @endif
                                 </div>
 
+                                <p role="note" class="pt-2.5 border-t border-amber-200/80 text-xs text-amber-950/90 leading-relaxed">
+                                    {{ __('seduh.academic_notice.order_detail_payment') }}
+                                </p>
+
                                 @if (! $midtransConfigured)
                                     <p class="text-[11px] text-amber-900/90">
                                         Online payment is currently unavailable.
@@ -523,7 +527,6 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">{{ __('seduh.orders.your_review_label') }}</label>
                         <textarea rows="3"
                                   wire:model="reviewComment"
-                                  placeholder="{{ __('seduh.orders.your_review_placeholder') }}"
                                   class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
                         @error('reviewComment') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
@@ -568,6 +571,10 @@
                         {{ __('seduh.catalogue.close') }}
                     </button>
                 </div>
+            </div>
+
+            <div role="note" class="px-6 py-2.5 bg-amber-50 border-b border-amber-200 text-xs font-medium text-amber-950 text-center leading-snug">
+                {{ __('seduh.academic_notice.payment_modal_text') }}
             </div>
 
             <div wire:ignore>

@@ -19,7 +19,7 @@
             <form wire:submit="createCategory" class="flex-1 flex flex-col sm:flex-row sm:items-end gap-3">
                 <div class="flex-1">
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Add FAQ Category (EN)</label>
-                    <input type="text" wire:model="newCategoryName" placeholder="e.g., Shipping &amp; Payment" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                    <input type="text" wire:model="newCategoryName" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                     @error('newCategoryName') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div class="flex-1">
@@ -27,7 +27,7 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-seaweed-700">Category Name (ID)</label>
                         <button type="button" wire:click="autoFillCategoryIndonesian" class="text-[11px] font-bold text-coffee-800 hover:underline">Auto-fill ID</button>
                     </div>
-                    <input type="text" wire:model="newCategoryNameId" placeholder="cth., Pengiriman &amp; Pembayaran" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                    <input type="text" wire:model="newCategoryNameId" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                     @error('newCategoryNameId') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <button type="submit" class="px-4 py-2.5 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition shrink-0">
@@ -166,13 +166,13 @@
 
                         <div>
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Question (ID)</label>
-                            <input type="text" wire:model="question_id" placeholder="Pertanyaan dalam Bahasa Indonesia..." class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            <input type="text" wire:model="question_id" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('question_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Answer (ID)</label>
-                            <textarea wire:model="answer_id" rows="3" placeholder="Jawaban dalam Bahasa Indonesia..." class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
+                            <textarea wire:model="answer_id" rows="3" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
                             @error('answer_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>

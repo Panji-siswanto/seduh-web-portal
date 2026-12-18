@@ -47,30 +47,30 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Promo Headline *</label>
-                    <input type="text" wire:model="promoTitle" placeholder="Campus BiFest Duo Pack - Rp 34.000" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="promoTitle" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     @error('promoTitle') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Link URL (Optional)</label>
-                    <input type="text" wire:model="promoLinkUrl" placeholder="/shop" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="promoLinkUrl" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     @error('promoLinkUrl') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
 
             <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Supporting Copy (Optional · EN)</label>
-                <input type="text" wire:model="promoSubtitle" placeholder="Pre-order online and skip the queue at our BINUS Anggrek West Lobby booth." class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                <input type="text" wire:model="promoSubtitle" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 @error('promoSubtitle') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-2xl border border-seaweed-200 bg-seaweed-50/50 p-4">
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-seaweed-800 mb-1">Promo Headline (ID)</label>
-                    <input type="text" wire:model="promoTitleId" placeholder="Paket Duo BiFest Kampus - Rp 34.000" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="promoTitleId" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-seaweed-800 mb-1">Supporting Copy (ID)</label>
-                    <input type="text" wire:model="promoSubtitleId" placeholder="Terjemahan subjudul opsional..." class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="promoSubtitleId" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
             </div>
 
@@ -124,31 +124,31 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Top Eyebrow Badge</label>
-                    <input type="text" wire:model="heroBadge" placeholder="BINUS Venture Creation • BiFest Startup" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="heroBadge" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     @error('heroBadge') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Innovation Tag Label</label>
-                    <input type="text" wire:model="heroInnovationLabel" placeholder="Core Innovation" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="heroInnovationLabel" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Innovation Tag Title</label>
-                    <input type="text" wire:model="heroInnovationTitle" placeholder="Edible Seaweed Bag" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="heroInnovationTitle" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-2xl border border-seaweed-200 bg-seaweed-50/50 p-4">
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-seaweed-800 mb-1">Eyebrow Badge (ID)</label>
-                    <input type="text" wire:model="heroBadgeId" placeholder="Indonesian badge..." class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="heroBadgeId" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-seaweed-800 mb-1">Innovation Label (ID)</label>
-                    <input type="text" wire:model="heroInnovationLabelId" placeholder="Inovasi Utama" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="heroInnovationLabelId" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-seaweed-800 mb-1">Innovation Title (ID)</label>
-                    <input type="text" wire:model="heroInnovationTitleId" placeholder="Kantung Rumput Laut Edibel" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="heroInnovationTitleId" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
             </div>
 
@@ -177,13 +177,13 @@
                 @foreach ($heroMetrics as $idx => $metric)
                     <div wire:key="hero-metric-{{ $idx }}" class="space-y-1.5">
                         <div class="grid grid-cols-12 gap-3 items-center">
-                            <input type="text" wire:model="heroMetrics.{{ $idx }}.value" placeholder="20s" class="col-span-4 rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                            <input type="text" wire:model="heroMetrics.{{ $idx }}.label" placeholder="Clean Dissolve (EN)" class="col-span-7 rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                            <input type="text" wire:model="heroMetrics.{{ $idx }}.value" class="col-span-4 rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                            <input type="text" wire:model="heroMetrics.{{ $idx }}.label" class="col-span-7 rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                             <button type="button" wire:click="removeHeroMetric({{ $idx }})" class="col-span-1 py-2 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100">X</button>
                         </div>
                         <div class="grid grid-cols-12 gap-3 items-center">
-                            <input type="text" wire:model="heroMetrics.{{ $idx }}.value_id" placeholder="Nilai (ID, opsional)" class="col-span-4 rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                            <input type="text" wire:model="heroMetrics.{{ $idx }}.label_id" placeholder="Label Bahasa Indonesia (opsional)" class="col-span-7 rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                            <input type="text" wire:model="heroMetrics.{{ $idx }}.value_id" class="col-span-4 rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                            <input type="text" wire:model="heroMetrics.{{ $idx }}.label_id" class="col-span-7 rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                             <div class="col-span-1"></div>
                         </div>
                     </div>
@@ -224,11 +224,11 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Eyebrow</label>
-                        <input type="text" wire:model="aboutEyebrow" placeholder="About Seduh" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                        <input type="text" wire:model="aboutEyebrow" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     </div>
                     <div class="md:col-span-2">
                         <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Section Heading *</label>
-                        <input type="text" wire:model="aboutTitle" placeholder="Built by Students for Busy Days & Cleaner Mornings." class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                        <input type="text" wire:model="aboutTitle" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                         @error('aboutTitle') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -250,16 +250,16 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div>
                             <label class="block text-[11px] font-bold uppercase text-coffee-700 mb-1">Eyebrow (ID)</label>
-                            <input type="text" wire:model="aboutEyebrowId" placeholder="Tentang Seduh" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                            <input type="text" wire:model="aboutEyebrowId" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                         </div>
                         <div class="md:col-span-2">
                             <label class="block text-[11px] font-bold uppercase text-coffee-700 mb-1">Section Heading (ID)</label>
-                            <input type="text" wire:model="aboutTitleId" placeholder="Judul About dalam Bahasa Indonesia..." class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                            <input type="text" wire:model="aboutTitleId" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                         </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <textarea rows="2" wire:model="aboutBody1Id" placeholder="Paragraf 1 (ID)..." class="w-full rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
-                        <textarea rows="2" wire:model="aboutBody2Id" placeholder="Paragraf 2 (ID)..." class="w-full rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                        <textarea rows="2" wire:model="aboutBody1Id" class="w-full rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                        <textarea rows="2" wire:model="aboutBody2Id" class="w-full rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
                     </div>
                 </div>
 
@@ -306,12 +306,12 @@
                     </div>
                     <div class="md:col-span-3">
                         <label class="block text-[11px] font-bold uppercase text-coffee-600 mb-1">Caption (EN) *</label>
-                        <input type="text" wire:model="newGalleryCaption" placeholder="Caption (EN)..." class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                        <input type="text" wire:model="newGalleryCaption" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                         @error('newGalleryCaption') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div class="md:col-span-3">
                         <label class="block text-[11px] font-bold uppercase text-seaweed-700 mb-1">Caption (ID)</label>
-                        <input type="text" wire:model="newGalleryCaptionId" placeholder="Keterangan (ID, opsional)..." class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                        <input type="text" wire:model="newGalleryCaptionId" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     </div>
                     <div class="md:col-span-2">
                         <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition">
@@ -348,11 +348,11 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Eyebrow</label>
-                    <input type="text" wire:model="howEyebrow" placeholder="Zero Machine Needed" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="howEyebrow" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
                 <div class="md:col-span-2">
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Heading *</label>
-                    <input type="text" wire:model="howTitle" placeholder="How Seduh Works" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="howTitle" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     @error('howTitle') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
@@ -365,10 +365,10 @@
             <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/50 p-4 space-y-3">
                 <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (How It Works ID)</p>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input type="text" wire:model="howEyebrowId" placeholder="Eyebrow (ID)" class="rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                    <input type="text" wire:model="howTitleId" placeholder="Heading (ID)" class="md:col-span-2 rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="howEyebrowId" class="rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="howTitleId" class="md:col-span-2 rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
-                <input type="text" wire:model="howSubtitleId" placeholder="Subtitle (ID)" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                <input type="text" wire:model="howSubtitleId" class="w-full rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -405,16 +405,16 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div class="space-y-2">
-                                <input type="text" wire:model="howSteps.{{ $idx }}.title_hot" placeholder="Hot Brew Title (EN)" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_hot" placeholder="Hot Brew Description (EN)" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
-                                <input type="text" wire:model="howSteps.{{ $idx }}.title_hot_id" placeholder="Hot Brew Title (ID)" class="w-full rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_hot_id" placeholder="Hot Brew Description (ID)" class="w-full rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                                <input type="text" wire:model="howSteps.{{ $idx }}.title_hot" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_hot" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                                <input type="text" wire:model="howSteps.{{ $idx }}.title_hot_id" class="w-full rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_hot_id" class="w-full rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
                             </div>
                             <div class="space-y-2">
-                                <input type="text" wire:model="howSteps.{{ $idx }}.title_iced" placeholder="Iced Latte Title (EN)" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_iced" placeholder="Iced Latte Description (EN)" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
-                                <input type="text" wire:model="howSteps.{{ $idx }}.title_iced_id" placeholder="Iced Latte Title (ID)" class="w-full rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_iced_id" placeholder="Iced Latte Description (ID)" class="w-full rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                                <input type="text" wire:model="howSteps.{{ $idx }}.title_iced" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_iced" class="w-full rounded-xl border-coffee-300 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                                <input type="text" wire:model="howSteps.{{ $idx }}.title_iced_id" class="w-full rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                                <textarea rows="2" wire:model="howSteps.{{ $idx }}.desc_iced_id" class="w-full rounded-xl border-seaweed-200 bg-seaweed-50/40 text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
                             </div>
                         </div>
                     </div>
@@ -454,12 +454,12 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Shop Eyebrow</label>
-                    <input type="text" wire:model="shopEyebrow" placeholder="Shop & Pick-Up" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="shopEyebrow" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     @error('shopEyebrow') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div class="md:col-span-2">
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Shop Heading</label>
-                    <input type="text" wire:model="shopTitle" placeholder="Take Seduh Anywhere — Campus Booth or Home Stock." class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="shopTitle" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     @error('shopTitle') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
@@ -473,10 +473,10 @@
             <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/50 p-4 space-y-3">
                 <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (Shop Intro ID)</p>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input type="text" wire:model="shopEyebrowId" placeholder="Shop Eyebrow (ID)" class="rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                    <input type="text" wire:model="shopTitleId" placeholder="Shop Heading (ID)" class="md:col-span-2 rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="shopEyebrowId" class="rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="shopTitleId" class="md:col-span-2 rounded-xl border-seaweed-200 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
-                <textarea rows="2" wire:model="shopSubtitleId" placeholder="Shop Subtitle (ID)" class="w-full rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                <textarea rows="2" wire:model="shopSubtitleId" class="w-full rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
             </div>
 
             <div class="pt-3 border-t border-coffee-200 flex justify-end">
@@ -512,17 +512,17 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Store Name</label>
-                    <input type="text" wire:model="storeName" placeholder="Seduh" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="storeName" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     @error('storeName') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Store Tagline</label>
-                    <input type="text" wire:model="storeTagline" placeholder="Dissolvable Seaweed Coffee Milk" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="storeTagline" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     @error('storeTagline') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Contact Email</label>
-                    <input type="email" wire:model="storeContactEmail" placeholder="hello@seduh.test" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="email" wire:model="storeContactEmail" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     @error('storeContactEmail') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
@@ -530,12 +530,12 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Footer Campus / Location</label>
-                    <input type="text" wire:model="storeLocation" placeholder="BINUS University — Kemanggisan, Jakarta" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="storeLocation" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     @error('storeLocation') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Footer Sustainability Badge</label>
-                    <input type="text" wire:model="storeFooterBadge" placeholder="100% Plastic-Free Edible Seaweed Sachet" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="storeFooterBadge" class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                     @error('storeFooterBadge') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
@@ -549,11 +549,11 @@
             <div class="rounded-2xl border border-seaweed-200 bg-seaweed-50/50 p-4 space-y-3">
                 <p class="text-xs font-bold uppercase tracking-wider text-seaweed-800">Indonesian Translation (Footer &amp; Brand ID)</p>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input type="text" wire:model="storeTaglineId" placeholder="Store Tagline (ID)" class="rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                    <input type="text" wire:model="storeLocationId" placeholder="Campus / Location (ID)" class="rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
-                    <input type="text" wire:model="storeFooterBadgeId" placeholder="Sustainability Badge (ID)" class="rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="storeTaglineId" class="rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="storeLocationId" class="rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
+                    <input type="text" wire:model="storeFooterBadgeId" class="rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
-                <textarea rows="2" wire:model="storeFooterDescriptionId" placeholder="Footer Description (ID)" class="w-full rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
+                <textarea rows="2" wire:model="storeFooterDescriptionId" class="w-full rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500"></textarea>
             </div>
 
             <div class="pt-3 border-t border-coffee-200 flex justify-end">

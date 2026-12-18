@@ -119,13 +119,13 @@
 
                         <div>
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Title (ID)</label>
-                            <input type="text" wire:model="title_id" placeholder="Judul banner dalam Bahasa Indonesia..." class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            <input type="text" wire:model="title_id" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('title_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Subtitle (ID)</label>
-                            <input type="text" wire:model="subtitle_id" placeholder="Subjudul banner dalam Bahasa Indonesia..." class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            <input type="text" wire:model="subtitle_id" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('subtitle_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -139,7 +139,7 @@
 
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Or Asset Path / URL</label>
-                            <input type="text" wire:model="image_path" placeholder="seduh-assets/seduh-menu.jpg" class="w-full rounded-xl border-coffee-200 bg-cream-100 font-mono text-xs text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            <input type="text" wire:model="image_path" class="w-full rounded-xl border-coffee-200 bg-cream-100 font-mono text-xs text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('image_path') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -163,7 +163,7 @@
 
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Link URL</label>
-                            <input type="text" wire:model="link_url" placeholder="/catalogue" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            <input type="text" wire:model="link_url" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                         </div>
                     </div>
 

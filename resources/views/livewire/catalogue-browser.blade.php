@@ -15,7 +15,6 @@
                 <div class="relative w-full md:w-72">
                     <input type="text"
                            wire:model.live.debounce.250ms="search"
-                           placeholder="{{ __('seduh.catalogue.search_placeholder') }}"
                            class="w-full rounded-xl border-coffee-300 bg-cream-50 text-sm text-coffee-950 placeholder-coffee-400 focus:border-seaweed-500 focus:ring-seaweed-500" />
                 </div>
             @endif

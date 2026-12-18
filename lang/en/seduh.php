@@ -554,4 +554,13 @@ return [
             ],
         ],
     ],
+
+    'academic_notice' => [
+        'banner_text' => 'University project — payments are live and charge real funds. No physical products will be delivered, and purchases are non-refundable.',
+        'checkout_title' => 'Live Payment Notice',
+        'checkout_body' => 'Payments are live and charge real funds. No physical products will be delivered, and purchases are non-refundable.',
+        'order_detail_payment' => 'Payments are live and charge real funds. No physical products will be delivered, and purchases are non-refundable.',
+        'payment_modal_text' => 'Payments are live and charge real funds. No physical products will be delivered, and purchases are non-refundable.',
+        'footer_disclaimer' => 'University project — payments are live and charge real funds. No physical products will be delivered, and purchases are non-refundable.',
+    ],
 ];

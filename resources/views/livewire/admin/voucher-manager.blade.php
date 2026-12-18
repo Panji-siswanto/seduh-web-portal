@@ -34,7 +34,6 @@
         <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
             <input type="search"
                    wire:model.live.debounce.300ms="search"
-                   placeholder="Search voucher code or promo name..."
                    class="flex-1 rounded-xl border-coffee-200 bg-cream-50 text-sm text-coffee-950 placeholder-coffee-400 focus:border-seaweed-600 focus:ring-seaweed-600">
 
             <select wire:model.live="statusFilter"
@@ -168,12 +167,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Voucher Code *</label>
-                            <input type="text" wire:model="code" placeholder="SEDUH10" class="w-full rounded-xl border-coffee-200 bg-white font-mono uppercase text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            <input type="text" wire:model="code" class="w-full rounded-xl border-coffee-200 bg-white font-mono uppercase text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('code') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Promo Name (EN) *</label>
-                            <input type="text" wire:model="name" placeholder="BINUS Welcome 10% Off" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            <input type="text" wire:model="name" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('name') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -201,7 +200,6 @@
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Promo Name (ID)</label>
                             <input type="text"
                                    wire:model="name_id"
-                                   placeholder="Nama promo dalam Bahasa Indonesia..."
                                    class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('name_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -225,7 +223,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Max Cap (Rp)</label>
-                            <input type="number" min="1000" wire:model="max_discount_amount" placeholder="Optional" {{ $discount_type !== 'percentage' ? 'disabled' : '' }} class="w-full rounded-xl border-coffee-200 bg-white disabled:bg-cream-200 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            <input type="number" min="1000" wire:model="max_discount_amount" {{ $discount_type !== 'percentage' ? 'disabled' : '' }} class="w-full rounded-xl border-coffee-200 bg-white disabled:bg-cream-200 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('max_discount_amount') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -238,12 +236,12 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Total Usage Limit</label>
-                            <input type="number" min="1" wire:model="usage_limit" placeholder="Unlimited" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            <input type="number" min="1" wire:model="usage_limit" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('usage_limit') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Limit Per User</label>
-                            <input type="number" min="1" wire:model="usage_limit_per_user" placeholder="Unlimited" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            <input type="number" min="1" wire:model="usage_limit_per_user" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('usage_limit_per_user') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>

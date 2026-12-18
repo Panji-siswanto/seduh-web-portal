@@ -24,13 +24,13 @@
         <form wire:submit="submit" class="space-y-4">
             <div>
                 <x-input-label for="contact_name" :value="__('seduh.contact.name_label')" />
-                <x-text-input wire:model="name" id="contact_name" type="text" class="mt-1.5 w-full" :placeholder="__('seduh.contact.name_placeholder')" />
+                <x-text-input wire:model="name" id="contact_name" type="text" class="mt-1.5 w-full" />
                 @error('name') <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p> @enderror
             </div>
 
             <div>
                 <x-input-label for="contact_email" :value="__('seduh.contact.email_label')" />
-                <x-text-input wire:model="email" id="contact_email" type="email" class="mt-1.5 w-full" :placeholder="__('seduh.contact.email_placeholder')" />
+                <x-text-input wire:model="email" id="contact_email" type="email" class="mt-1.5 w-full" />
                 @error('email') <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p> @enderror
             </div>
 
@@ -46,7 +46,7 @@
 
             <div>
                 <x-input-label for="contact_message" :value="__('seduh.contact.message_label')" />
-                <textarea wire:model="message" id="contact_message" rows="4" class="mt-1.5 w-full rounded-xl bg-cream-50 border-coffee-200 text-sm text-coffee-950 placeholder-coffee-400 focus:border-seaweed-600 focus:ring-seaweed-600" placeholder="{{ __('seduh.contact.message_placeholder') }}"></textarea>
+                <textarea wire:model="message" id="contact_message" rows="4" class="mt-1.5 w-full rounded-xl bg-cream-50 border-coffee-200 text-sm text-coffee-950 placeholder-coffee-400 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
                 @error('message') <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p> @enderror
             </div>
 

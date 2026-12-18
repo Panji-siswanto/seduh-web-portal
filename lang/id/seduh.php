@@ -554,4 +554,13 @@ return [
             ],
         ],
     ],
+
+    'academic_notice' => [
+        'banner_text' => 'Proyek tugas kuliah — pembayaran aktif dan memotong dana asli. Produk fisik tidak akan dikirim, dan pembelian tidak dapat dikembalikan.',
+        'checkout_title' => 'Catatan Pembayaran',
+        'checkout_body' => 'Pembayaran aktif dan memotong dana asli. Produk fisik tidak akan dikirim, dan pembelian tidak dapat dikembalikan.',
+        'order_detail_payment' => 'Pembayaran aktif dan memotong dana asli. Produk fisik tidak akan dikirim, dan pembelian tidak dapat dikembalikan.',
+        'payment_modal_text' => 'Pembayaran aktif dan memotong dana asli. Produk fisik tidak akan dikirim, dan pembelian tidak dapat dikembalikan.',
+        'footer_disclaimer' => 'Proyek tugas kuliah — pembayaran aktif dan memotong dana asli. Produk fisik tidak akan dikirim, dan pembelian tidak dapat dikembalikan.',
+    ],
 ];

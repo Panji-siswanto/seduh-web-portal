@@ -26,8 +26,8 @@
                 </p>
 
                 <div class="mt-5">
-                    <x-input-label for="delete_password" value="{{ __('Password') }}" class="sr-only" />
-                    <x-password-input id="delete_password" name="password" class="mt-1 block w-full" placeholder="{{ __('Password') }}" />
+                    <x-input-label for="delete_password" value="{{ __('Password') }}" />
+                    <x-password-input id="delete_password" name="password" class="mt-1 block w-full" />
                     <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-1.5" />
                 </div>
 

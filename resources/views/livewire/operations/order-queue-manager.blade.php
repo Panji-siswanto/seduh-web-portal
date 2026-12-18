@@ -15,7 +15,6 @@
         <div class="flex flex-col md:flex-row gap-3 flex-1">
             <input type="text"
                    wire:model.live.debounce.300ms="search"
-                   placeholder="Search by order number, customer name, or email..."
                    class="flex-1 rounded-xl border-coffee-300 bg-cream-50 text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
 
             <select wire:model.live="statusFilter"
@@ -256,7 +255,6 @@
                                 <div>
                                     <input type="text"
                                            wire:model="transitionNote"
-                                           placeholder="Optional note..."
                                            class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                                     @error('transitionNote') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                                 </div>
@@ -428,7 +426,6 @@
                     <form wire:submit="lookupPickupOrder" class="flex flex-wrap gap-2">
                         <input type="text"
                                wire:model="pickupLookupCode"
-                               placeholder="Scan QR or enter code (e.g., SDH-20261213-ABCD)"
                                class="flex-1 min-w-[200px] rounded-xl border-coffee-300 bg-white font-mono text-sm uppercase text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                         <button type="submit"
                                 class="px-4 py-2.5 rounded-xl bg-coffee-900 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-coffee-800 transition shrink-0">

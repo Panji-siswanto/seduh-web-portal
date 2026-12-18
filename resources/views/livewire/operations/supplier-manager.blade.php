@@ -15,7 +15,6 @@
         <div class="flex flex-col sm:flex-row gap-3 w-full sm:max-w-xl">
             <input type="text"
                    wire:model.live.debounce.300ms="search"
-                   placeholder="Search suppliers by name, contact, or email..."
                    class="flex-1 rounded-xl border-coffee-300 bg-cream-50 text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
 
             <select wire:model.live="statusFilter"
@@ -117,7 +116,6 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Supplier Name *</label>
                         <input type="text"
                                wire:model="name"
-                               placeholder="e.g., PT Rumput Laut Nusantara"
                                class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                         @error('name') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
@@ -135,7 +133,6 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Phone</label>
                             <input type="text"
                                    wire:model="phone"
-                                   placeholder="0812-xxxx-xxxx"
                                    class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                             @error('phone') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>

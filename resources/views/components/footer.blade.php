@@ -81,7 +81,11 @@
             </div>
         </div>
 
-        <div class="mt-12 pt-6 border-t border-coffee-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream-300/70">
+        <p class="mt-10 text-xs text-cream-300/70 leading-relaxed">
+            {{ __('seduh.academic_notice.footer_disclaimer') }}
+        </p>
+
+        <div class="mt-6 pt-6 border-t border-coffee-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream-300/70">
             <p>&copy; {{ date('Y') }} {{ $footerStoreName }}.</p>
             <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
                 <a href="{{ route('policy.terms') }}" class="hover:text-cream-50 transition">{{ __('seduh.footer.terms') }}</a>

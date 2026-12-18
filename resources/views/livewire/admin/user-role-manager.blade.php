@@ -17,7 +17,6 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl">
         <input type="search"
                wire:model.live.debounce.300ms="search"
-               placeholder="Search name or email..."
                class="rounded-xl border-coffee-200 bg-cream-50 text-sm text-coffee-950 placeholder-coffee-400 focus:border-seaweed-600 focus:ring-seaweed-600">
 
         <select wire:model.live="roleFilter" class="rounded-xl border-coffee-200 bg-cream-50 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">

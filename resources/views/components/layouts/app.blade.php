@@ -28,6 +28,7 @@
         @livewireStyles
     </head>
     <body class="min-h-screen flex flex-col bg-cream-100 dark:bg-espresso-950 text-coffee-950 dark:text-cream-50 antialiased">
+        <x-academic-notice />
         <x-navbar />
 
         @isset($header)

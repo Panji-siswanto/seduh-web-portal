@@ -8,7 +8,6 @@
         <form wire:submit="track" class="flex flex-col sm:flex-row gap-3">
             <input type="text"
                    wire:model="orderCode"
-                   placeholder="{{ __('seduh.track.input_placeholder') }}"
                    class="flex-1 rounded-xl border-coffee-300 bg-white font-mono text-sm uppercase text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
             <button type="submit"
                     class="px-6 py-3 rounded-xl bg-seaweed-600 text-cream-50 text-xs font-bold uppercase tracking-wider hover:bg-seaweed-700 transition shrink-0">

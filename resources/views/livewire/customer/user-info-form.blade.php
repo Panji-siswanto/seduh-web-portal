@@ -28,7 +28,6 @@
             <input id="user-info-phone"
                    type="tel"
                    wire:model.live.debounce.300ms="phone_number"
-                   placeholder="{{ __('seduh.user_info.phone_placeholder') }}"
                    class="w-full rounded-xl border-coffee-300 bg-white font-mono text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
             <p class="mt-1 text-xs text-coffee-500">{{ __('seduh.user_info.phone_help') }}</p>
             @error('phone_number') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror

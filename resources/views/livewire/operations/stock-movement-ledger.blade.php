@@ -2,7 +2,6 @@
     <div class="flex flex-col sm:flex-row gap-3 sm:max-w-xl">
         <input type="text"
                wire:model.live.debounce.300ms="search"
-               placeholder="Search by SKU, product, or reason..."
                class="flex-1 rounded-xl border-coffee-300 bg-cream-50 text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
 
         <select wire:model.live="typeFilter"

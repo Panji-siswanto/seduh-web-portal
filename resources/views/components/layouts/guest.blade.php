@@ -19,14 +19,8 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="min-h-screen bg-cream-100 dark:bg-espresso-950 text-coffee-950 dark:text-cream-50 antialiased relative overflow-x-hidden">
-        <!-- Top-Right Theme & Language Controls -->
-        <div class="fixed top-4 right-4 z-20 flex items-center gap-2">
-            {{-- Temporarily hidden Dark/Light toggle (see Obsidian: Tools/Theme, Errors & SEO.md)
-            <x-theme-switcher size="xs" />
-            --}}
-            <x-locale-switcher size="xs" />
-        </div>
+    <body class="min-h-screen flex flex-col bg-cream-100 dark:bg-espresso-950 text-coffee-950 dark:text-cream-50 antialiased relative overflow-x-hidden">
+        <x-academic-notice />
 
         <!-- Ambient Organic Accents -->
         <div class="pointer-events-none fixed inset-0 overflow-hidden">
@@ -34,7 +28,14 @@
             <div class="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-coffee-200/50 blur-3xl"></div>
         </div>
 
-        <div class="relative min-h-screen flex flex-col justify-center items-center px-4 py-10">
+        <div class="relative flex-1 flex flex-col justify-center items-center px-4 py-10">
+            <!-- Top-Right Theme & Language Controls -->
+            <div class="absolute top-4 right-4 z-20 flex items-center gap-2">
+                {{-- Temporarily hidden Dark/Light toggle (see Obsidian: Tools/Theme, Errors & SEO.md)
+                <x-theme-switcher size="xs" />
+                --}}
+                <x-locale-switcher size="xs" />
+            </div>
             <a href="{{ route('home') }}" class="flex items-center gap-3 mb-6 group">
                 <x-application-logo class="w-14 h-14 transition-transform group-hover:scale-105" />
                 <div>

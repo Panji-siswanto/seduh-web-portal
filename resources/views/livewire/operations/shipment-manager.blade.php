@@ -14,7 +14,6 @@
     <div class="flex flex-col sm:flex-row gap-3 sm:max-w-2xl">
         <input type="text"
                wire:model.live.debounce.300ms="search"
-               placeholder="Search by order number, resi, courier, or recipient..."
                class="flex-1 rounded-xl border-coffee-300 bg-cream-50 text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
 
         <select wire:model.live="stageFilter"
@@ -127,7 +126,6 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Courier *</label>
                             <input type="text"
                                    wire:model="courier"
-                                   placeholder="e.g., JNE, J&T, GrabExpress"
                                    class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                             @error('courier') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -136,7 +134,6 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Service</label>
                             <input type="text"
                                    wire:model="service"
-                                   placeholder="e.g., REG, YES, Same Day"
                                    class="w-full rounded-xl border-coffee-300 bg-white text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                             @error('service') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -147,7 +144,6 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Tracking Number (Resi)</label>
                             <input type="text"
                                    wire:model="tracking_number"
-                                   placeholder="e.g., JNE-20261207-8899"
                                    class="w-full rounded-xl border-coffee-300 bg-white font-mono text-sm text-coffee-950 focus:border-seaweed-500 focus:ring-seaweed-500" />
                             @error('tracking_number') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>

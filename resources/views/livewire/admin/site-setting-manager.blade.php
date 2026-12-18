@@ -78,12 +78,10 @@
                                     @if ($setting->type === \App\Enums\SettingType::Text || $setting->type === \App\Enums\SettingType::Json)
                                         <textarea wire:model="valuesId.{{ $fieldKey }}"
                                                   rows="2"
-                                                  placeholder="Indonesian translation (optional — falls back to EN if empty)..."
                                                   class="flex-1 rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
                                     @else
                                         <input type="text"
                                                wire:model="valuesId.{{ $fieldKey }}"
-                                               placeholder="Indonesian translation (optional)..."
                                                class="flex-1 rounded-xl border-seaweed-200 bg-white text-xs text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                                     @endif
                                 </div>
@@ -102,18 +100,18 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Key</label>
-                <input type="text" wire:model="newKey" placeholder="store.whatsapp" class="w-full rounded-xl border-coffee-200 bg-cream-100 font-mono text-xs text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                <input type="text" wire:model="newKey" class="w-full rounded-xl border-coffee-200 bg-cream-100 font-mono text-xs text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                 @error('newKey') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
             </div>
 
             <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Value (EN)</label>
-                <input type="text" wire:model="newValue" placeholder="62812..." class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                <input type="text" wire:model="newValue" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
             </div>
 
             <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-seaweed-700 mb-1.5">Value (ID Optional)</label>
-                <input type="text" wire:model="newValueId" placeholder="Opsional..." class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                <input type="text" wire:model="newValueId" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
             </div>
 
             <div>
@@ -127,7 +125,7 @@
 
             <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1.5">Group</label>
-                <input type="text" wire:model="newGroup" placeholder="general" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                <input type="text" wire:model="newGroup" class="w-full rounded-xl border-coffee-200 bg-cream-100 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
             </div>
         </div>
 

@@ -22,7 +22,6 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1 max-w-3xl">
             <input type="search"
                    wire:model.live.debounce.300ms="search"
-                   placeholder="Search product name or slug..."
                    class="rounded-xl border-coffee-200 bg-cream-50 text-sm text-coffee-950 placeholder-coffee-400 focus:border-seaweed-600 focus:ring-seaweed-600">
 
             <select wire:model.live="categoryFilter"
@@ -300,7 +299,6 @@
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Product Name (ID)</label>
                             <input type="text"
                                    wire:model="name_id"
-                                   placeholder="Nama produk dalam Bahasa Indonesia..."
                                    class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('name_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -309,7 +307,6 @@
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Short Description (ID)</label>
                             <input type="text"
                                    wire:model="short_description_id"
-                                   placeholder="Deskripsi singkat dalam Bahasa Indonesia..."
                                    class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('short_description_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -318,7 +315,6 @@
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Full Description (ID)</label>
                             <textarea wire:model="description_id"
                                       rows="2"
-                                      placeholder="Deskripsi lengkap dalam Bahasa Indonesia..."
                                       class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
                             @error('description_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -377,7 +373,6 @@
                                                    inputmode="numeric"
                                                    x-model="display"
                                                    @input="onInput($event)"
-                                                   placeholder="0"
                                                    class="w-full border-0 bg-transparent py-1.5 pr-2.5 pl-0.5 text-xs font-semibold tabular-nums text-right text-coffee-950 focus:ring-0">
                                         </div>
                                         <button type="button"
@@ -431,7 +426,6 @@
                                                        inputmode="numeric"
                                                        x-model="display"
                                                        @input="onInput($event)"
-                                                       placeholder="0"
                                                        class="w-full border-0 bg-transparent py-1.5 pr-2.5 pl-0.5 text-xs font-semibold tabular-nums text-right text-coffee-950 focus:ring-0">
                                             </div>
                                             @error("editingVariantPrices.{$vMeta['id']}") <p class="text-[11px] text-red-600 mt-0.5">{{ $message }}</p> @enderror
@@ -485,7 +479,6 @@
                                                        inputmode="numeric"
                                                        x-model="display"
                                                        @input="onInput($event)"
-                                                       placeholder="0"
                                                        class="w-full border-0 bg-transparent py-2 pr-2.5 pl-0.5 text-xs font-semibold tabular-nums text-right text-coffee-950 focus:ring-0">
                                             </div>
                                             @error('initial_price') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
@@ -684,7 +677,6 @@
                                                inputmode="numeric"
                                                x-model="display"
                                                @input="onInput($event)"
-                                               placeholder="0"
                                                class="w-full border-0 bg-transparent py-2 pr-2.5 pl-0.5 text-xs font-semibold tabular-nums text-right text-coffee-950 focus:ring-0">
                                     </div>
                                     @error('modal_assign_price') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
@@ -867,7 +859,6 @@
                             <div>
                                 <input type="text"
                                        wire:model="newImageAlt"
-                                       placeholder="Alt text (optional)"
                                        class="w-full rounded-xl border-coffee-200 bg-cream-50 text-xs text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                                 @error('newImageAlt') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                             </div>

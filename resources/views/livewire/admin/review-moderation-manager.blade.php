@@ -34,7 +34,6 @@
         <div class="flex flex-wrap items-center gap-3 flex-1">
             <input type="search"
                    wire:model.live.debounce.300ms="search"
-                   placeholder="Search reviewer, product, or comment..."
                    class="flex-1 min-w-[200px] rounded-xl border-coffee-200 bg-cream-50 text-sm text-coffee-950 placeholder-coffee-400 focus:border-seaweed-600 focus:ring-seaweed-600">
 
             <select wire:model.live="sourceFilter" class="rounded-xl border-coffee-200 bg-cream-50 text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
@@ -195,12 +194,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Reviewer Name *</label>
-                            <input type="text" wire:model="reviewer_name" placeholder="Nelly" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            <input type="text" wire:model="reviewer_name" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('reviewer_name') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Role / Context (EN)</label>
-                            <input type="text" wire:model="reviewer_role" placeholder="BINUS Anggrek Student" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
+                            <input type="text" wire:model="reviewer_role" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('reviewer_role') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -229,7 +228,7 @@
 
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-coffee-700 mb-1">Review Comment (EN) *</label>
-                        <textarea rows="3" wire:model="comment" placeholder="What did the customer love at the BINUS Anggrek West Lobby booth?" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
+                        <textarea rows="3" wire:model="comment" class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
                         @error('comment') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
@@ -256,7 +255,6 @@
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Role / Context (ID)</label>
                             <input type="text"
                                    wire:model="reviewer_role_id"
-                                   placeholder="Mahasiswa BINUS Anggrek..."
                                    class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             @error('reviewer_role_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -265,7 +263,6 @@
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Review Comment (ID)</label>
                             <textarea rows="3"
                                       wire:model="comment_id"
-                                      placeholder="Testimoni dalam Bahasa Indonesia..."
                                       class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
                             @error('comment_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -335,7 +332,6 @@
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-coffee-700 mb-1">Comment (ID)</label>
                             <textarea rows="3"
                                       wire:model="translatingCommentId"
-                                      placeholder="Terjemahan ulasan dalam Bahasa Indonesia..."
                                       class="w-full rounded-xl border-coffee-200 bg-white text-sm text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600"></textarea>
                             @error('translatingCommentId') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>

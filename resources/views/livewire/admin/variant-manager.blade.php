@@ -22,7 +22,6 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1 max-w-3xl">
             <input type="search"
                    wire:model.live.debounce.300ms="search"
-                   placeholder="Search SKU or product name..."
                    class="rounded-xl border-coffee-200 bg-cream-50 text-sm text-coffee-950 placeholder-coffee-400 focus:border-seaweed-600 focus:ring-seaweed-600">
 
             <select wire:model.live="productFilter"
@@ -249,7 +248,6 @@
                                        inputmode="numeric"
                                        x-model="display"
                                        @input="onInput($event)"
-                                       placeholder="0"
                                        class="w-full border-0 bg-transparent py-2 pr-3 pl-0.5 text-sm font-semibold tabular-nums text-right text-coffee-950 focus:ring-0">
                             </div>
                             @error('assign_price') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
@@ -403,7 +401,6 @@
                             </label>
                             <input type="text"
                                    wire:model="sku"
-                                   placeholder="e.g. SDH-MATCHA-ICED"
                                    class="w-full rounded-xl border-coffee-200 bg-cream-100 font-mono text-sm uppercase text-coffee-950 focus:border-seaweed-600 focus:ring-seaweed-600">
                             <p class="text-[11px] text-coffee-500 mt-1">Internal Stock Keeping Unit for inventory &amp; order tracking (hidden from customers).</p>
                             @error('sku') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
@@ -439,7 +436,6 @@
                                        inputmode="numeric"
                                        x-model="display"
                                        @input="onInput($event)"
-                                       placeholder="0"
                                        class="w-full border-0 bg-transparent py-2 pr-3 pl-0.5 text-sm font-semibold tabular-nums text-right text-coffee-950 focus:ring-0">
                             </div>
                             @error('price') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
